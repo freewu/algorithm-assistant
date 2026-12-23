@@ -612,9 +612,14 @@ class LegendRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 5),
-              DemoText(
-                item.$2,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              Flexible(
+                child: DemoText(
+                  item.$2,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
               ),
             ],
           ),

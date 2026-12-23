@@ -25,6 +25,7 @@ import 'structures/dynamic_array_page.dart';
 import 'structures/fenwick_tree_page.dart';
 import 'structures/hash_table_page.dart';
 import 'structures/segment_tree_page.dart';
+import 'structures/skip_list_page.dart';
 import 'structures/union_find_page.dart';
 import 'graph/bipartite_matching_page.dart';
 import 'graph/cycle_finding_page.dart';
@@ -315,6 +316,17 @@ final List<AlgorithmInfo> kDemos = <AlgorithmInfo>[
     icon: Icons.balance_rounded,
     accent: DemoAccent.violet,
     builder: (_) => const AvlTreePage(),
+  ),
+  AlgorithmInfo(
+    id: 'skip-list',
+    name: '跳表',
+    english: 'Skip List',
+    tagline: '多层索引链表，查找插入平均 O(log n)',
+    description: '在有序链表上建立多级随机索引，演示查找、插入与删除时如何从最高层逐层跳跃并下降到最底层。',
+    category: DemoCategory.structure,
+    icon: Icons.view_list_rounded,
+    accent: DemoAccent.secondary,
+    builder: (_) => const SkipListPage(),
   ),
   // 递归与回溯
   AlgorithmInfo(

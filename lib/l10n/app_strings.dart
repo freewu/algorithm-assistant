@@ -642,6 +642,10 @@ const Map<String, String> _enContent = <String, String>{
   'demo.name.avl-tree': 'AVL Tree',
   'demo.tagline.avl-tree': 'Self-balancing BST with four rotations',
   'demo.description.avl-tree': 'Keep the height difference of left and right subtrees within 1 using LL, LR, RL and RR rotations during insertion.',
+  'demo.name.skip-list': 'Skip List',
+  'demo.tagline.skip-list':
+      'Multi-level index list with average O(log n) search and insert',
+  'demo.description.skip-list': 'Build multiple random index levels over a sorted linked list; watch searches, insertions and deletions jump down level by level.',
   'demo.name.bitmask': 'Bitmask',
   'demo.tagline.bitmask': 'Bit operations, lowbit and popcount',
   'demo.description.bitmask': 'Represent sets or states with bits of an integer: setting, clearing, flipping, lowbit and counting set bits.',
@@ -1166,6 +1170,10 @@ const Map<String, String> _jaContent = <String, String>{
   'demo.tagline.avl-tree': '4 種類の回転で自己平衡化',
   'demo.description.avl-tree':
       'LL・LR・RL・RR の回転で左右の高さの差を 1 以内に保ち、挿入と再平衡化を可視化します。',
+  'demo.name.skip-list': 'スキップリスト',
+  'demo.tagline.skip-list': '多層インデックス付き連結リスト、探索と挿入は平均 O(log n)',
+  'demo.description.skip-list':
+      '整列済み連結リストに複数のランダムなインデックス層を設け、最上位から層を下げながら探索・挿入・削除する様子を可視化します。',
   'demo.name.bitmask': 'ビットマスク',
   'demo.tagline.bitmask': 'ビット演算・lowbit・popcount',
   'demo.description.bitmask':
@@ -1708,6 +1716,10 @@ const Map<String, String> _esContent = <String, String>{
   'demo.name.avl-tree': 'Árbol AVL',
   'demo.tagline.avl-tree': 'BST autoequilibrado con cuatro rotaciones',
   'demo.description.avl-tree': 'Mantiene la diferencia de alturas dentro de 1 usando rotaciones LL, LR, RL y RR durante la inserción.',
+  'demo.name.skip-list': 'Lista saltada (Skip List)',
+  'demo.tagline.skip-list':
+      'Lista con índices multinivel; búsqueda e inserción O(log n) de media',
+  'demo.description.skip-list': 'Construye varios niveles aleatorios de índices sobre una lista enlazada ordenada y muestra cómo búsqueda, inserción y borrado bajan de nivel.',
   'demo.name.bitmask': 'Máscara de bits',
   'demo.tagline.bitmask': 'Operaciones bit a bit, lowbit y popcount',
   'demo.description.bitmask': 'Representa conjuntos o estados con bits de un entero: activar, limpiar, invertir, lowbit y contar unos.',

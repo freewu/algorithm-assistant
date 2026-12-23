@@ -1937,4 +1937,477 @@ end''',
 final List<CodeTemplate> kCodeTemplates = <CodeTemplate>[
   ..._baseCodeTemplates,
   ...kExtraCodeTemplates,
+  CodeTemplate(
+    id: 'skip-list',
+    title: '跳表',
+    english: 'Skip List',
+    summary: '多层索引链表，查找插入平均 O(log n)；用抛硬币为节点随机分配层高，再从最高层逐层下降。',
+    category: DemoCategory.structure,
+    demoId: 'skip-list',
+    codes: const <String, String>{
+      'cpp': r'''#include <vector>
+#include <cstdlib>
+using namespace std;
+// Node holds value and forward pointers; update[] tracks predecessors per level.
+struct SkipNode { int val; vector<SkipNode*> next; SkipNode(int v,int l):val(v),next(l,nullptr){} };
+class SkipList {
+  static const int maxLevel=4; SkipNode* head;
+  int randomLevel(){ int l=1; while(l<maxLevel && rand()%2) l++; return l; }
+public:
+  SkipList(){ head=new SkipNode(-1,maxLevel); }
+  void insert(int v){
+    vector<SkipNode*> upd(maxLevel,nullptr); SkipNode* cur=head;
+    for(int i=maxLevel-1;i>=0;i--){ while(cur->next[i] && cur->next[i]->val<v) cur=cur->next[i]; upd[i]=cur; }
+    int l=randomLevel(); SkipNode* n=new SkipNode(v,l);
+    for(int i=0;i<l;i++){ n->next[i]=upd[i]->next[i]; upd[i]->next[i]=n; }
+  }
+  bool search(int v){
+    SkipNode* cur=head;
+    for(int i=maxLevel-1;i>=0;i--) while(cur->next[i] && cur->next[i]->val<v) cur=cur->next[i];
+    cur=cur->next[0]; return cur && cur->val==v;
+  }
+  bool erase(int v){
+    vector<SkipNode*> upd(maxLevel,nullptr); SkipNode* cur=head;
+    for(int i=maxLevel-1;i>=0;i--){ while(cur->next[i] && cur->next[i]->val<v) cur=cur->next[i]; upd[i]=cur; }
+    cur=cur->next[0]; if(!cur || cur->val!=v) return false;
+    for(int i=0;i<maxLevel;i++) if(upd[i]->next[i]==cur) upd[i]->next[i]=cur->next[i];
+    delete cur; return true;
+  }
+};''',
+      'python': r'''import random
+# Node stores value and forward list; update[] holds predecessors per level.
+class SkipNode:
+    def __init__(self, val, level):
+        self.val = val
+        self.next = [None] * level
+
+class SkipList:
+    MAX_LEVEL = 4
+    def __init__(self):
+        self.head = SkipNode(-1, self.MAX_LEVEL)
+
+    def random_level(self):
+        lvl = 1
+        while lvl < self.MAX_LEVEL and random.random() < 0.5:
+            lvl += 1
+        return lvl
+
+    def insert(self, val):
+        upd = [None] * self.MAX_LEVEL
+        cur = self.head
+        for i in range(self.MAX_LEVEL - 1, -1, -1):
+            while cur.next[i] and cur.next[i].val < val:
+                cur = cur.next[i]
+            upd[i] = cur
+        node = SkipNode(val, self.random_level())
+        for i in range(len(node.next)):
+            node.next[i] = upd[i].next[i]
+            upd[i].next[i] = node
+
+    def search(self, val):
+        cur = self.head
+        for i in range(self.MAX_LEVEL - 1, -1, -1):
+            while cur.next[i] and cur.next[i].val < val:
+                cur = cur.next[i]
+        cur = cur.next[0]
+        return cur is not None and cur.val == val
+
+    def delete(self, val):
+        upd = [None] * self.MAX_LEVEL
+        cur = self.head
+        for i in range(self.MAX_LEVEL - 1, -1, -1):
+            while cur.next[i] and cur.next[i].val < val:
+                cur = cur.next[i]
+            upd[i] = cur
+        cur = cur.next[0]
+        if cur is None or cur.val != val:
+            return False
+        for i in range(self.MAX_LEVEL):
+            if upd[i].next[i] is cur:
+                upd[i].next[i] = cur.next[i]
+        return True''',
+      'java': r'''import java.util.Random;
+// Node holds value and forward array; update[] tracks predecessors per level.
+class SkipNode { int val; SkipNode[] next; SkipNode(int v,int l){val=v;next=new SkipNode[l];} }
+public class SkipList {
+  static final int MAX_LEVEL=4; SkipNode head; Random rnd=new Random();
+  SkipList(){ head=new SkipNode(-1,MAX_LEVEL); }
+  int randomLevel(){ int l=1; while(l<MAX_LEVEL && rnd.nextBoolean()) l++; return l; }
+  void insert(int v){
+    SkipNode[] upd=new SkipNode[MAX_LEVEL]; SkipNode cur=head;
+    for(int i=MAX_LEVEL-1;i>=0;i--){ while(cur.next[i]!=null && cur.next[i].val<v) cur=cur.next[i]; upd[i]=cur; }
+    SkipNode n=new SkipNode(v,randomLevel());
+    for(int i=0;i<n.next.length;i++){ n.next[i]=upd[i].next[i]; upd[i].next[i]=n; }
+  }
+  boolean search(int v){
+    SkipNode cur=head;
+    for(int i=MAX_LEVEL-1;i>=0;i--) while(cur.next[i]!=null && cur.next[i].val<v) cur=cur.next[i];
+    cur=cur.next[0]; return cur!=null && cur.val==v;
+  }
+  boolean delete(int v){
+    SkipNode[] upd=new SkipNode[MAX_LEVEL]; SkipNode cur=head;
+    for(int i=MAX_LEVEL-1;i>=0;i--){ while(cur.next[i]!=null && cur.next[i].val<v) cur=cur.next[i]; upd[i]=cur; }
+    cur=cur.next[0]; if(cur==null || cur.val!=v) return false;
+    for(int i=0;i<MAX_LEVEL;i++) if(upd[i].next[i]==cur) upd[i].next[i]=cur.next[i];
+    return true;
+  }
+}''',
+      'javascript': r'''// Node holds value and forward array; update[] tracks predecessors per level.
+class SkipNode {
+  constructor(val, level) { this.val = val; this.next = new Array(level).fill(null); }
+}
+class SkipList {
+  constructor() { this.MAX_LEVEL = 4; this.head = new SkipNode(-1, this.MAX_LEVEL); }
+  randomLevel() {
+    let l = 1;
+    while (l < this.MAX_LEVEL && Math.random() < 0.5) l++;
+    return l;
+  }
+  insert(val) {
+    const upd = new Array(this.MAX_LEVEL).fill(null);
+    let cur = this.head;
+    for (let i = this.MAX_LEVEL - 1; i >= 0; i--) {
+      while (cur.next[i] && cur.next[i].val < val) cur = cur.next[i];
+      upd[i] = cur;
+    }
+    const node = new SkipNode(val, this.randomLevel());
+    for (let i = 0; i < node.next.length; i++) {
+      node.next[i] = upd[i].next[i];
+      upd[i].next[i] = node;
+    }
+  }
+  search(val) {
+    let cur = this.head;
+    for (let i = this.MAX_LEVEL - 1; i >= 0; i--)
+      while (cur.next[i] && cur.next[i].val < val) cur = cur.next[i];
+    cur = cur.next[0];
+    return cur !== null && cur.val === val;
+  }
+  delete(val) {
+    const upd = new Array(this.MAX_LEVEL).fill(null);
+    let cur = this.head;
+    for (let i = this.MAX_LEVEL - 1; i >= 0; i--) {
+      while (cur.next[i] && cur.next[i].val < val) cur = cur.next[i];
+      upd[i] = cur;
+    }
+    cur = cur.next[0];
+    if (!cur || cur.val !== val) return false;
+    for (let i = 0; i < this.MAX_LEVEL; i++)
+      if (upd[i].next[i] === cur) upd[i].next[i] = cur.next[i];
+    return true;
+  }
+}''',
+      'go': r'''package main
+import "math/rand"
+// Node holds value and forward slice; update[] tracks predecessors per level.
+type SkipNode struct { val int; next []*SkipNode }
+type SkipList struct { head *SkipNode; maxLevel int }
+func NewSkipList() *SkipList {
+	return &SkipList{head: &SkipNode{val: -1, next: make([]*SkipNode, 4)}, maxLevel: 4}
+}
+func (s *SkipList) randomLevel() int {
+	l := 1
+	for l < s.maxLevel && rand.Intn(2) == 1 { l++ }
+	return l
+}
+func (s *SkipList) Insert(v int) {
+	upd := make([]*SkipNode, s.maxLevel)
+	cur := s.head
+	for i := s.maxLevel - 1; i >= 0; i-- {
+		for cur.next[i] != nil && cur.next[i].val < v { cur = cur.next[i] }
+		upd[i] = cur
+	}
+	n := &SkipNode{val: v, next: make([]*SkipNode, s.randomLevel())}
+	for i := range n.next { n.next[i] = upd[i].next[i]; upd[i].next[i] = n }
+}
+func (s *SkipList) Search(v int) bool {
+	cur := s.head
+	for i := s.maxLevel - 1; i >= 0; i-- {
+		for cur.next[i] != nil && cur.next[i].val < v { cur = cur.next[i] }
+	}
+	cur = cur.next[0]
+	return cur != nil && cur.val == v
+}
+func (s *SkipList) Delete(v int) bool {
+	upd := make([]*SkipNode, s.maxLevel)
+	cur := s.head
+	for i := s.maxLevel - 1; i >= 0; i-- {
+		for cur.next[i] != nil && cur.next[i].val < v { cur = cur.next[i] }
+		upd[i] = cur
+	}
+	cur = cur.next[0]
+	if cur == nil || cur.val != v { return false }
+	for i := 0; i < s.maxLevel; i++ { if upd[i].next[i] == cur { upd[i].next[i] = cur.next[i] } }
+	return true
+}''',
+      'php': r'''<?php
+// Node holds value and forward array; update[] tracks predecessors per level.
+class SkipNode {
+  public $val; public $next;
+  function __construct($v, $l) { $this->val = $v; $this->next = array_fill(0, $l, null); }
+}
+class SkipList {
+  const MAX_LEVEL = 4; private $head;
+  function __construct() { $this->head = new SkipNode(-1, self::MAX_LEVEL); }
+  function randomLevel() {
+    $l = 1; while ($l < self::MAX_LEVEL && mt_rand(0, 1) === 1) $l++; return $l;
+  }
+  function insert($v) {
+    $upd = array_fill(0, self::MAX_LEVEL, null); $cur = $this->head;
+    for ($i = self::MAX_LEVEL - 1; $i >= 0; $i--) {
+      while ($cur->next[$i] !== null && $cur->next[$i]->val < $v) $cur = $cur->next[$i];
+      $upd[$i] = $cur;
+    }
+    $n = new SkipNode($v, $this->randomLevel());
+    for ($i = 0; $i < count($n->next); $i++) { $n->next[$i] = $upd[$i]->next[$i]; $upd[$i]->next[$i] = $n; }
+  }
+  function search($v) {
+    $cur = $this->head;
+    for ($i = self::MAX_LEVEL - 1; $i >= 0; $i--)
+      while ($cur->next[$i] !== null && $cur->next[$i]->val < $v) $cur = $cur->next[$i];
+    $cur = $cur->next[0]; return $cur !== null && $cur->val === $v;
+  }
+  function delete($v) {
+    $upd = array_fill(0, self::MAX_LEVEL, null); $cur = $this->head;
+    for ($i = self::MAX_LEVEL - 1; $i >= 0; $i--) {
+      while ($cur->next[$i] !== null && $cur->next[$i]->val < $v) $cur = $cur->next[$i];
+      $upd[$i] = $cur;
+    }
+    $cur = $cur->next[0]; if ($cur === null || $cur->val !== $v) return false;
+    for ($i = 0; $i < self::MAX_LEVEL; $i++) if ($upd[$i]->next[$i] === $cur) $upd[$i]->next[$i] = $cur->next[$i];
+    return true;
+  }
+}''',
+      'typescript': r'''// Node holds value and forward array; update[] tracks predecessors per level.
+class SkipNode {
+  val: number; next: (SkipNode | null)[];
+  constructor(val: number, level: number) { this.val = val; this.next = new Array(level).fill(null); }
+}
+class SkipList {
+  private readonly MAX_LEVEL = 4;
+  private head: SkipNode;
+  constructor() { this.head = new SkipNode(-1, this.MAX_LEVEL); }
+  private randomLevel(): number {
+    let l = 1;
+    while (l < this.MAX_LEVEL && Math.random() < 0.5) l++;
+    return l;
+  }
+  insert(val: number): void {
+    const upd: SkipNode[] = new Array(this.MAX_LEVEL);
+    let cur = this.head;
+    for (let i = this.MAX_LEVEL - 1; i >= 0; i--) {
+      while (cur.next[i] && cur.next[i]!.val < val) cur = cur.next[i]!;
+      upd[i] = cur;
+    }
+    const node = new SkipNode(val, this.randomLevel());
+    for (let i = 0; i < node.next.length; i++) {
+      node.next[i] = upd[i].next[i];
+      upd[i].next[i] = node;
+    }
+  }
+  search(val: number): boolean {
+    let cur = this.head;
+    for (let i = this.MAX_LEVEL - 1; i >= 0; i--)
+      while (cur.next[i] && cur.next[i]!.val < val) cur = cur.next[i]!;
+    cur = cur.next[0]!;
+    return cur !== null && cur.val === val;
+  }
+  delete(val: number): boolean {
+    const upd: SkipNode[] = new Array(this.MAX_LEVEL);
+    let cur = this.head;
+    for (let i = this.MAX_LEVEL - 1; i >= 0; i--) {
+      while (cur.next[i] && cur.next[i]!.val < val) cur = cur.next[i]!;
+      upd[i] = cur;
+    }
+    cur = cur.next[0]!;
+    if (!cur || cur.val !== val) return false;
+    for (let i = 0; i < this.MAX_LEVEL; i++)
+      if (upd[i].next[i] === cur) upd[i].next[i] = cur.next[i];
+    return true;
+  }
+}''',
+      'ruby': r'''# Node holds value and forward array; update[] tracks predecessors per level.
+class SkipNode
+  attr_accessor :val, :next
+  def initialize(val, level)
+    @val = val
+    @next = Array.new(level, nil)
+  end
+end
+class SkipList
+  MAX_LEVEL = 4
+  def initialize
+    @head = SkipNode.new(-1, MAX_LEVEL)
+  end
+  def random_level
+    l = 1
+    l += 1 while l < MAX_LEVEL && rand < 0.5
+    l
+  end
+  def insert(val)
+    upd = Array.new(MAX_LEVEL, nil)
+    cur = @head
+    (MAX_LEVEL - 1).downto(0) do |i|
+      cur = cur.next[i] while cur.next[i] && cur.next[i].val < val
+      upd[i] = cur
+    end
+    node = SkipNode.new(val, random_level)
+    node.next.each_index do |i|
+      node.next[i] = upd[i].next[i]
+      upd[i].next[i] = node
+    end
+  end
+  def search(val)
+    cur = @head
+    (MAX_LEVEL - 1).downto(0) { |i| cur = cur.next[i] while cur.next[i] && cur.next[i].val < val }
+    cur = cur.next[0]
+    !cur.nil? && cur.val == val
+  end
+  def delete(val)
+    upd = Array.new(MAX_LEVEL, nil)
+    cur = @head
+    (MAX_LEVEL - 1).downto(0) do |i|
+      cur = cur.next[i] while cur.next[i] && cur.next[i].val < val
+      upd[i] = cur
+    end
+    cur = cur.next[0]
+    return false if cur.nil? || cur.val != val
+    MAX_LEVEL.times { |i| upd[i].next[i] = cur.next[i] if upd[i].next[i] == cur }
+    true
+  end
+end''',
+      'rust': r'''// Node holds value and forward Vec; update[] tracks predecessors per level.
+struct SkipNode { val: i32, next: Vec<Option<usize>> }
+struct SkipList { nodes: Vec<SkipNode>, max_level: usize }
+impl SkipList {
+    fn new() -> Self {
+        let head = SkipNode { val: i32::MIN, next: vec![None; 4] };
+        SkipList { nodes: vec![head], max_level: 4 }
+    }
+    fn random_level(&self) -> usize {
+        let mut l = 1;
+        while l < self.max_level && rand::random::<bool>() { l += 1; }
+        l
+    }
+    fn insert(&mut self, v: i32) {
+        let mut upd = vec![0usize; self.max_level];
+        let mut cur = 0usize;
+        for i in (0..self.max_level).rev() {
+            while let Some(n) = self.nodes[cur].next[i] {
+                if self.nodes[n].val < v { cur = n; } else { break; }
+            }
+            upd[i] = cur;
+        }
+        let lvl = self.random_level();
+        let idx = self.nodes.len();
+        self.nodes.push(SkipNode { val: v, next: vec![None; lvl] });
+        for i in 0..lvl { self.nodes[idx].next[i] = self.nodes[upd[i]].next[i]; self.nodes[upd[i]].next[i] = Some(idx); }
+    }
+    fn search(&self, v: i32) -> bool {
+        let mut cur = 0usize;
+        for i in (0..self.max_level).rev() {
+            while let Some(n) = self.nodes[cur].next[i] { if self.nodes[n].val < v { cur = n; } else { break; } }
+        }
+        matches!(self.nodes[cur].next[0], Some(n) if self.nodes[n].val == v)
+    }
+    fn delete(&mut self, v: i32) -> bool {
+        let mut upd = vec![0usize; self.max_level];
+        let mut cur = 0usize;
+        for i in (0..self.max_level).rev() {
+            while let Some(n) = self.nodes[cur].next[i] { if self.nodes[n].val < v { cur = n; } else { break; } }
+            upd[i] = cur;
+        }
+        let target = match self.nodes[cur].next[0] { Some(n) if self.nodes[n].val == v => n, _ => return false };
+        for i in 0..self.max_level { if self.nodes[upd[i]].next[i] == Some(target) { self.nodes[upd[i]].next[i] = self.nodes[target].next[i]; } }
+        true
+    }
+}''',
+      'kotlin': r'''import kotlin.random.Random
+// Node holds value and forward array; update[] tracks predecessors per level.
+class SkipNode(val value: Int, level: Int) { val next = arrayOfNulls<SkipNode>(level) }
+class SkipList {
+    private val maxLevel = 4
+    private val head = SkipNode(-1, maxLevel)
+    private fun randomLevel(): Int {
+        var l = 1
+        while (l < maxLevel && Random.nextBoolean()) l++
+        return l
+    }
+    fun insert(v: Int) {
+        val upd = arrayOfNulls<SkipNode>(maxLevel)
+        var cur = head
+        for (i in maxLevel - 1 downTo 0) {
+            while (cur.next[i] != null && cur.next[i]!!.value < v) cur = cur.next[i]!!
+            upd[i] = cur
+        }
+        val node = SkipNode(v, randomLevel())
+        for (i in node.next.indices) { node.next[i] = upd[i]!!.next[i]; upd[i]!!.next[i] = node }
+    }
+    fun search(v: Int): Boolean {
+        var cur = head
+        for (i in maxLevel - 1 downTo 0) while (cur.next[i] != null && cur.next[i]!!.value < v) cur = cur.next[i]!!
+        cur = cur.next[0] ?: return false
+        return cur.value == v
+    }
+    fun delete(v: Int): Boolean {
+        val upd = arrayOfNulls<SkipNode>(maxLevel)
+        var cur = head
+        for (i in maxLevel - 1 downTo 0) {
+            while (cur.next[i] != null && cur.next[i]!!.value < v) cur = cur.next[i]!!
+            upd[i] = cur
+        }
+        cur = cur.next[0] ?: return false
+        if (cur.value != v) return false
+        for (i in 0 until maxLevel) if (upd[i]!!.next[i] === cur) upd[i]!!.next[i] = cur.next[i]
+        return true
+    }
+}''',
+      'swift': r'''import Foundation
+// Node holds value and forward array; update[] tracks predecessors per level.
+class SkipNode {
+    let val: Int
+    var next: [SkipNode?]
+    init(_ val: Int, _ level: Int) { self.val = val; self.next = Array(repeating: nil, count: level) }
+}
+class SkipList {
+    let maxLevel = 4
+    let head: SkipNode
+    init() { head = SkipNode(-1, 4) }
+    func randomLevel() -> Int {
+        var l = 1
+        while l < maxLevel && Bool.random() { l += 1 }
+        return l
+    }
+    func insert(_ v: Int) {
+        var upd = [SkipNode?](repeating: nil, count: maxLevel)
+        var cur = head
+        for i in stride(from: maxLevel - 1, through: 0, by: -1) {
+            while let n = cur.next[i], n.val < v { cur = n }
+            upd[i] = cur
+        }
+        let node = SkipNode(v, randomLevel())
+        for i in 0..<node.next.count { node.next[i] = upd[i]!.next[i]; upd[i]!.next[i] = node }
+    }
+    func search(_ v: Int) -> Bool {
+        var cur = head
+        for i in stride(from: maxLevel - 1, through: 0, by: -1) {
+            while let n = cur.next[i], n.val < v { cur = n }
+        }
+        guard let n = cur.next[0] else { return false }
+        return n.val == v
+    }
+    func delete(_ v: Int) -> Bool {
+        var upd = [SkipNode?](repeating: nil, count: maxLevel)
+        var cur = head
+        for i in stride(from: maxLevel - 1, through: 0, by: -1) {
+            while let n = cur.next[i], n.val < v { cur = n }
+            upd[i] = cur
+        }
+        guard let target = cur.next[0], target.val == v else { return false }
+        for i in 0..<maxLevel where upd[i]!.next[i] === target { upd[i]!.next[i] = target.next[i] }
+        return true
+    }
+}''',
+    },
+  ),
 ];
