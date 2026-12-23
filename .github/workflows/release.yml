@@ -1,0 +1,127 @@
+name: Release Build
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            recipe: build-windows
+            artifact: algorithm-assistant-windows
+            package: |
+              New-Item -ItemType Directory -Force -Path dist | Out-Null
+              Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath dist/algorithm-assistant-windows-x64.zip -Force
+            shell: pwsh
+          - name: linux
+            os: ubuntu-latest
+            recipe: build-linux
+            artifact: algorithm-assistant-linux
+            package: |
+              mkdir -p dist
+              tar -czf dist/algorithm-assistant-linux-x64.tar.gz -C build/linux/x64/release/bundle .
+            shell: bash
+          - name: macos
+            os: macos-latest
+            recipe: build-macos
+            artifact: algorithm-assistant-macos
+            package: |
+              mkdir -p dist
+              ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/algorithm_assistant.app dist/algorithm-assistant-macos.zip
+            shell: bash
+          - name: ios
+            os: macos-latest
+            recipe: build-ios
+            artifact: algorithm-assistant-ios
+            package: |
+              mkdir -p dist
+              ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app dist/algorithm-assistant-ios-unsigned.zip
+            shell: bash
+          - name: android
+            os: ubuntu-latest
+            recipe: build-android
+            artifact: algorithm-assistant-android
+            package: |
+              mkdir -p dist
+              cp build/app/outputs/flutter-apk/app-release.apk dist/algorithm-assistant-android.apk
+            shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - uses: extractions/setup-just@v3
+
+      - name: Install Linux build dependencies
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - name: Setup Java
+        if: matrix.name == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build with just
+        run: just ${{ matrix.recipe }}
+
+      - name: Package artifact
+        shell: ${{ matrix.shell }}
+        run: ${{ matrix.package }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish release and upload five-platform artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          git fetch --tags --force
+          NOTES="$(git tag -l "$TAG" --format='%(contents)')"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          elif [ -n "$NOTES" ]; then
+            gh release create "$TAG" dist/* --title "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" dist/* --title "$TAG" --generate-notes
+          fi

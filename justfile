@@ -1,0 +1,73 @@
+# 算法助手项目任务入口：统一使用 just 管理开发、构建与发布。
+
+default:
+    @just --list
+
+# 拉取依赖
+deps:
+    flutter pub get
+
+# 格式化代码
+fmt:
+    dart format lib test tool
+
+# 静态检查
+analyze: deps
+    flutter analyze
+
+# 运行测试
+test: deps
+    flutter test
+
+# 完整校验（静态检查 + 测试）
+check: analyze test
+
+# 本地运行（可传设备，如：just run chrome）
+run device="":
+    flutter run {{device}}
+
+# 修改版本号：同步 pubspec.yaml 与 lib/ui/widgets/ui_kit.dart 的 kAppVersion
+# 用法：just bump 1.1.0（自动递增 build）或 just bump 1.1.0+2
+bump version:
+    dart run tool/bump_version.dart {{version}}
+
+# 提交并推送当前开发成果：just push "feat: ..."
+push message:
+    git add -A
+    git commit -m "{{message}}"
+    git push
+
+# 发布版本：提交/推送主分支、创建带版本汇总说明的标签并推送以触发 GitHub Actions
+# 用法：just release 1.1.0 "本版本开发内容汇总"
+release version notes: check
+    git push
+    git tag -a "v{{version}}" -m "{{notes}}"
+    git push origin "v{{version}}"
+
+# 构建 Web
+build-web: deps
+    flutter build web
+
+# 构建 Windows 桌面版
+build-windows: deps
+    flutter build windows --release
+
+# 构建 Linux 桌面版
+build-linux: deps
+    flutter build linux --release
+
+# 构建 macOS 桌面版
+build-macos: deps
+    flutter build macos --release
+
+# 构建 iOS（未签名；正式签名需在 CI 配置证书）
+build-ios: deps
+    flutter build ios --release --no-codesign
+
+# 构建 Android APK
+build-android: deps
+    flutter build apk --release
+
+# 清理构建产物
+clean:
+    flutter clean
