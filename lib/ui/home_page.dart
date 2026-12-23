@@ -490,77 +490,72 @@ class _DemosListPageState extends State<DemosListPage> {
           ),
           body: SafeArea(
             top: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1000),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
-                  children: [
-                    _CategoryFilterBar(
-                      selected: _category,
-                      onSelect: (category) {
-                        setState(() => _category = category);
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    if (visible.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 48),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.inbox_outlined,
-                              size: 36,
-                              color: AppColors.textSecondary,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              S.demosEmpty,
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                          ],
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
+              children: [
+                _CategoryFilterBar(
+                  selected: _category,
+                  onSelect: (category) {
+                    setState(() => _category = category);
+                  },
+                ),
+                const SizedBox(height: 14),
+                if (visible.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 48),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.inbox_outlined,
+                          size: 36,
+                          color: AppColors.textSecondary,
                         ),
-                      )
-                    else ...[
-                      if (pinned.isNotEmpty) ...[
-                        _SectionHeader(
-                          icon: Icons.push_pin_rounded,
-                          title: S.demosPinned,
-                          trailing: S.pinnedCount(
-                            pinned.length,
-                            settings.pinnedLimit,
+                        const SizedBox(height: 10),
+                        Text(
+                          S.demosEmpty,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12.5,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        _DemoGrid(
-                          demos: pinned,
-                          settings: settings,
-                          onOpenDemo: widget.onOpenDemo,
-                          onTogglePin: _togglePin,
-                        ),
-                        const SizedBox(height: 18),
                       ],
-                      if (others.isNotEmpty) ...[
-                        _SectionHeader(
-                          icon: Icons.grid_view_rounded,
-                          title: S.demosOthers,
-                          trailing: S.demosCount(others.length),
-                        ),
-                        const SizedBox(height: 8),
-                        _DemoGrid(
-                          demos: others,
-                          settings: settings,
-                          onOpenDemo: widget.onOpenDemo,
-                          onTogglePin: _togglePin,
-                        ),
-                      ],
-                    ],
+                    ),
+                  )
+                else ...[
+                  if (pinned.isNotEmpty) ...[
+                    _SectionHeader(
+                      icon: Icons.push_pin_rounded,
+                      title: S.demosPinned,
+                      trailing: S.pinnedCount(
+                        pinned.length,
+                        settings.pinnedLimit,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _DemoGrid(
+                      demos: pinned,
+                      settings: settings,
+                      onOpenDemo: widget.onOpenDemo,
+                      onTogglePin: _togglePin,
+                    ),
+                    const SizedBox(height: 18),
                   ],
-                ),
-              ),
+                  if (others.isNotEmpty) ...[
+                    _SectionHeader(
+                      icon: Icons.grid_view_rounded,
+                      title: S.demosOthers,
+                      trailing: S.demosCount(others.length),
+                    ),
+                    const SizedBox(height: 8),
+                    _DemoGrid(
+                      demos: others,
+                      settings: settings,
+                      onOpenDemo: widget.onOpenDemo,
+                      onTogglePin: _togglePin,
+                    ),
+                  ],
+                ],
+              ],
             ),
           ),
         );

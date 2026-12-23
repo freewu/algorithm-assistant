@@ -135,211 +135,203 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           body: SafeArea(
             top: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
-                  children: [
-                    SettingsSectionHeader(
-                      title: S.settingsAppearance,
-                      hint: S.settingsAppearanceHint,
-                    ),
-                    const SizedBox(height: 8),
-                    SettingsCard(
-                      icon: Icons.palette_outlined,
-                      title: S.settingsAppearance,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SelectField<AppThemeMode>(
-                            label: S.settingsThemeMode,
-                            value: settings.themeMode,
-                            items: AppThemeMode.values,
-                            labelOf: themeModeLabel,
-                            onChanged: settings.setThemeMode,
-                          ),
-                          const SizedBox(height: 12),
-                          SelectField<AppLanguage>(
-                            label: S.settingsLanguage,
-                            value: settings.language,
-                            items: AppLanguage.values,
-                            labelOf: (language) =>
-                                '${language.nativeLabel} · ${language.englishLabel}',
-                            onChanged: settings.setLanguage,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(S.settingsLanguageHint, style: hintStyle),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SettingsSectionHeader(
-                      title: S.settingsDemoPrefs,
-                      hint: S.settingsDemoPrefsHint,
-                    ),
-                    const SizedBox(height: 8),
-                    SettingsCard(
-                      icon: Icons.tune_rounded,
-                      title: S.settingsDemoPrefs,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SelectField<double>(
-                            label: S.settingsDemoSpeed,
-                            value: settings.demoSpeed,
-                            items: speeds,
-                            labelOf: _speedLabel,
-                            onChanged: settings.setDemoSpeed,
-                          ),
-                          const SizedBox(height: 12),
-                          SelectField<int>(
-                            label: S.settingsDemoSize,
-                            value: settings.demoSize,
-                            items: sizes,
-                            labelOf: (size) => '$size',
-                            onChanged: settings.setDemoSize,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SettingsCard(
-                      icon: Icons.push_pin_outlined,
-                      title: S.settingsPinned,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SelectField<int>(
-                            label: S.settingsPinnedLimit,
-                            value: settings.pinnedLimit,
-                            items: SettingsController.pinnedLimitOptions,
-                            labelOf: S.pinnedLimitOption,
-                            onChanged: settings.setPinnedLimit,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            S.pinnedCount(
-                              settings.pinnedDemos.length,
-                              settings.pinnedLimit,
-                            ),
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(S.settingsPinnedHint, style: hintStyle),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SettingsCard(
-                      icon: Icons.code_rounded,
-                      title: S.settingsTemplate,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SelectField<String>(
-                            value: settings.templateLanguage,
-                            items: SettingsController.templateLanguages,
-                            labelOf:
-                                SettingsController.labelForTemplateLanguage,
-                            onChanged: settings.setTemplateLanguage,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(S.settingsTemplateHint, style: hintStyle),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SettingsCard(
-                      icon: Icons.info_outline_rounded,
-                      title: S.settingsAbout,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            S.aboutDescription,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                              height: 1.6,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          _InfoRow(label: S.aboutVersion, value: kAppVersion),
-                          const SizedBox(height: 7),
-                          _InfoRow(label: S.aboutRepo, value: kRepositoryUrl),
-                          const SizedBox(height: 10),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: OutlinedButton.icon(
-                              onPressed: () => copyText(
-                                context,
-                                kRepositoryUrl,
-                                S.aboutLinkCopied,
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.textPrimary,
-                                side: BorderSide(color: AppColors.outline),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                textStyle: const TextStyle(fontSize: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              icon: Icon(
-                                Icons.copy_rounded,
-                                size: 15,
-                                color: AppColors.textSecondary,
-                              ),
-                              label: Text(S.aboutRepoAction),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: _confirmReset,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.error,
-                        side: BorderSide(
-                          color: AppColors.error.withValues(alpha: 0.55),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                      label: Text(S.settingsReset),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      S.settingsFootnote,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 10.5,
-                      ),
-                    ),
-                  ],
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
+              children: [
+                SettingsSectionHeader(
+                  title: S.settingsAppearance,
+                  hint: S.settingsAppearanceHint,
                 ),
-              ),
+                const SizedBox(height: 8),
+                SettingsCard(
+                  icon: Icons.palette_outlined,
+                  title: S.settingsAppearance,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SelectField<AppThemeMode>(
+                        label: S.settingsThemeMode,
+                        value: settings.themeMode,
+                        items: AppThemeMode.values,
+                        labelOf: themeModeLabel,
+                        onChanged: settings.setThemeMode,
+                      ),
+                      const SizedBox(height: 12),
+                      SelectField<AppLanguage>(
+                        label: S.settingsLanguage,
+                        value: settings.language,
+                        items: AppLanguage.values,
+                        labelOf: (language) =>
+                            '${language.nativeLabel} · ${language.englishLabel}',
+                        onChanged: settings.setLanguage,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(S.settingsLanguageHint, style: hintStyle),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SettingsSectionHeader(
+                  title: S.settingsDemoPrefs,
+                  hint: S.settingsDemoPrefsHint,
+                ),
+                const SizedBox(height: 8),
+                SettingsCard(
+                  icon: Icons.tune_rounded,
+                  title: S.settingsDemoPrefs,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SelectField<double>(
+                        label: S.settingsDemoSpeed,
+                        value: settings.demoSpeed,
+                        items: speeds,
+                        labelOf: _speedLabel,
+                        onChanged: settings.setDemoSpeed,
+                      ),
+                      const SizedBox(height: 12),
+                      SelectField<int>(
+                        label: S.settingsDemoSize,
+                        value: settings.demoSize,
+                        items: sizes,
+                        labelOf: (size) => '$size',
+                        onChanged: settings.setDemoSize,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SettingsCard(
+                  icon: Icons.push_pin_outlined,
+                  title: S.settingsPinned,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SelectField<int>(
+                        label: S.settingsPinnedLimit,
+                        value: settings.pinnedLimit,
+                        items: SettingsController.pinnedLimitOptions,
+                        labelOf: S.pinnedLimitOption,
+                        onChanged: settings.setPinnedLimit,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        S.pinnedCount(
+                          settings.pinnedDemos.length,
+                          settings.pinnedLimit,
+                        ),
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(S.settingsPinnedHint, style: hintStyle),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SettingsCard(
+                  icon: Icons.code_rounded,
+                  title: S.settingsTemplate,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SelectField<String>(
+                        value: settings.templateLanguage,
+                        items: SettingsController.templateLanguages,
+                        labelOf: SettingsController.labelForTemplateLanguage,
+                        onChanged: settings.setTemplateLanguage,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(S.settingsTemplateHint, style: hintStyle),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SettingsCard(
+                  icon: Icons.info_outline_rounded,
+                  title: S.settingsAbout,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        S.aboutDescription,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                          height: 1.6,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _InfoRow(label: S.aboutVersion, value: kAppVersion),
+                      const SizedBox(height: 7),
+                      _InfoRow(label: S.aboutRepo, value: kRepositoryUrl),
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton.icon(
+                          onPressed: () => copyText(
+                            context,
+                            kRepositoryUrl,
+                            S.aboutLinkCopied,
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textPrimary,
+                            side: BorderSide(color: AppColors.outline),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            textStyle: const TextStyle(fontSize: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          icon: Icon(
+                            Icons.copy_rounded,
+                            size: 15,
+                            color: AppColors.textSecondary,
+                          ),
+                          label: Text(S.aboutRepoAction),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: _confirmReset,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                    side: BorderSide(
+                      color: AppColors.error.withValues(alpha: 0.55),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                  label: Text(S.settingsReset),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  S.settingsFootnote,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10.5,
+                  ),
+                ),
+              ],
             ),
           ),
         );

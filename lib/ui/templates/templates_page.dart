@@ -106,133 +106,122 @@ class _TemplatesPageState extends State<TemplatesPage> {
           ),
           body: SafeArea(
             top: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 860),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 28),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(14, 6, 14, 28),
+              children: [
+                TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: S.templatesSearchHint,
+                    hintStyle: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12.5,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: S.clear,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
+                            ),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 17,
+                              color: AppColors.textSecondary,
+                            ),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    TextField(
-                      controller: _searchController,
-                      onChanged: (value) => setState(() => _query = value),
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 13,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: S.templatesSearchHint,
-                        hintStyle: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12.5,
-                        ),
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          size: 18,
-                          color: AppColors.textSecondary,
-                        ),
-                        suffixIcon: _query.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: S.clear,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(
-                                  minWidth: 36,
-                                  minHeight: 36,
-                                ),
-                                icon: Icon(
-                                  Icons.close_rounded,
-                                  size: 17,
-                                  color: AppColors.textSecondary,
-                                ),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  setState(() => _query = '');
-                                },
-                              ),
+                    Expanded(
+                      child: SelectField<String>(
+                        label: S.templatesLanguage,
+                        value: language,
+                        items: SettingsController.templateLanguages,
+                        labelOf: SettingsController.labelForTemplateLanguage,
+                        onChanged: settings.setTemplateLanguage,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: SelectField<String>(
-                            label: S.templatesLanguage,
-                            value: language,
-                            items: SettingsController.templateLanguages,
-                            labelOf:
-                                SettingsController.labelForTemplateLanguage,
-                            onChanged: settings.setTemplateLanguage,
-                          ),
+                    const SizedBox(width: 12),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        S.templatesCount(filtered.length),
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11.5,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        const SizedBox(width: 12),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Text(
-                            S.templatesCount(filtered.length),
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 11.5,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (filtered.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 48),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.search_off_rounded,
+                          size: 36,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          S.templatesEmpty,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12.5,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    if (filtered.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 48),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.search_off_rounded,
-                              size: 36,
-                              color: AppColors.textSecondary,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              S.templatesEmpty,
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      for (final template in filtered)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _TemplateCard(
-                            template: template,
-                            language: language,
-                            expanded: _expanded.contains(template.id),
-                            onToggle: () {
-                              setState(() {
-                                if (!_expanded.remove(template.id)) {
-                                  _expanded.add(template.id);
-                                }
-                              });
-                            },
-                            onCopy: () {
-                              copyText(
-                                context,
-                                template.codeFor(language),
-                                S.templatesCopied,
-                              );
-                            },
-                            onOpenDemo: template.demoId == null
-                                ? null
-                                : () => _openDemo(template.demoId!),
-                          ),
-                        ),
-                  ],
-                ),
-              ),
+                  )
+                else
+                  for (final template in filtered)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _TemplateCard(
+                        template: template,
+                        language: language,
+                        expanded: _expanded.contains(template.id),
+                        onToggle: () {
+                          setState(() {
+                            if (!_expanded.remove(template.id)) {
+                              _expanded.add(template.id);
+                            }
+                          });
+                        },
+                        onCopy: () {
+                          copyText(
+                            context,
+                            template.codeFor(language),
+                            S.templatesCopied,
+                          );
+                        },
+                        onOpenDemo: template.demoId == null
+                            ? null
+                            : () => _openDemo(template.demoId!),
+                      ),
+                    ),
+              ],
             ),
           ),
         );

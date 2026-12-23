@@ -4,19 +4,17 @@ import '../../../l10n/app_strings.dart';
 import '../../../theme/app_theme.dart';
 import '../../templates/code_highlighter.dart';
 
-/// 演示页统一外壳：AppBar + 居中滚动内容区。
+/// 演示页统一外壳：AppBar + 占满可用宽度的滚动内容区。
 class DemoPageScaffold extends StatelessWidget {
   const DemoPageScaffold({
     super.key,
     required this.title,
     required this.children,
-    this.maxWidth = 760,
     this.actions,
   });
 
   final String title;
   final List<Widget> children;
-  final double maxWidth;
   final List<Widget>? actions;
 
   @override
@@ -38,14 +36,9 @@ class DemoPageScaffold extends StatelessWidget {
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
-              ),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
       ),
