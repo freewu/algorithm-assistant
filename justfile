@@ -1,5 +1,8 @@
 # 算法助手项目任务入口：统一使用 just 管理开发、构建与发布。
 
+# Windows 下统一使用 PowerShell，避免 Git Bash / Cygwin / WSL 的 flutter 路径问题。
+set windows-shell := ["powershell.exe", "-NoProfile", "-Command"]
+
 default:
     @just --list
 

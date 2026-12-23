@@ -6,6 +6,7 @@
 
 - Flutter 项目：`algorithm_assistant`，支持 Android / iOS / Web / Windows / Linux / macOS。
 - **本项目统一使用 `just` 管理**：查看任务 `just --list`，不要绕过 justfile 另写零散命令，除非 just 暂不支持该操作。
+- Windows 下 justfile 已通过 `windows-shell` 固定使用 PowerShell 执行任务，避免 Git Bash / Cygwin / WSL 找不到 `flutter` 的问题。
 - 常用命令：
 
 | 命令 | 用途 |
