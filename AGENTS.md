@@ -60,7 +60,8 @@
 
 - 导航三大块：演示 / 模板 / 设置。
 - 「演示」Tab 使用内嵌 `Navigator`，列表进入演示详情页时必须保留外层导航（窄屏底部栏、宽屏 `>= 900px` 左侧栏）。
-- 20 个算法演示的 id 使用 kebab-case，例如 `bubble-sort`、`n-queens`；深链支持 `?demo=<id>`、`?page=templates|settings`、`?theme=dark|light|system`。
+- 演示覆盖 geek.cab 20 款算法并移植 visualgo 的数据结构 / 图论 / 字符串 / 计算几何 / 算法理论模块（共 44 个演示）；演示 id 使用 kebab-case，例如 `bubble-sort`、`n-queens`、`suffix-array`；深链支持 `?demo=<id>`、`?page=templates|settings`、`?theme=dark|light|system`。
+- 新增 visualgo 类演示统一复用 `lib/ui/demos/widgets/lab_widgets.dart`（`LabDataStrip`、`LabChoiceBar`、`LabGraphView`、`LabTreeView`）与现有 `demo_kit.dart` 组件，动画帧采用不可变快照 + `StepPlayer`。
 - 颜色统一通过 `AppColors` / `AppTheme` 获取，禁止硬编码主题色；品牌主题色固定为 `#ff7500`（`kDarkPalette.primary` 与 `kLightPalette.primary` 保持一致）。
 - 应用图标源文件为根目录 `logo.jpg`，通过 `just icons` 生成 Android / iOS / macOS / Windows / Linux / Web / 托盘图标；更新 logo 后必须重新执行并提交产物。
 - 设置持久化 key：`theme_mode`、`pinned_demos`、`pinned_limit`、`demo_speed`、`demo_size`、`template_language`、`language`。

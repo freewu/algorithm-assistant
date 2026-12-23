@@ -11,7 +11,10 @@ enum DemoCategory {
   structure('数据结构', Icons.account_tree_outlined),
   recursion('递归与回溯', Icons.account_tree_rounded),
   dp('动态规划', Icons.grid_on_rounded),
-  graph('图与路径', Icons.route_outlined);
+  graph('图与路径', Icons.route_outlined),
+  string('字符串', Icons.text_fields_rounded),
+  geometry('计算几何', Icons.polyline_rounded),
+  theory('算法理论', Icons.psychology_rounded);
 
   const DemoCategory(this.label, this.icon);
 

@@ -429,8 +429,10 @@ class ComplexityCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(9),
                     border: Border.all(color: AppColors.outline),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         entry.label,
@@ -439,7 +441,6 @@ class ComplexityCard extends StatelessWidget {
                           fontSize: 11,
                         ),
                       ),
-                      const SizedBox(width: 6),
                       Text(
                         entry.value,
                         style: TextStyle(
