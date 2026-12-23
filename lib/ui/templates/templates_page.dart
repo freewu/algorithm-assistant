@@ -10,7 +10,7 @@ import '../widgets/ui_kit.dart';
 import 'code_highlighter.dart';
 import 'template_models.dart';
 
-/// 「模板」页：多语言算法代码模板，四列卡片布局，可切换代码语言、复制并跳转演示。
+/// 「模板」页：算法代码模板列表；点击卡片进入详情查看代码、切换语言与复制。
 class TemplatesPage extends StatefulWidget {
   const TemplatesPage({
     super.key,
@@ -30,12 +30,19 @@ class _TemplatesPageState extends State<TemplatesPage> {
     widget.settings,
     appAppearanceRevision,
   ]);
-  final Set<String> _expanded = <String>{};
-  final Map<String, String> _languageOverrides = <String, String>{};
+  String? _openTemplateId;
 
   void _openDemo(String demoId) {
     final demo = demoById[demoId];
     if (demo != null) widget.onOpenDemo(demo);
+  }
+
+  CodeTemplate? _templateById(String? id) {
+    if (id == null) return null;
+    for (final template in kCodeTemplates) {
+      if (template.id == id) return template;
+    }
+    return null;
   }
 
   int _columnsFor(double width) {
@@ -51,6 +58,19 @@ class _TemplatesPageState extends State<TemplatesPage> {
       listenable: _listenable,
       builder: (context, _) {
         final settings = widget.settings;
+        final openTemplate = _templateById(_openTemplateId);
+        if (openTemplate != null) {
+          return _TemplateDetailPage(
+            key: ValueKey<String>('template-detail-${openTemplate.id}'),
+            template: openTemplate,
+            settings: settings,
+            onBack: () => setState(() => _openTemplateId = null),
+            onOpenDemo: openTemplate.demoId == null
+                ? null
+                : () => _openDemo(openTemplate.demoId!),
+          );
+        }
+
         final defaultLanguage = settings.templateLanguage;
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -126,31 +146,11 @@ class _TemplatesPageState extends State<TemplatesPage> {
                               width: itemWidth,
                               child: _TemplateCard(
                                 template: template,
-                                language:
-                                    _languageOverrides[template.id] ??
-                                    defaultLanguage,
-                                expanded: _expanded.contains(template.id),
-                                onLanguageChanged: (code) {
+                                defaultLanguage: defaultLanguage,
+                                onTap: () {
                                   setState(() {
-                                    _languageOverrides[template.id] = code;
+                                    _openTemplateId = template.id;
                                   });
-                                },
-                                onToggle: () {
-                                  setState(() {
-                                    if (!_expanded.remove(template.id)) {
-                                      _expanded.add(template.id);
-                                    }
-                                  });
-                                },
-                                onCopy: () {
-                                  copyText(
-                                    context,
-                                    template.codeFor(
-                                      _languageOverrides[template.id] ??
-                                          defaultLanguage,
-                                    ),
-                                    S.templatesCopied,
-                                  );
                                 },
                                 onOpenDemo: template.demoId == null
                                     ? null
@@ -174,26 +174,20 @@ class _TemplatesPageState extends State<TemplatesPage> {
 class _TemplateCard extends StatelessWidget {
   const _TemplateCard({
     required this.template,
-    required this.language,
-    required this.expanded,
-    required this.onLanguageChanged,
-    required this.onToggle,
-    required this.onCopy,
+    required this.defaultLanguage,
+    required this.onTap,
     required this.onOpenDemo,
   });
 
   final CodeTemplate template;
-  final String language;
-  final bool expanded;
-  final ValueChanged<String> onLanguageChanged;
-  final VoidCallback onToggle;
-  final VoidCallback onCopy;
+  final String defaultLanguage;
+  final VoidCallback onTap;
   final VoidCallback? onOpenDemo;
 
   ButtonStyle _outlinedStyle() {
     return OutlinedButton.styleFrom(
-      foregroundColor: AppColors.textPrimary,
-      side: BorderSide(color: AppColors.outline),
+      foregroundColor: AppColors.primary,
+      side: BorderSide(color: AppColors.primary.withValues(alpha: 0.55)),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       minimumSize: const Size(0, 32),
       visualDensity: VisualDensity.compact,
@@ -205,170 +199,312 @@ class _TemplateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final code = template.codeFor(language);
-    return PanelCard(
-      padding: const EdgeInsets.all(13),
-      title:
-          '${S.content('template.title.${template.id}', template.title)} · ${template.english}',
-      icon: template.category.icon,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            S.content('template.summary.${template.id}', template.summary),
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-              height: 1.55,
+    final languageLabel = SettingsController.labelForTemplateLanguage(
+      defaultLanguage,
+    );
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: PanelCard(
+        padding: const EdgeInsets.all(13),
+        title:
+            '${S.content('template.title.${template.id}', template.title)} · ${template.english}',
+        icon: template.category.icon,
+        trailing: Icon(
+          Icons.chevron_right_rounded,
+          size: 17,
+          color: AppColors.textSecondary,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              S.content('template.summary.${template.id}', template.summary),
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+                height: 1.55,
+              ),
             ),
-          ),
-          const SizedBox(height: 9),
-          SelectField<String>(
-            key: ValueKey<String>('template-language-${template.id}-$language'),
-            label: S.templatesLanguage,
-            value: language,
-            items: SettingsController.templateLanguages,
-            labelOf: SettingsController.labelForTemplateLanguage,
-            onChanged: onLanguageChanged,
-          ),
-          const SizedBox(height: 9),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceHigh,
-                  borderRadius: BorderRadius.circular(7),
-                  border: Border.all(
-                    color: AppColors.outline.withValues(alpha: 0.8),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceHigh,
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(
+                      color: AppColors.outline.withValues(alpha: 0.8),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        template.category.icon,
+                        size: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        template.category.localizedLabel,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      template.category.icon,
-                      size: 12,
-                      color: AppColors.textSecondary,
+                Text(
+                  '$languageLabel · ${template.lineCountFor(defaultLanguage)} ${S.templatesLines}',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (onOpenDemo != null)
+                  OutlinedButton.icon(
+                    onPressed: onOpenDemo,
+                    style: _outlinedStyle(),
+                    icon: const Icon(
+                      Icons.play_circle_outline_rounded,
+                      size: 15,
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      template.category.localizedLabel,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+                    label: Text(S.templatesOpenDemo),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TemplateDetailPage extends StatefulWidget {
+  const _TemplateDetailPage({
+    super.key,
+    required this.template,
+    required this.settings,
+    required this.onBack,
+    required this.onOpenDemo,
+  });
+
+  final CodeTemplate template;
+  final SettingsController settings;
+  final VoidCallback onBack;
+  final VoidCallback? onOpenDemo;
+
+  @override
+  State<_TemplateDetailPage> createState() => _TemplateDetailPageState();
+}
+
+class _TemplateDetailPageState extends State<_TemplateDetailPage> {
+  String? _languageOverride;
+
+  String get _language => _languageOverride ?? widget.settings.templateLanguage;
+
+  @override
+  Widget build(BuildContext context) {
+    final template = widget.template;
+    final language = _language;
+    final languageLabel = SettingsController.labelForTemplateLanguage(language);
+    final code = template.codeFor(language);
+    final title =
+        '${S.content('template.title.${template.id}', template.title)} · ${template.english}';
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          icon: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          onPressed: widget.onBack,
+        ),
+        titleSpacing: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
               ),
-              Text(
-                '${template.lineCountFor(language)} ${S.templatesLines}',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${template.category.localizedLabel} · $languageLabel · ${template.lineCountFor(language)} ${S.templatesLines}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11.5,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-              OutlinedButton.icon(
-                onPressed: onToggle,
-                style: _outlinedStyle(),
-                icon: Icon(
-                  expanded
-                      ? Icons.expand_less_rounded
-                      : Icons.expand_more_rounded,
-                  size: 15,
-                ),
-                label: Text(
-                  expanded ? S.templatesHideCode : S.templatesShowCode,
-                ),
-              ),
-              FilledButton.icon(
-                onPressed: onCopy,
+            ),
+          ],
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: Center(
+              child: FilledButton.icon(
+                onPressed: () {
+                  copyText(context, code, S.templatesCopied);
+                },
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
+                    horizontal: 12,
+                    vertical: 8,
                   ),
-                  minimumSize: const Size(0, 32),
+                  minimumSize: const Size(0, 34),
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   textStyle: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(9),
                   ),
                 ),
-                icon: const Icon(Icons.copy_rounded, size: 14),
+                icon: const Icon(Icons.copy_rounded, size: 15),
                 label: Text(S.templatesCopy),
               ),
-              if (onOpenDemo != null)
-                OutlinedButton.icon(
-                  onPressed: onOpenDemo,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: BorderSide(
-                      color: AppColors.primary.withValues(alpha: 0.55),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 7,
-                    ),
-                    minimumSize: const Size(0, 32),
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    textStyle: const TextStyle(fontSize: 11.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                  ),
-                  icon: const Icon(Icons.play_circle_outline_rounded, size: 15),
-                  label: Text(S.templatesOpenDemo),
-                ),
-            ],
+            ),
           ),
-          if (expanded) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.background.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: AppColors.outline.withValues(alpha: 0.7),
-                ),
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 260),
-                child: SingleChildScrollView(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: HighlightedCode(
-                      code: code,
-                      language: language,
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PanelCard(
+                icon: template.category.icon,
+                title: template.category.localizedLabel,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      S.content(
+                        'template.summary.${template.id}',
+                        template.summary,
+                      ),
                       style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 11.5,
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5,
                         height: 1.55,
-                        fontFamily: 'monospace',
-                        fontFamilyFallback: const ['Courier New', 'Menlo'],
                       ),
                     ),
-                  ),
+                    if (widget.onOpenDemo != null) ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton.icon(
+                          onPressed: widget.onOpenDemo,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: BorderSide(
+                              color: AppColors.primary.withValues(alpha: 0.55),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            minimumSize: const Size(0, 34),
+                            visualDensity: VisualDensity.compact,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            textStyle: const TextStyle(fontSize: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.play_circle_outline_rounded,
+                            size: 16,
+                          ),
+                          label: Text(S.templatesOpenDemo),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ),
-          ],
-        ],
+              const SizedBox(height: 14),
+              PanelCard(
+                icon: Icons.code_rounded,
+                title:
+                    '$languageLabel · ${template.lineCountFor(language)} ${S.templatesLines}',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SelectField<String>(
+                      key: ValueKey<String>(
+                        'template-language-${template.id}-$language',
+                      ),
+                      label: S.templatesLanguage,
+                      value: language,
+                      items: SettingsController.templateLanguages,
+                      labelOf: SettingsController.labelForTemplateLanguage,
+                      onChanged: (next) {
+                        setState(() {
+                          _languageOverride = next;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.background.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.outline.withValues(alpha: 0.7),
+                        ),
+                      ),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: HighlightedCode(
+                          code: code,
+                          language: language,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 12,
+                            height: 1.55,
+                            fontFamily: 'monospace',
+                            fontFamilyFallback: const ['Courier New', 'Menlo'],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

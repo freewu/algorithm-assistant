@@ -124,7 +124,7 @@ void main() {
     settings.dispose();
   });
 
-  testWidgets('模板页展开代码展示高亮代码块', (WidgetTester tester) async {
+  testWidgets('模板列表点击卡片进入详情展示高亮代码块', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -137,10 +137,22 @@ void main() {
     await tester.tap(find.text(S.navTemplates));
     await tester.pumpAndSettle();
     expect(find.byType(HighlightedCode), findsNothing);
+    expect(find.byType(SelectField<String>), findsNothing);
+    expect(find.text(S.templatesCopy), findsNothing);
 
-    await tester.tap(find.text(S.templatesShowCode).first);
+    await tester.tap(find.byKey(const ValueKey('template-card-bubble-sort')));
     await tester.pumpAndSettle();
     expect(find.byType(HighlightedCode), findsOneWidget);
+    expect(find.byType(SelectField<String>), findsOneWidget);
+    expect(find.text(S.templatesCopy), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(HighlightedCode), findsNothing);
+    expect(
+      find.byKey(const ValueKey('template-card-bubble-sort')),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     settings.dispose();
@@ -248,17 +260,14 @@ void main() {
     expect(templateTops.sublist(0, 4).toSet().length, 1);
     expect(templateTops[4], greaterThan(templateTops[0]));
 
-    final selectors = tester
-        .widgetList<SelectField<String>>(find.byType(SelectField<String>))
-        .toList();
-    expect(selectors, isNotEmpty);
-    expect(selectors.every((selector) => selector.value == 'go'), isTrue);
+    expect(find.byType(SelectField<String>), findsNothing);
+    expect(find.text(S.templatesCopy), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     settings.dispose();
   });
 
-  testWidgets('模板页默认展示 Go 代码并可切换语言与跟随设置默认语言', (WidgetTester tester) async {
+  testWidgets('模板详情默认展示 Go 代码并可切换语言与跟随设置默认语言', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -269,13 +278,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.navTemplates));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('template-card-bubble-sort')));
+    await tester.pumpAndSettle();
 
     expect(
       find.byKey(const ValueKey('template-language-bubble-sort-go')),
       findsOneWidget,
     );
-    await tester.tap(find.text(S.templatesShowCode).first);
-    await tester.pumpAndSettle();
     final goCode = tester
         .widget<HighlightedCode>(find.byType(HighlightedCode))
         .code;
@@ -297,7 +306,11 @@ void main() {
         .code;
     expect(rustCode, contains('fn bubble_sort'));
 
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
     settings.setTemplateLanguage('swift');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('template-card-quick-sort')));
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('template-language-quick-sort-swift')),
