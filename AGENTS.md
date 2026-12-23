@@ -15,7 +15,7 @@
 | `just analyze` | 静态检查 |
 | `just test` | 运行测试 |
 | `just check` | 静态检查 + 测试 |
-| `just run [device]` | 本地运行 |
+| `just dev [device]` | 本地开发运行（`just run [device]` 等价） |
 | `just bump <x.y.z>` | 修改版本号（同步 `pubspec.yaml` 与 `kAppVersion`） |
 | `just push "<message>"` | 提交并推送当前开发成果 |
 | `just release <x.y.z> "<版本汇总>"` | 校验、推送主分支、打标签并触发发布流程 |

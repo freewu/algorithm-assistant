@@ -22,7 +22,11 @@ test: deps
 # 完整校验（静态检查 + 测试）
 check: analyze test
 
-# 本地运行（可传设备，如：just run chrome）
+# 本地开发运行（可传设备，如：just dev chrome）
+dev device="":
+    flutter run {{device}}
+
+# 本地运行（与 dev 等价，可传设备，如：just run chrome）
 run device="":
     flutter run {{device}}
 
