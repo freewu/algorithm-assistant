@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'algorithm_info.dart';
 import 'dp/knapsack_page.dart';
+import 'dp/number_dp_page.dart';
+import 'dp/table_dp_page.dart';
+import 'dp/array_dp_page.dart';
 import 'graph/pathfinding_models.dart';
 import 'graph/pathfinding_page.dart';
 import 'recursion/hanoi_page.dart';
@@ -30,7 +33,12 @@ import 'graph/graph_traversal_page.dart';
 import 'graph/max_flow_page.dart';
 import 'graph/mst_page.dart';
 import 'graph/sssp_page.dart';
+import 'graph/advanced_graph_page.dart';
+import 'other/backtracking_page.dart';
 import 'other/bitmask_page.dart';
+import 'other/divide_conquer_page.dart';
+import 'other/greedy_page.dart';
+import 'other/string_extra_page.dart';
 import 'other/convex_hull_page.dart';
 import 'other/polygon_page.dart';
 import 'other/reduction_page.dart';
@@ -56,6 +64,14 @@ AlgorithmInfo _sortDemo(
       'merge-sort' => 'Merge Sort',
       'quick-sort' => 'Quick Sort',
       'heap-sort' => 'Heap Sort',
+      'shell-sort' => 'Shell Sort',
+      'comb-sort' => 'Comb Sort',
+      'cycle-sort' => 'Cycle Sort',
+      'pancake-sort' => 'Pancake Sort',
+      'counting-sort' => 'Counting Sort',
+      'bucket-sort' => 'Bucket Sort',
+      'radix-sort' => 'Radix Sort',
+      'pigeonhole-sort' => 'Pigeonhole Sort',
       _ => 'Sorting',
     },
     tagline: spec.tagline,
@@ -521,7 +537,199 @@ final List<AlgorithmInfo> kDemos = <AlgorithmInfo>[
     accent: DemoAccent.error,
     builder: (_) => const ReductionPage(),
   ),
+  // algorithm-visualizer 补充：排序
+  _sortDemo(
+    'shell-sort',
+    icon: Icons.unfold_more_rounded,
+    accent: DemoAccent.primary,
+  ),
+  _sortDemo(
+    'comb-sort',
+    icon: Icons.grain_rounded,
+    accent: DemoAccent.secondary,
+  ),
+  _sortDemo(
+    'cycle-sort',
+    icon: Icons.loop_rounded,
+    accent: DemoAccent.tertiary,
+  ),
+  _sortDemo(
+    'pancake-sort',
+    icon: Icons.restaurant_rounded,
+    accent: DemoAccent.orange,
+  ),
+  _sortDemo(
+    'counting-sort',
+    icon: Icons.pin_rounded,
+    accent: DemoAccent.violet,
+  ),
+  _sortDemo(
+    'bucket-sort',
+    icon: Icons.inbox_rounded,
+    accent: DemoAccent.warning,
+  ),
+  _sortDemo(
+    'radix-sort',
+    icon: Icons.format_list_numbered_rounded,
+    accent: DemoAccent.primary,
+  ),
+  _sortDemo(
+    'pigeonhole-sort',
+    icon: Icons.grid_view_rounded,
+    accent: DemoAccent.secondary,
+  ),
+  // algorithm-visualizer 补充：DP / 回溯 / 贪心 / 分治 / 进阶图论 / 字符串
+  ..._extraModeDemos(),
 ];
+
+AlgorithmInfo _modeDemo({
+  required String id,
+  required String name,
+  required String english,
+  required String tagline,
+  required String description,
+  required DemoCategory category,
+  required IconData icon,
+  required DemoAccent accent,
+  required WidgetBuilder builder,
+}) {
+  return AlgorithmInfo(
+    id: id,
+    name: name,
+    english: english,
+    tagline: tagline,
+    description: description,
+    category: category,
+    icon: icon,
+    accent: accent,
+    builder: builder,
+  );
+}
+
+List<AlgorithmInfo> _extraModeDemos() {
+  final demos = <AlgorithmInfo>[];
+  for (final mode in NumberDpMode.values) {
+    demos.add(
+      _modeDemo(
+        id: mode.id,
+        name: mode.label,
+        english: mode.english,
+        tagline: mode.tagline,
+        description: '${mode.tagline}，逐步展示状态定义、转移顺序与最终答案。',
+        category: DemoCategory.dp,
+        icon: Icons.functions_rounded,
+        accent: DemoAccent.primary,
+        builder: (_) => NumberDpPage(initialMode: mode),
+      ),
+    );
+  }
+  for (final mode in TableDpMode.values) {
+    demos.add(
+      _modeDemo(
+        id: mode.id,
+        name: mode.label,
+        english: mode.english,
+        tagline: mode.tagline,
+        description: '${mode.tagline}，在二维表格中逐格填充并追踪依赖关系。',
+        category: DemoCategory.dp,
+        icon: Icons.table_chart_rounded,
+        accent: DemoAccent.tertiary,
+        builder: (_) => TableDpPage(initialMode: mode),
+      ),
+    );
+  }
+  for (final mode in ArrayDpMode.values) {
+    demos.add(
+      _modeDemo(
+        id: mode.id,
+        name: mode.label,
+        english: mode.english,
+        tagline: mode.tagline,
+        description: '${mode.tagline}，在数组上逐步维护状态与最优解。',
+        category: DemoCategory.dp,
+        icon: Icons.show_chart_rounded,
+        accent: DemoAccent.secondary,
+        builder: (_) => ArrayDpPage(initialMode: mode),
+      ),
+    );
+  }
+  for (final mode in BacktrackingMode.values) {
+    demos.add(
+      _modeDemo(
+        id: mode.id,
+        name: mode.label,
+        english: mode.english,
+        tagline: mode.tagline,
+        description: '${mode.tagline}，逐步展示选择、剪枝与回溯撤销的过程。',
+        category: DemoCategory.recursion,
+        icon: Icons.alt_route_rounded,
+        accent: DemoAccent.orange,
+        builder: (_) => BacktrackingPage(initialMode: mode),
+      ),
+    );
+  }
+  for (final mode in GreedyMode.values) {
+    demos.add(
+      _modeDemo(
+        id: mode.id,
+        name: mode.label,
+        english: mode.english,
+        tagline: mode.tagline,
+        description: '${mode.tagline}，比较候选的局部最优并累计全局收益。',
+        category: DemoCategory.theory,
+        icon: Icons.trending_up_rounded,
+        accent: DemoAccent.warning,
+        builder: (_) => GreedyPage(initialMode: mode),
+      ),
+    );
+  }
+  for (final mode in DivideConquerMode.values) {
+    demos.add(
+      _modeDemo(
+        id: mode.id,
+        name: mode.label,
+        english: mode.english,
+        tagline: mode.tagline,
+        description: '${mode.tagline}，展示拆分、递归求解与合并结果的全过程。',
+        category: DemoCategory.theory,
+        icon: Icons.call_split_rounded,
+        accent: DemoAccent.violet,
+        builder: (_) => DivideConquerPage(initialMode: mode),
+      ),
+    );
+  }
+  for (final mode in AdvancedGraphMode.values) {
+    demos.add(
+      _modeDemo(
+        id: mode.id,
+        name: mode.label,
+        english: mode.english,
+        tagline: mode.tagline,
+        description: '${mode.tagline}，在图结构上逐步更新辅助数组与结果。',
+        category: DemoCategory.graph,
+        icon: Icons.hub_outlined,
+        accent: DemoAccent.primary,
+        builder: (_) => AdvancedGraphPage(initialMode: mode),
+      ),
+    );
+  }
+  for (final mode in StringExtraMode.values) {
+    demos.add(
+      _modeDemo(
+        id: mode.id,
+        name: mode.label,
+        english: mode.english,
+        tagline: mode.tagline,
+        description: '${mode.tagline}，展示字符串算法中每一步指针与状态的变化。',
+        category: DemoCategory.string,
+        icon: Icons.text_fields_rounded,
+        accent: DemoAccent.secondary,
+        builder: (_) => StringExtraPage(initialMode: mode),
+      ),
+    );
+  }
+  return demos;
+}
 
 /// 按稳定 id 查找演示。
 final Map<String, AlgorithmInfo> demoById = <String, AlgorithmInfo>{

@@ -527,6 +527,388 @@ List<SortFrame> _heapSort(List<int> input) {
   return r.frames;
 }
 
+List<SortFrame> _shellSort(List<int> input) {
+  final r = _Recorder(input);
+  final n = r.a.length;
+  r.rangeLo = 0;
+  r.rangeHi = n - 1;
+  r.add(line: 0, note: '准备开始希尔排序');
+  var gap = n ~/ 2;
+  while (gap > 0) {
+    r.add(line: 1, note: '当前增量 gap = $gap');
+    for (var i = gap; i < n; i++) {
+      final temp = r.a[i];
+      var j = i;
+      r.rangeLo = i - gap;
+      r.rangeHi = i;
+      r.add(compareA: i, line: 2, note: '取出 a[$i] = $temp，按增量 $gap 分组插入');
+      while (j >= gap) {
+        r.comparisons++;
+        r.accesses += 2;
+        r.add(
+          compareA: j - gap,
+          compareB: j,
+          line: 3,
+          note: '比较 a[${j - gap}]=${r.a[j - gap]} 与 $temp',
+        );
+        if (r.a[j - gap] <= temp) break;
+        r.a[j] = r.a[j - gap];
+        r.writes++;
+        r.accesses += 2;
+        r.add(swapA: j, line: 4, note: 'a[$j] 后移为 ${r.a[j]}');
+        j -= gap;
+      }
+      r.a[j] = temp;
+      r.writes++;
+      r.add(swapA: j, line: 5, note: '把 $temp 放入 a[$j]');
+    }
+    gap ~/= 2;
+  }
+  r.rangeLo = null;
+  r.rangeHi = null;
+  for (var k = 0; k < n; k++) {
+    r.sorted.add(k);
+  }
+  r.add(line: 6, note: '排序完成');
+  return r.frames;
+}
+
+List<SortFrame> _combSort(List<int> input) {
+  final r = _Recorder(input);
+  final n = r.a.length;
+  r.rangeLo = 0;
+  r.rangeHi = n - 1;
+  r.add(line: 0, note: '准备开始梳排序');
+  var gap = n;
+  var swapped = true;
+  while (gap > 1 || swapped) {
+    gap = (gap / 1.3).floor();
+    if (gap < 1) gap = 1;
+    swapped = false;
+    r.add(line: 1, note: '收缩间距 gap = $gap');
+    for (var i = 0; i + gap < n; i++) {
+      r.comparisons++;
+      r.accesses += 2;
+      r.add(
+        compareA: i,
+        compareB: i + gap,
+        line: 2,
+        note: '比较 a[$i]=${r.a[i]} 与 a[${i + gap}]=${r.a[i + gap]}',
+      );
+      if (r.a[i] > r.a[i + gap]) {
+        r.swapAt(i, i + gap);
+        swapped = true;
+        r.add(
+          swapA: i,
+          swapB: i + gap,
+          line: 3,
+          note: '交换 a[$i] 与 a[${i + gap}]',
+        );
+      }
+    }
+  }
+  r.rangeLo = null;
+  r.rangeHi = null;
+  for (var k = 0; k < n; k++) {
+    r.sorted.add(k);
+  }
+  r.add(line: 5, note: '排序完成');
+  return r.frames;
+}
+
+List<SortFrame> _cycleSort(List<int> input) {
+  final r = _Recorder(input);
+  final n = r.a.length;
+  r.rangeLo = 0;
+  r.rangeHi = n - 1;
+  r.add(line: 0, note: '准备开始循环排序（原地最小写入）');
+  for (var start = 0; start < n - 1; start++) {
+    var item = r.a[start];
+    var pos = start;
+    r.add(line: 1, compareA: start, note: '从 start=$start 开始寻找元素 $item 的最终位置');
+    for (var i = start + 1; i < n; i++) {
+      r.comparisons++;
+      r.accesses += 2;
+      r.add(
+        compareA: i,
+        compareB: start,
+        line: 2,
+        note: 'a[$i]=${r.a[i]} ${r.a[i] < item ? '<' : '>='} $item',
+      );
+      if (r.a[i] < item) pos++;
+    }
+    if (pos == start) {
+      r.sorted.add(start);
+      r.add(line: 3, note: '$item 已在正确位置');
+      continue;
+    }
+    while (item == r.a[pos]) {
+      pos++;
+    }
+    final temp = r.a[pos];
+    r.a[pos] = item;
+    r.writes++;
+    r.add(swapA: pos, line: 4, note: '把 $item 写入最终位置 a[$pos]');
+    item = temp;
+    r.rangeLo = start;
+    while (pos != start) {
+      pos = start;
+      for (var i = start + 1; i < n; i++) {
+        r.comparisons++;
+        r.accesses += 2;
+        r.add(compareA: i, line: 2, note: '为 $item 统计小于它的元素个数');
+        if (r.a[i] < item) pos++;
+      }
+      while (item == r.a[pos]) {
+        pos++;
+      }
+      final next = r.a[pos];
+      r.a[pos] = item;
+      r.writes++;
+      r.add(swapA: pos, line: 4, note: '把 $item 写入最终位置 a[$pos]');
+      item = next;
+    }
+    r.sorted.add(start);
+    r.add(line: 5, note: '第 ${start + 1} 个循环完成');
+  }
+  r.rangeLo = null;
+  r.rangeHi = null;
+  for (var k = 0; k < n; k++) {
+    r.sorted.add(k);
+  }
+  r.add(line: 6, note: '排序完成');
+  return r.frames;
+}
+
+List<SortFrame> _pancakeSort(List<int> input) {
+  final r = _Recorder(input);
+  final n = r.a.length;
+
+  void flip(int k) {
+    r.add(line: 3, note: '翻转前缀 a[0..$k]');
+    var left = 0;
+    var right = k;
+    while (left < right) {
+      r.swapAt(left, right);
+      r.add(
+        swapA: left,
+        swapB: right,
+        line: 4,
+        note: '交换 a[$left] 与 a[$right]',
+      );
+      left++;
+      right--;
+    }
+  }
+
+  r.rangeLo = 0;
+  r.rangeHi = n - 1;
+  r.add(line: 0, note: '准备开始煎饼排序');
+  for (var end = n - 1; end > 0; end--) {
+    r.rangeLo = 0;
+    r.rangeHi = end;
+    var maxIdx = 0;
+    r.add(line: 1, note: '在前 ${end + 1} 个元素中找最大值');
+    for (var i = 1; i <= end; i++) {
+      r.comparisons++;
+      r.accesses += 2;
+      r.add(
+        compareA: i,
+        compareB: maxIdx,
+        line: 1,
+        note: '比较 a[$i]=${r.a[i]} 与当前最大 a[$maxIdx]=${r.a[maxIdx]}',
+      );
+      if (r.a[i] > r.a[maxIdx]) maxIdx = i;
+    }
+    if (maxIdx == end) {
+      r.sorted.add(end);
+      r.add(line: 5, note: '最大值已在末尾 a[$end]');
+      continue;
+    }
+    flip(maxIdx);
+    flip(end);
+    r.sorted.add(end);
+    r.add(line: 5, note: '最大值 ${r.a[end]} 已翻转到 a[$end]');
+  }
+  r.sorted.add(0);
+  r.rangeLo = null;
+  r.rangeHi = null;
+  r.add(line: 6, note: '排序完成');
+  return r.frames;
+}
+
+List<SortFrame> _countingSort(List<int> input) {
+  final r = _Recorder(input);
+  final n = r.a.length;
+  final maxValue = r.a.reduce((a, b) => a > b ? a : b);
+  final counts = List<int>.filled(maxValue + 1, 0);
+  r.rangeLo = 0;
+  r.rangeHi = n - 1;
+  r.add(line: 0, note: '建立计数数组，长度 ${maxValue + 1}');
+  for (var i = 0; i < n; i++) {
+    counts[r.a[i]]++;
+    r.accesses++;
+    r.add(
+      compareA: i,
+      line: 1,
+      note: '统计 a[$i] = ${r.a[i]}，counts[${r.a[i]}] = ${counts[r.a[i]]}',
+    );
+  }
+  var write = 0;
+  final output = List<int>.filled(n, 0);
+  for (var value = 0; value <= maxValue; value++) {
+    while (counts[value] > 0) {
+      output[write] = value;
+      counts[value]--;
+      r.writes++;
+      write++;
+    }
+    if (write > 0) {
+      r.add(line: 2, note: '按值从小到大输出，已写入 $write 个元素');
+    }
+  }
+  r.rangeLo = null;
+  r.rangeHi = null;
+  for (var i = 0; i < n; i++) {
+    r.a[i] = output[i];
+    r.sorted.add(i);
+    r.add(line: 3, note: '把 ${output[i]} 写回 a[$i]');
+  }
+  r.add(line: 4, note: '计数排序完成');
+  return r.frames;
+}
+
+List<SortFrame> _bucketSort(List<int> input) {
+  final r = _Recorder(input);
+  final n = r.a.length;
+  final maxValue = r.a.reduce((a, b) => a > b ? a : b);
+  final bucketCount = 5;
+  final buckets = List<List<int>>.generate(bucketCount, (_) => <int>[]);
+  r.rangeLo = 0;
+  r.rangeHi = n - 1;
+  r.add(line: 0, note: '把元素分配到 $bucketCount 个桶中');
+  for (var i = 0; i < n; i++) {
+    final value = r.a[i];
+    final bucket = ((value * bucketCount) ~/ (maxValue + 1)).clamp(
+      0,
+      bucketCount - 1,
+    );
+    buckets[bucket].add(value);
+    r.accesses++;
+    r.add(
+      line: 1,
+      note: 'a[$i] = $value 放入桶 $bucket（桶内 ${buckets[bucket].join(', ')}）',
+    );
+  }
+  var write = 0;
+  r.rangeLo = null;
+  r.rangeHi = null;
+  for (var b = 0; b < bucketCount; b++) {
+    final bucket = buckets[b];
+    bucket.sort();
+    r.add(line: 2, note: '桶 $b 排序后为 [${bucket.join(', ')}]');
+    for (final value in bucket) {
+      r.a[write] = value;
+      r.writes++;
+      r.add(swapA: write, line: 3, note: '将 $value 写回 a[$write]');
+      write++;
+    }
+  }
+  for (var i = 0; i < n; i++) {
+    r.sorted.add(i);
+  }
+  r.add(line: 4, note: '桶排序完成');
+  return r.frames;
+}
+
+List<SortFrame> _radixSort(List<int> input) {
+  final r = _Recorder(input);
+  final n = r.a.length;
+  final maxValue = r.a.reduce((a, b) => a > b ? a : b);
+  r.rangeLo = 0;
+  r.rangeHi = n - 1;
+  r.add(line: 0, note: '准备开始基数排序（LSD）');
+  var exp = 1;
+  while (maxValue ~/ exp > 0) {
+    final output = List<int>.filled(n, 0);
+    final counts = List<int>.filled(10, 0);
+    r.add(
+      line: 1,
+      note:
+          '按第 ${exp == 1
+              ? 1
+              : exp == 10
+              ? 2
+              : 3} 位（exp = $exp）排序',
+    );
+    for (var i = 0; i < n; i++) {
+      final digit = (r.a[i] ~/ exp) % 10;
+      counts[digit]++;
+      r.accesses++;
+      r.add(compareA: i, line: 1, note: 'a[$i] = ${r.a[i]} 的当前位数字是 $digit');
+    }
+    for (var i = 1; i < 10; i++) {
+      counts[i] += counts[i - 1];
+    }
+    for (var i = n - 1; i >= 0; i--) {
+      final digit = (r.a[i] ~/ exp) % 10;
+      counts[digit]--;
+      output[counts[digit]] = r.a[i];
+      r.accesses++;
+    }
+    for (var i = 0; i < n; i++) {
+      r.a[i] = output[i];
+      r.writes++;
+      r.add(swapA: i, line: 2, note: '按当前位稳定写回 a[$i] = ${output[i]}');
+    }
+    exp *= 10;
+  }
+  r.rangeLo = null;
+  r.rangeHi = null;
+  for (var k = 0; k < n; k++) {
+    r.sorted.add(k);
+  }
+  r.add(line: 3, note: '基数排序完成');
+  return r.frames;
+}
+
+List<SortFrame> _pigeonholeSort(List<int> input) {
+  final r = _Recorder(input);
+  final n = r.a.length;
+  final minValue = r.a.reduce((a, b) => a < b ? a : b);
+  final maxValue = r.a.reduce((a, b) => a > b ? a : b);
+  final range = maxValue - minValue + 1;
+  final holes = List<int>.filled(range, 0);
+  r.rangeLo = 0;
+  r.rangeHi = n - 1;
+  r.add(line: 0, note: '值域 [$minValue, $maxValue]，共 $range 个鸽巢');
+  for (var i = 0; i < n; i++) {
+    final value = r.a[i];
+    holes[value - minValue] = value;
+    r.accesses++;
+    r.add(
+      compareA: i,
+      line: 1,
+      note: '把 a[$i] = $value 放入第 ${value - minValue} 号鸽巢',
+    );
+  }
+  var write = 0;
+  r.rangeLo = null;
+  r.rangeHi = null;
+  for (var i = 0; i < range; i++) {
+    if (holes[i] == 0) continue;
+    r.a[write] = holes[i];
+    r.writes++;
+    r.add(swapA: write, line: 2, note: '按鸽巢顺序写回 a[$write] = ${holes[i]}');
+    write++;
+  }
+  for (var k = 0; k < n; k++) {
+    r.sorted.add(k);
+  }
+  r.add(line: 3, note: '鸽巢排序完成');
+  return r.frames;
+}
+
 final Map<String, SortSpec> kSortSpecs = <String, SortSpec>{
   'bubble-sort': SortSpec(
     id: 'bubble-sort',
@@ -663,5 +1045,191 @@ final Map<String, SortSpec> kSortSpecs = <String, SortSpec>{
       ComplexityEntry('稳定', '否'),
     ], note: '建堆 O(n)，之后 n 次取堆顶各 O(log n)；原地排序且最坏情况有保证，缺点是不稳定、缓存局部性略差。'),
     buildFrames: _heapSort,
+  ),
+  'shell-sort': SortSpec(
+    id: 'shell-sort',
+    name: '希尔排序',
+    tagline: '按增量分组插入排序',
+    description: '按逐渐缩小的增量 gap 把数组分成若干子序列分别插入排序，最后 gap=1 时完成整体排序。',
+    pseudo: const [
+      'gap = n / 2',
+      'while gap > 0:',
+      '  for i = gap 到 n-1:',
+      '    temp = a[i]; j = i',
+      '    while j >= gap 且 a[j-gap] > temp:',
+      '      a[j] = a[j-gap]; j -= gap',
+      '    a[j] = temp',
+      '  gap = gap / 2',
+      '排序完成',
+    ],
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n log n)'),
+      ComplexityEntry('平均', 'O(n^1.3)'),
+      ComplexityEntry('最差', 'O(n²)'),
+      ComplexityEntry('空间', 'O(1)'),
+      ComplexityEntry('稳定', '否'),
+    ], note: '增量序列会影响实际复杂度；它是插入排序的改进版，让元素先大步接近最终位置，减少最后移动次数。'),
+    buildFrames: _shellSort,
+  ),
+  'comb-sort': SortSpec(
+    id: 'comb-sort',
+    name: '梳排序',
+    tagline: '用缩小的间距消除小元素尾巴',
+    description: '像梳子一样按较大间距比较并交换元素，每一轮把间距除以 1.3，最后以间距 1 做冒泡收尾。',
+    pseudo: const [
+      'gap = n; swapped = true',
+      'while gap > 1 或 swapped:',
+      '  gap = floor(gap / 1.3); if gap < 1: gap = 1',
+      '  swapped = false',
+      '  for i = 0 到 n-gap-1:',
+      '    if a[i] > a[i+gap]: 交换; swapped = true',
+      '排序完成',
+    ],
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n log n)'),
+      ComplexityEntry('平均', 'O(n² / 2^p)'),
+      ComplexityEntry('最差', 'O(n²)'),
+      ComplexityEntry('空间', 'O(1)'),
+      ComplexityEntry('稳定', '否'),
+    ], note: '通过 1.3 的收缩因子先消除数组尾部的小元素，减少冒泡排序最坏情况下的长距离移动。'),
+    buildFrames: _combSort,
+  ),
+  'cycle-sort': SortSpec(
+    id: 'cycle-sort',
+    name: '循环排序',
+    tagline: '每个元素只写一次的原地排序',
+    description: '把元素放到它最终应该在的位置，并沿着循环逐个放置，理论上写入次数最少。',
+    pseudo: const [
+      'for start = 0 到 n-2:',
+      '  item = a[start]; pos = start',
+      '  for i = start+1 到 n-1:',
+      '    if a[i] < item: pos++',
+      '  若 pos != start: 交换 item 与 a[pos]',
+      '  沿循环继续放置直到回到 start',
+      '标记该循环完成',
+      '排序完成',
+    ],
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n²)'),
+      ComplexityEntry('平均', 'O(n²)'),
+      ComplexityEntry('最差', 'O(n²)'),
+      ComplexityEntry('空间', 'O(1)'),
+      ComplexityEntry('稳定', '否'),
+    ], note: '循环排序最小化写入次数，适合写入代价昂贵的存储；代价是比较次数固定为 O(n²)。'),
+    buildFrames: _cycleSort,
+  ),
+  'pancake-sort': SortSpec(
+    id: 'pancake-sort',
+    name: '煎饼排序',
+    tagline: '只用翻转操作完成排序',
+    description: '每次找到未排序部分的最大值，先用一次前缀翻转把它移到开头，再翻转整个未排序前缀放到末尾。',
+    pseudo: const [
+      'for end = n-1 到 1:',
+      '  maxIdx = 前 end+1 个元素中最大值的下标',
+      '  若 maxIdx == end: 继续',
+      '  flip(maxIdx)  // 翻到开头',
+      '  flip(end)    // 翻到末尾',
+      '标记 a[end] 已就位',
+      '排序完成',
+    ],
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n)'),
+      ComplexityEntry('平均', 'O(n log n)'),
+      ComplexityEntry('最差', 'O(n²)'),
+      ComplexityEntry('空间', 'O(1)'),
+      ComplexityEntry('稳定', '否'),
+    ], note: '煎饼排序用两次前缀翻转把当前最大值放到末尾，常用于讨论翻转次数下界与 NP-hard 变体。'),
+    buildFrames: _pancakeSort,
+  ),
+  'counting-sort': SortSpec(
+    id: 'counting-sort',
+    name: '计数排序',
+    tagline: '统计每个值的出现次数',
+    description: '用计数数组统计每个整数出现的次数，再按值从小到大依次输出，适合值域较小的整数数据。',
+    pseudo: const [
+      'counts = 长度为 max+1 的全 0 数组',
+      'for x in a: counts[x]++',
+      'for value = 0 到 max:',
+      '  while counts[value] > 0:',
+      '    输出 value; counts[value]--',
+      '把输出写回原数组',
+      '排序完成',
+    ],
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n + k)'),
+      ComplexityEntry('平均', 'O(n + k)'),
+      ComplexityEntry('最差', 'O(n + k)'),
+      ComplexityEntry('空间', 'O(k)'),
+      ComplexityEntry('稳定', '是'),
+    ], note: 'k 为值域大小；当 k 远小于 n log n 时非常快，但值域过大时计数数组会浪费大量空间。'),
+    buildFrames: _countingSort,
+  ),
+  'bucket-sort': SortSpec(
+    id: 'bucket-sort',
+    name: '桶排序',
+    tagline: '分桶后各桶分别排序',
+    description: '把元素按值域映射到若干桶中，对每个桶单独排序，再按桶顺序写回原数组。',
+    pseudo: const [
+      '创建 m 个空桶',
+      'for x in a:',
+      '  bucket = floor(x * m / (max + 1))',
+      '  buckets[bucket].add(x)',
+      '对每个桶内部排序',
+      '按桶顺序依次写回原数组',
+      '排序完成',
+    ],
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n + k)'),
+      ComplexityEntry('平均', 'O(n + k)'),
+      ComplexityEntry('最差', 'O(n²)'),
+      ComplexityEntry('空间', 'O(n + k)'),
+      ComplexityEntry('稳定', '是'),
+    ], note: '桶排序的性能取决于数据分布是否均匀；桶内可用插入排序，桶数量与值域映射需要合理选择。'),
+    buildFrames: _bucketSort,
+  ),
+  'radix-sort': SortSpec(
+    id: 'radix-sort',
+    name: '基数排序',
+    tagline: '按每一位稳定排序（LSD）',
+    description: '从最低位开始，对每一位执行稳定的计数排序，经过最多 d 轮后所有整数自然有序。',
+    pseudo: const [
+      'exp = 1',
+      'while max / exp > 0:',
+      '  counts = 10 位计数器',
+      '  统计 a[i] 的当前位 (a[i] / exp) % 10',
+      '  按当前位稳定分配到输出数组',
+      '  写回 a，exp = exp * 10',
+      '排序完成',
+    ],
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(d(n + b))'),
+      ComplexityEntry('平均', 'O(d(n + b))'),
+      ComplexityEntry('最差', 'O(d(n + b))'),
+      ComplexityEntry('空间', 'O(n + b)'),
+      ComplexityEntry('稳定', '是'),
+    ], note: 'd 为最大数的位数，b 为基数（十进制时 b=10）；每一轮必须使用稳定排序才能保证最终结果正确。'),
+    buildFrames: _radixSort,
+  ),
+  'pigeonhole-sort': SortSpec(
+    id: 'pigeonhole-sort',
+    name: '鸽巢排序',
+    tagline: '值域内每个值准备一个鸽巢',
+    description: '当待排序整数落在连续值域 [min, max] 内时，为每个可能的值准备一个位置，直接放入并顺序读出。',
+    pseudo: const [
+      'holes = 长度为 max-min+1 的数组',
+      'for x in a:',
+      '  holes[x - min] = x',
+      'for hole in holes:',
+      '  若非空: 依次写回数组',
+      '排序完成',
+    ],
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n + range)'),
+      ComplexityEntry('平均', 'O(n + range)'),
+      ComplexityEntry('最差', 'O(n + range)'),
+      ComplexityEntry('空间', 'O(range)'),
+      ComplexityEntry('稳定', '是'),
+    ], note: '鸽巢排序是计数排序的简化版，要求值域 range 不大；若 range 远大于 n 则空间与时间都会退化。'),
+    buildFrames: _pigeonholeSort,
   ),
 };
