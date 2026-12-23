@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.algorithmassistant" "\0"
-            VALUE "FileDescription", "algorithm_assistant" "\0"
+            VALUE "FileDescription", "算法助手" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "algorithm_assistant" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.algorithmassistant. All rights reserved." "\0"
             VALUE "OriginalFilename", "algorithm_assistant.exe" "\0"
-            VALUE "ProductName", "algorithm_assistant" "\0"
+            VALUE "ProductName", "算法助手" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
