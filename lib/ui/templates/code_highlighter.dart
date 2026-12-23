@@ -929,17 +929,44 @@ class HighlightedCode extends StatelessWidget {
     required this.code,
     required this.language,
     this.style,
+    this.showLineNumbers = false,
   });
 
   final String code;
   final String language;
   final TextStyle? style;
+  final bool showLineNumbers;
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
+    final highlighted = Text.rich(
       TextSpan(children: highlightCodeSpans(code, language, baseStyle: style)),
       style: style,
+    );
+    if (!showLineNumbers) return highlighted;
+    final lineCount = code.split('\n').length;
+    final numbers = List<String>.generate(
+      lineCount,
+      (index) => '${index + 1}',
+    ).join('\n');
+    final numberStyle = (style ?? const TextStyle()).copyWith(
+      color: AppColors.textSecondary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          numbers,
+          key: const ValueKey<String>('code-line-numbers'),
+          textAlign: TextAlign.right,
+          softWrap: false,
+          style: numberStyle,
+        ),
+        const SizedBox(width: 12),
+        highlighted,
+      ],
     );
   }
 }

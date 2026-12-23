@@ -140,15 +140,41 @@ void main() {
     expect(find.byType(SelectField<String>), findsNothing);
     expect(find.text(S.templatesCopy), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('template-card-bubble-sort')));
+    final bubbleCard = find.byKey(const ValueKey('template-card-bubble-sort'));
+    expect(
+      find.descendant(of: bubbleCard, matching: find.textContaining('Go')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: bubbleCard,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              widget.data != null &&
+              RegExp(r'\d+\s*' + RegExp.escape(S.templatesLines))
+                  .hasMatch(widget.data!),
+        ),
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(bubbleCard);
     await tester.pumpAndSettle();
     expect(find.byType(HighlightedCode), findsOneWidget);
     expect(find.byType(SelectField<String>), findsOneWidget);
     expect(find.text(S.templatesCopy), findsOneWidget);
+    final lineNumbersFinder = find.byKey(const ValueKey('code-line-numbers'));
+    expect(lineNumbersFinder, findsOneWidget);
+    final bubble = kCodeTemplates.firstWhere((t) => t.id == 'bubble-sort');
+    final lineNumbersText = tester.widget<Text>(lineNumbersFinder).data!;
+    expect(lineNumbersText.split('\n').length, bubble.lineCountFor('go'));
+    expect(lineNumbersText, startsWith('1\n2\n3'));
 
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
     expect(find.byType(HighlightedCode), findsNothing);
+    expect(find.byKey(const ValueKey('code-line-numbers')), findsNothing);
     expect(
       find.byKey(const ValueKey('template-card-bubble-sort')),
       findsOneWidget,
@@ -191,6 +217,84 @@ void main() {
         );
       }
     }
+    settings.dispose();
+  });
+
+  test('模板库覆盖所有演示且模板 id 唯一', () {
+    expect(kCodeTemplates.length, greaterThanOrEqualTo(kDemos.length));
+    expect(
+      kCodeTemplates.map((template) => template.id).toSet().length,
+      kCodeTemplates.length,
+    );
+    final linkedDemoIds = <String>{
+      for (final template in kCodeTemplates)
+        if (template.demoId != null) template.demoId!,
+    };
+    for (final demo in kDemos) {
+      expect(
+        linkedDemoIds.contains(demo.id),
+        isTrue,
+        reason: '演示 ${demo.id} 缺少对应模板',
+      );
+    }
+    for (final template in kCodeTemplates) {
+      if (template.demoId != null) {
+        expect(
+          demoById.containsKey(template.demoId),
+          isTrue,
+          reason: '模板 ${template.id} 关联了不存在的演示 ${template.demoId}',
+        );
+      }
+    }
+  });
+
+  testWidgets('新增模板标题与摘要复用演示文案的多语言翻译', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(
+      AlgorithmAssistantApp(
+        settings: settings,
+        initialLanguage: AppLanguage.en,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.navTemplates));
+    await tester.pumpAndSettle();
+
+    final selectionCard = find.byKey(
+      const ValueKey('template-card-selection-sort'),
+    );
+    expect(selectionCard, findsOneWidget);
+    expect(
+      find.descendant(
+        of: selectionCard,
+        matching: find.text('Selection Sort · Selection Sort'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: selectionCard,
+        matching: find.text('Pick the minimum each round; fewest swaps'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  testWidgets('窗口标题包含版本号', (WidgetTester tester) async {
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(AlgorithmAssistantApp(settings: settings));
+    await tester.pump();
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.title, '${S.appTitle} v$kAppVersion');
+    await tester.pumpWidget(const SizedBox.shrink());
     settings.dispose();
   });
 
@@ -316,6 +420,47 @@ void main() {
       find.byKey(const ValueKey('template-language-quick-sort-swift')),
       findsOneWidget,
     );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  testWidgets('模板代码行号可在设置中开关且默认展示', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = SettingsController(store: _MemorySettingsStore());
+    expect(settings.templateShowLineNumbers, isTrue);
+    await tester.pumpWidget(AlgorithmAssistantApp(settings: settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.navTemplates));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('template-card-bubble-sort')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('code-line-numbers')), findsOneWidget);
+
+    await tester.tap(find.text(S.navSettings));
+    await tester.pumpAndSettle();
+    final switchFinder = find.byKey(
+      const ValueKey('settings-template-line-numbers'),
+    );
+    await tester.scrollUntilVisible(
+      switchFinder,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(switchFinder).value, isTrue);
+    await tester.tap(switchFinder);
+    await tester.pumpAndSettle();
+    expect(settings.templateShowLineNumbers, isFalse);
+
+    await tester.tap(find.text(S.navTemplates));
+    await tester.pumpAndSettle();
+    expect(find.byType(HighlightedCode), findsOneWidget);
+    expect(find.byKey(const ValueKey('code-line-numbers')), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     settings.dispose();

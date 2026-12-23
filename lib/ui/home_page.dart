@@ -275,15 +275,6 @@ class _SideRail extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  S.appTitle,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
               ],
             ),
           ),

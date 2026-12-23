@@ -10,6 +10,22 @@ import '../widgets/ui_kit.dart';
 import 'code_highlighter.dart';
 import 'template_models.dart';
 
+String _templateTitle(CodeTemplate template) {
+  final demoId = template.demoId;
+  final fallback = demoId == null
+      ? template.title
+      : S.content('demo.name.$demoId', template.title);
+  return S.content('template.title.${template.id}', fallback);
+}
+
+String _templateSummary(CodeTemplate template) {
+  final demoId = template.demoId;
+  final fallback = demoId == null
+      ? template.summary
+      : S.content('demo.tagline.$demoId', template.summary);
+  return S.content('template.summary.${template.id}', fallback);
+}
+
 /// 「模板」页：算法代码模板列表；点击卡片进入详情查看代码、切换语言与复制。
 class TemplatesPage extends StatefulWidget {
   const TemplatesPage({
@@ -71,7 +87,6 @@ class _TemplatesPageState extends State<TemplatesPage> {
           );
         }
 
-        final defaultLanguage = settings.templateLanguage;
         return Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
@@ -146,7 +161,6 @@ class _TemplatesPageState extends State<TemplatesPage> {
                               width: itemWidth,
                               child: _TemplateCard(
                                 template: template,
-                                defaultLanguage: defaultLanguage,
                                 onTap: () {
                                   setState(() {
                                     _openTemplateId = template.id;
@@ -174,13 +188,11 @@ class _TemplatesPageState extends State<TemplatesPage> {
 class _TemplateCard extends StatelessWidget {
   const _TemplateCard({
     required this.template,
-    required this.defaultLanguage,
     required this.onTap,
     required this.onOpenDemo,
   });
 
   final CodeTemplate template;
-  final String defaultLanguage;
   final VoidCallback onTap;
   final VoidCallback? onOpenDemo;
 
@@ -199,16 +211,12 @@ class _TemplateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageLabel = SettingsController.labelForTemplateLanguage(
-      defaultLanguage,
-    );
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: PanelCard(
         padding: const EdgeInsets.all(13),
-        title:
-            '${S.content('template.title.${template.id}', template.title)} · ${template.english}',
+        title: '${_templateTitle(template)} · ${template.english}',
         icon: template.category.icon,
         trailing: Icon(
           Icons.chevron_right_rounded,
@@ -219,7 +227,7 @@ class _TemplateCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              S.content('template.summary.${template.id}', template.summary),
+              _templateSummary(template),
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -253,23 +261,19 @@ class _TemplateCard extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        template.category.localizedLabel,
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          template.category.localizedLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
-                  ),
-                ),
-                Text(
-                  '$languageLabel · ${template.lineCountFor(defaultLanguage)} ${S.templatesLines}',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11,
-                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 if (onOpenDemo != null)
@@ -320,8 +324,7 @@ class _TemplateDetailPageState extends State<_TemplateDetailPage> {
     final language = _language;
     final languageLabel = SettingsController.labelForTemplateLanguage(language);
     final code = template.codeFor(language);
-    final title =
-        '${S.content('template.title.${template.id}', template.title)} · ${template.english}';
+    final title = '${_templateTitle(template)} · ${template.english}';
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -349,7 +352,7 @@ class _TemplateDetailPageState extends State<_TemplateDetailPage> {
             ),
             const SizedBox(height: 2),
             Text(
-              '${template.category.localizedLabel} · $languageLabel · ${template.lineCountFor(language)} ${S.templatesLines}',
+              '${template.category.localizedLabel} · $languageLabel',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -407,10 +410,7 @@ class _TemplateDetailPageState extends State<_TemplateDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      S.content(
-                        'template.summary.${template.id}',
-                        template.summary,
-                      ),
+                      _templateSummary(template),
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12.5,
@@ -489,6 +489,8 @@ class _TemplateDetailPageState extends State<_TemplateDetailPage> {
                         child: HighlightedCode(
                           code: code,
                           language: language,
+                          showLineNumbers:
+                              widget.settings.templateShowLineNumbers,
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 12,

@@ -205,4 +205,132 @@ for name in ("tray_dark.png", "tray_light.png"):
         f"assets/tray/{name}",
     )
 
+# ---------- 桌面托盘上下文菜单项图标 ----------
+def _mono_menu_icon(name: str, painter) -> None:
+    size = 256
+    mask = Image.new("L", (size, size), 0)
+    painter(ImageDraw.Draw(mask), size / 32)
+    layer = Image.new("RGBA", (size, size), BRAND)
+    layer.putalpha(mask)
+    save_png(
+        layer.resize((32, 32), LANCZOS),
+        f"assets/tray/menu_{name}.png",
+    )
+
+
+def _painter_eye(slash: bool):
+    def paint(draw: ImageDraw.ImageDraw, u: float) -> None:
+        draw.ellipse(
+            (2.5 * u, 8.5 * u, 29.5 * u, 23.5 * u),
+            outline=255,
+            width=round(2.3 * u),
+        )
+        draw.ellipse(
+            (12.4 * u, 11.7 * u, 19.6 * u, 20.3 * u),
+            fill=255,
+        )
+        if slash:
+            draw.line(
+                (5 * u, 5 * u, 27 * u, 27 * u),
+                fill=0,
+                width=round(3.8 * u),
+            )
+
+    return paint
+
+
+def _painter_appearance(draw: ImageDraw.ImageDraw, u: float) -> None:
+    draw.ellipse(
+        (4 * u, 4 * u, 28 * u, 28 * u),
+        outline=255,
+        width=round(2.2 * u),
+    )
+    draw.pieslice(
+        (5.6 * u, 5.6 * u, 26.4 * u, 26.4 * u),
+        start=90,
+        end=270,
+        fill=255,
+    )
+
+
+def _painter_theme_system(draw: ImageDraw.ImageDraw, u: float) -> None:
+    draw.rounded_rectangle(
+        (3.5 * u, 5 * u, 28.5 * u, 21 * u),
+        radius=2.5 * u,
+        outline=255,
+        width=round(2.2 * u),
+    )
+    draw.line((16 * u, 21 * u, 16 * u, 26 * u), fill=255, width=round(2.4 * u))
+    draw.line(
+        (10.5 * u, 27 * u, 21.5 * u, 27 * u),
+        fill=255,
+        width=round(2.4 * u),
+    )
+
+
+def _painter_theme_light(draw: ImageDraw.ImageDraw, u: float) -> None:
+    import math
+
+    draw.ellipse((11 * u, 11 * u, 21 * u, 21 * u), fill=255)
+    for i in range(8):
+        angle = i * math.pi / 4
+        x1 = 16 * u + math.cos(angle) * 8.2 * u
+        y1 = 16 * u + math.sin(angle) * 8.2 * u
+        x2 = 16 * u + math.cos(angle) * 11.4 * u
+        y2 = 16 * u + math.sin(angle) * 11.4 * u
+        draw.line((x1, y1, x2, y2), fill=255, width=round(2.3 * u))
+
+
+def _painter_theme_dark(draw: ImageDraw.ImageDraw, u: float) -> None:
+    draw.ellipse((5 * u, 5 * u, 27 * u, 27 * u), fill=255)
+    draw.ellipse((11 * u, 2 * u, 32 * u, 23 * u), fill=0)
+
+
+def _painter_language(draw: ImageDraw.ImageDraw, u: float) -> None:
+    draw.ellipse(
+        (4 * u, 4 * u, 28 * u, 28 * u),
+        outline=255,
+        width=round(2.2 * u),
+    )
+    draw.ellipse(
+        (10.5 * u, 4 * u, 21.5 * u, 28 * u),
+        outline=255,
+        width=round(2.0 * u),
+    )
+    draw.line((4 * u, 16 * u, 28 * u, 16 * u), fill=255, width=round(2.0 * u))
+    draw.arc(
+        (4 * u, 8 * u, 28 * u, 20 * u),
+        start=25,
+        end=155,
+        fill=255,
+        width=round(1.8 * u),
+    )
+    draw.arc(
+        (4 * u, 12 * u, 28 * u, 24 * u),
+        start=205,
+        end=335,
+        fill=255,
+        width=round(1.8 * u),
+    )
+
+
+def _painter_quit(draw: ImageDraw.ImageDraw, u: float) -> None:
+    draw.ellipse(
+        (5 * u, 5 * u, 27 * u, 27 * u),
+        outline=255,
+        width=round(2.4 * u),
+    )
+    draw.rectangle((13 * u, 2 * u, 19 * u, 8 * u), fill=0)
+    draw.line((16 * u, 5 * u, 16 * u, 16 * u), fill=255, width=round(2.6 * u))
+
+
+_mono_menu_icon("show", _painter_eye(False))
+_mono_menu_icon("hide", _painter_eye(True))
+_mono_menu_icon("appearance", _painter_appearance)
+_mono_menu_icon("theme_system", _painter_theme_system)
+_mono_menu_icon("theme_light", _painter_theme_light)
+_mono_menu_icon("theme_dark", _painter_theme_dark)
+_mono_menu_icon("language", _painter_language)
+_mono_menu_icon("quit", _painter_quit)
+
 print("全部应用图标已生成。")

@@ -50,6 +50,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text(S.appTitle), findsOneWidget);
     expect(find.text(S.navDemos), findsOneWidget);
     expect(find.text(S.navTemplates), findsOneWidget);
     expect(find.text(S.navSettings), findsOneWidget);

@@ -1,36 +1,11 @@
 import '../demos/algorithm_info.dart';
+import 'template_extra_models.dart';
+import 'template_model.dart';
 
-/// 一份多语言代码模板。
-class CodeTemplate {
-  const CodeTemplate({
-    required this.id,
-    required this.title,
-    required this.english,
-    required this.summary,
-    required this.category,
-    required this.codes,
-    this.demoId,
-  });
+export 'template_model.dart';
 
-  final String id;
-  final String title;
-  final String english;
-  final String summary;
-  final DemoCategory category;
-
-  /// 关联的演示 id；有对应演示时模板卡片会显示「查看演示」。
-  final String? demoId;
-
-  /// 语言代码 -> 源码，语言代码与 `SettingsController.templateLanguages` 对应。
-  final Map<String, String> codes;
-
-  String codeFor(String language) => codes[language] ?? codes.values.first;
-
-  int lineCountFor(String language) => codeFor(language).split('\n').length;
-}
-
-/// 模板库：常用算法的多语言参考实现。
-final List<CodeTemplate> kCodeTemplates = <CodeTemplate>[
+/// 原 9 个核心算法模板。
+final List<CodeTemplate> _baseCodeTemplates = <CodeTemplate>[
   CodeTemplate(
     id: 'bubble-sort',
     title: '冒泡排序',
@@ -1956,4 +1931,10 @@ end''',
 }''',
     },
   ),
+];
+
+/// 模板库：核心模板 + 由演示清单补全的全部算法模板。
+final List<CodeTemplate> kCodeTemplates = <CodeTemplate>[
+  ..._baseCodeTemplates,
+  ...kExtraCodeTemplates,
 ];

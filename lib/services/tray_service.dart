@@ -8,6 +8,7 @@ import '../l10n/app_language.dart';
 import '../l10n/app_strings.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
+import '../ui/widgets/ui_kit.dart';
 import 'app_exit.dart';
 
 /// 桌面系统托盘：图标随明暗主题切换，菜单随语言与主题设置实时重建。
@@ -22,6 +23,7 @@ class AppTray {
   ListenerId? _trayListenerId;
   final List<Menu> _submenus = <Menu>[];
   final List<MenuItem> _items = <MenuItem>[];
+  final Map<String, Image> _menuIcons = <String, Image>{};
   bool _initialized = false;
   bool _quitting = false;
 
@@ -58,7 +60,16 @@ class AppTray {
         : 'assets/tray/tray_light.png';
     final icon = ImageAsset.fromAsset(asset);
     if (icon != null) tray.icon = icon;
-    tray.setTooltip(S.appTitle);
+    final title = '${S.appTitle} v$kAppVersion';
+    tray.setTooltip(title);
+    final window = _window;
+    if (window != null) {
+      try {
+        if (window.title != title) window.title = title;
+      } catch (_) {
+        // 部分平台在窗口尚未就绪时会拒绝设置标题，忽略即可。
+      }
+    }
     _rebuildMenu(tray);
   }
 
@@ -79,9 +90,14 @@ class AppTray {
       required VoidCallback onTap,
       MenuItemType type = MenuItemType.normal,
       bool checked = false,
+      String? icon,
     }) {
       final item = MenuItem.createWithLabelAndType(label, type);
       if (item == null) return null;
+      if (icon != null) {
+        final image = _menuIcon(icon);
+        if (image != null) item.icon = image;
+      }
       if (type == MenuItemType.checkbox) {
         item.state = checked ? MenuItemState.checked : MenuItemState.unchecked;
       }
@@ -95,6 +111,9 @@ class AppTray {
     addItem(
       makeItem(
         label: visible ? S.trayHideWindow : S.trayShowWindow,
+        icon: visible
+            ? 'assets/tray/menu_hide.png'
+            : 'assets/tray/menu_show.png',
         onTap: visible ? _hideWindow : _showWindow,
       ),
     );
@@ -109,6 +128,11 @@ class AppTray {
           label: _themeModeLabel(mode),
           type: MenuItemType.checkbox,
           checked: settings.themeMode == mode,
+          icon: switch (mode) {
+            AppThemeMode.system => 'assets/tray/menu_theme_system.png',
+            AppThemeMode.light => 'assets/tray/menu_theme_light.png',
+            AppThemeMode.dark => 'assets/tray/menu_theme_dark.png',
+          },
           onTap: () => settings.setThemeMode(mode),
         );
         if (item != null) {
@@ -119,6 +143,7 @@ class AppTray {
       final parent = makeItem(
         label: S.trayAppearance,
         type: MenuItemType.submenu,
+        icon: 'assets/tray/menu_appearance.png',
         onTap: () {},
       );
       if (parent != null) {
@@ -136,6 +161,7 @@ class AppTray {
           label: '${language.nativeLabel} (${language.englishLabel})',
           type: MenuItemType.checkbox,
           checked: settings.language == language,
+          icon: 'assets/tray/menu_language.png',
           onTap: () => settings.setLanguage(language),
         );
         if (item != null) {
@@ -146,6 +172,7 @@ class AppTray {
       final parent = makeItem(
         label: S.trayLanguage,
         type: MenuItemType.submenu,
+        icon: 'assets/tray/menu_language.png',
         onTap: () {},
       );
       if (parent != null) {
@@ -155,7 +182,13 @@ class AppTray {
     }
 
     menu.addSeparator();
-    addItem(makeItem(label: S.trayQuit, onTap: _quit));
+    addItem(
+      makeItem(
+        label: S.trayQuit,
+        icon: 'assets/tray/menu_quit.png',
+        onTap: _quit,
+      ),
+    );
 
     _submenus
       ..clear()
@@ -166,6 +199,14 @@ class AppTray {
     tray.setContextMenu(menu);
     tray.setContextMenuTrigger(ContextMenuTrigger.rightClicked);
     if (!tray.isVisible()) tray.setVisible(true);
+  }
+
+  Image? _menuIcon(String asset) {
+    final cached = _menuIcons[asset];
+    if (cached != null) return cached;
+    final image = ImageAsset.fromAsset(asset);
+    if (image != null) _menuIcons[asset] = image;
+    return image;
   }
 
   String _themeModeLabel(AppThemeMode mode) => switch (mode) {
@@ -239,5 +280,9 @@ class AppTray {
     _trayListenerId = null;
     _submenus.clear();
     _items.clear();
+    for (final image in _menuIcons.values) {
+      image.dispose();
+    }
+    _menuIcons.clear();
   }
 }

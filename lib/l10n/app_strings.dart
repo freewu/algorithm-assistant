@@ -73,6 +73,8 @@ abstract class AppStrings {
   String get settingsPinnedHint;
   String get settingsTemplate;
   String get settingsTemplateHint;
+  String get settingsTemplateLineNumbers;
+  String get settingsTemplateLineNumbersHint;
   String get settingsAbout;
   String get settingsReset;
   String get settingsResetConfirm;
@@ -222,6 +224,10 @@ class _ZhHans extends AppStrings {
   String get settingsTemplate => '模板默认语言';
   @override
   String get settingsTemplateHint => '打开模板页时默认选中的编程语言。';
+  @override
+  String get settingsTemplateLineNumbers => '显示代码行号';
+  @override
+  String get settingsTemplateLineNumbersHint => '在模板详情页的代码块左侧显示行号，默认开启。';
   @override
   String get settingsAbout => '关于';
   @override
@@ -414,6 +420,10 @@ class _ZhHant extends AppStrings {
   String get settingsTemplate => '範本預設語言';
   @override
   String get settingsTemplateHint => '開啟範本頁時預設選中的程式語言。';
+  @override
+  String get settingsTemplateLineNumbers => '顯示程式碼行號';
+  @override
+  String get settingsTemplateLineNumbersHint => '在範本詳情頁的程式碼區塊左側顯示行號，預設開啟。';
   @override
   String get settingsAbout => '關於';
   @override
@@ -935,6 +945,11 @@ class _En extends AppStrings {
   @override
   String get settingsTemplateHint =>
       'Programming language selected when opening the Templates page.';
+  @override
+  String get settingsTemplateLineNumbers => 'Show code line numbers';
+  @override
+  String get settingsTemplateLineNumbersHint =>
+      'Display line numbers beside code blocks on template detail pages. On by default.';
   @override
   String get settingsAbout => 'About';
   @override
@@ -1464,6 +1479,11 @@ class _Ja extends AppStrings {
   String get settingsTemplate => 'テンプレートの既定言語';
   @override
   String get settingsTemplateHint => 'テンプレートページを開いたときに選ばれるプログラミング言語。';
+  @override
+  String get settingsTemplateLineNumbers => 'コードの行番号を表示';
+  @override
+  String get settingsTemplateLineNumbersHint =>
+      'テンプレート詳細ページのコードブロック左側に行番号を表示します。既定ではオンです。';
   @override
   String get settingsAbout => 'このアプリについて';
   @override
@@ -2001,6 +2021,11 @@ class _Es extends AppStrings {
   String get settingsTemplateHint =>
       'Lenguaje seleccionado al abrir la página de plantillas.';
   @override
+  String get settingsTemplateLineNumbers => 'Mostrar números de línea';
+  @override
+  String get settingsTemplateLineNumbersHint =>
+      'Muestra números de línea junto a los bloques de código en el detalle de plantillas. Activado por defecto.';
+  @override
   String get settingsAbout => 'Acerca de';
   @override
   String get settingsReset => 'Restablecer ajustes';
@@ -2157,6 +2182,10 @@ abstract final class S {
   static String get settingsPinnedHint => _t.settingsPinnedHint;
   static String get settingsTemplate => _t.settingsTemplate;
   static String get settingsTemplateHint => _t.settingsTemplateHint;
+  static String get settingsTemplateLineNumbers =>
+      _t.settingsTemplateLineNumbers;
+  static String get settingsTemplateLineNumbersHint =>
+      _t.settingsTemplateLineNumbersHint;
   static String get settingsAbout => _t.settingsAbout;
   static String get settingsReset => _t.settingsReset;
   static String get settingsResetConfirm => _t.settingsResetConfirm;

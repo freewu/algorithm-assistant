@@ -8,6 +8,7 @@ import 'services/tray_service.dart';
 import 'state/settings_controller.dart';
 import 'theme/app_theme.dart';
 import 'ui/home_page.dart';
+import 'ui/widgets/ui_kit.dart';
 
 class AlgorithmAssistantApp extends StatefulWidget {
   const AlgorithmAssistantApp({
@@ -123,7 +124,7 @@ class _AlgorithmAssistantAppState extends State<AlgorithmAssistantApp>
     AppColors.apply(palette);
 
     return MaterialApp(
-      title: S.appTitle,
+      title: '${S.appTitle} v$kAppVersion',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.of(palette),
       locale: _settings.language.locale,

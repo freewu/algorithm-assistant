@@ -247,6 +247,49 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(S.settingsTemplateHint, style: hintStyle),
+                      const SizedBox(height: 10),
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: AppColors.outline.withValues(alpha: 0.7),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  S.settingsTemplateLineNumbers,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  S.settingsTemplateLineNumbersHint,
+                                  style: hintStyle,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Switch(
+                            key: const ValueKey<String>(
+                              'settings-template-line-numbers',
+                            ),
+                            value: settings.templateShowLineNumbers,
+                            onChanged: settings.setTemplateShowLineNumbers,
+                            activeThumbColor: AppColors.onPrimary,
+                            activeTrackColor: AppColors.primary,
+                            inactiveThumbColor: AppColors.textSecondary,
+                            inactiveTrackColor: AppColors.surfaceHigh,
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

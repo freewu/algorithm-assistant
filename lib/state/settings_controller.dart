@@ -40,6 +40,7 @@ class SettingsController extends ChangeNotifier {
     this.demoSpeed = 1.0,
     this.demoSize = 20,
     this.templateLanguage = 'go',
+    this.templateShowLineNumbers = true,
     this.language = AppLanguage.zhHans,
   }) : _store = store ?? defaultStore ?? const SettingsStore();
 
@@ -53,6 +54,8 @@ class SettingsController extends ChangeNotifier {
   static const String _speedKey = 'demo_speed';
   static const String _sizeKey = 'demo_size';
   static const String _templateLanguageKey = 'template_language';
+  static const String _templateShowLineNumbersKey =
+      'template_show_line_numbers';
   static const String _languageKey = 'language';
 
   static const int minPinnedLimit = 2;
@@ -129,6 +132,9 @@ class SettingsController extends ChangeNotifier {
   /// 模板页默认代码语言。
   String templateLanguage;
 
+  /// 模板详情代码块是否显示行号。
+  bool templateShowLineNumbers;
+
   /// 界面与托盘语言。
   AppLanguage language;
 
@@ -192,6 +198,19 @@ class SettingsController extends ChangeNotifier {
         storedLanguage != templateLanguage) {
       templateLanguage = storedLanguage;
       changed = true;
+    }
+
+    final storedLineNumbers = values[_templateShowLineNumbersKey];
+    if (storedLineNumbers != null) {
+      final parsed = storedLineNumbers == 'true'
+          ? true
+          : storedLineNumbers == 'false'
+          ? false
+          : null;
+      if (parsed != null && parsed != templateShowLineNumbers) {
+        templateShowLineNumbers = parsed;
+        changed = true;
+      }
     }
 
     final storedAppLanguage = AppLanguage.fromCode(values[_languageKey]);
@@ -260,6 +279,13 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setTemplateShowLineNumbers(bool value) {
+    if (value == templateShowLineNumbers) return;
+    templateShowLineNumbers = value;
+    _write(_templateShowLineNumbersKey, '$value');
+    notifyListeners();
+  }
+
   void setLanguage(AppLanguage value) {
     if (value == language) return;
     language = value;
@@ -276,6 +302,7 @@ class SettingsController extends ChangeNotifier {
     demoSpeed = 1.0;
     demoSize = defaultDemoSize;
     templateLanguage = templateLanguages.first;
+    templateShowLineNumbers = true;
     for (final entry in <String, String>{
       _themeKey: themeMode.code,
       _pinnedKey: '',
@@ -283,6 +310,7 @@ class SettingsController extends ChangeNotifier {
       _speedKey: '$demoSpeed',
       _sizeKey: '$demoSize',
       _templateLanguageKey: templateLanguage,
+      _templateShowLineNumbersKey: '$templateShowLineNumbers',
       _languageKey: language.code,
     }.entries) {
       _write(entry.key, entry.value);
@@ -303,6 +331,7 @@ class SettingsController extends ChangeNotifier {
         _speedKey: '$demoSpeed',
         _sizeKey: '$demoSize',
         _templateLanguageKey: templateLanguage,
+        _templateShowLineNumbersKey: '$templateShowLineNumbers',
         _languageKey: language.code,
       };
       for (final key in keys) {
