@@ -17,6 +17,7 @@
 | `just test` | 运行测试 |
 | `just check` | 静态检查 + 测试 |
 | `just dev [device]` | 本地开发运行（`just run [device]` 等价） |
+| `just icons` | 从根目录 `logo.jpg` 重新生成全平台应用图标（需 Python 3 + Pillow） |
 | `just bump <x.y.z>` | 修改版本号（同步 `pubspec.yaml` 与 `kAppVersion`） |
 | `just push "<message>"` | 提交并推送当前开发成果 |
 | `just release <x.y.z> "<版本汇总>"` | 校验、推送主分支、打标签并触发发布流程 |
@@ -60,7 +61,8 @@
 - 导航三大块：演示 / 模板 / 设置。
 - 「演示」Tab 使用内嵌 `Navigator`，列表进入演示详情页时必须保留外层导航（窄屏底部栏、宽屏 `>= 900px` 左侧栏）。
 - 20 个算法演示的 id 使用 kebab-case，例如 `bubble-sort`、`n-queens`；深链支持 `?demo=<id>`、`?page=templates|settings`、`?theme=dark|light|system`。
-- 颜色统一通过 `AppColors` / `AppTheme` 获取，禁止硬编码主题色；文案优先使用 `lib/l10n/app_strings.dart` 的 `S.*`。
+- 颜色统一通过 `AppColors` / `AppTheme` 获取，禁止硬编码主题色；品牌主题色固定为 `#ff7500`（`kDarkPalette.primary` 与 `kLightPalette.primary` 保持一致）。
+- 应用图标源文件为根目录 `logo.jpg`，通过 `just icons` 生成 Android / iOS / macOS / Windows / Linux / Web / 托盘图标；更新 logo 后必须重新执行并提交产物。
 - 设置持久化 key：`theme_mode`、`pinned_demos`、`pinned_limit`、`demo_speed`、`demo_size`、`template_language`、`language`。
 - 模板语言 key：`cpp` / `python` / `java` / `javascript`。
 - 界面语言支持中文简体 / 中文繁体 / English / 日本語 / Español，深链支持 `?lang=<code>`；文案入口为 `S.*`，新增文案需同步各语言实现。

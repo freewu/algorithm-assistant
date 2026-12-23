@@ -33,6 +33,10 @@ dev device="":
 run device="":
     flutter run {{device}}
 
+# 从根目录 logo.jpg 重新生成全平台应用图标（Android/iOS/macOS/Windows/Linux/Web/托盘）
+icons:
+    bash tool/generate_icons.sh
+
 # 修改版本号：同步 pubspec.yaml 与 lib/ui/widgets/ui_kit.dart 的 kAppVersion
 # 用法：just bump 1.1.0（自动递增 build）或 just bump 1.1.0+2
 bump version:

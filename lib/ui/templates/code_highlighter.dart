@@ -562,7 +562,7 @@ TextStyle? _spanStyle(CodeTokenKind kind) {
       fontWeight: FontWeight.w500,
     ),
     CodeTokenKind.string => TextStyle(color: AppColors.tertiary),
-    CodeTokenKind.number => TextStyle(color: AppColors.orange),
+    CodeTokenKind.number => TextStyle(color: AppColors.warning),
     CodeTokenKind.comment => TextStyle(
       color: AppColors.textSecondary,
       fontStyle: FontStyle.italic,

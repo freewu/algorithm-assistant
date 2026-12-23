@@ -24,6 +24,15 @@ class _MemorySettingsStore extends SettingsStore {
 void main() {
   tearDown(() => applyAppLanguage(AppLanguage.zhHans));
 
+  test('应用主题色统一为品牌橙 #ff7500', () {
+    expect(kDarkPalette.primary, const Color(0xFFFF7500));
+    expect(kLightPalette.primary, const Color(0xFFFF7500));
+
+    AppColors.apply(kLightPalette);
+    expect(AppColors.primary, const Color(0xFFFF7500));
+    AppColors.apply(kDarkPalette);
+  });
+
   test('代码词法切分保留原文并识别关键字/类型/数字/注释', () {
     const code = 'int x = 42; // 注释\nif (x > 0) { return x; }';
     final tokens = tokenizeCode(code, 'java');
