@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../../../l10n/app_strings.dart';
+import '../widgets/demo_text.dart';
 
 class HeapFrame {
   const HeapFrame({
@@ -101,7 +102,7 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   void _appendMany(List<HeapFrame> Function(HeapFrame base) build) {
@@ -348,7 +349,7 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.account_tree_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'size = ${frame.values.length}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -405,8 +406,8 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
                           ),
                           style: const TextStyle(fontSize: 13),
                           onSubmitted: (_) => _insert(),
-                          decoration: const InputDecoration(
-                            hintText: '数值',
+                          decoration: InputDecoration(
+                            hintText: S.demo('数值'),
                             hintStyle: TextStyle(fontSize: 12),
                             isDense: true,
                           ),
@@ -500,7 +501,7 @@ class _HeapTreeView extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: values.isEmpty
           ? Center(
-              child: Text(
+              child: DemoText(
                 '空堆',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
@@ -621,7 +622,7 @@ class _HeapNodeCircle extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: Padding(
           padding: const EdgeInsets.all(3),
-          child: Text(
+          child: DemoText(
             '$value',
             style: TextStyle(
               color: AppColors.textPrimary,
@@ -654,13 +655,13 @@ class _HeapArrayView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          DemoText(
             '数组表示（0-based 下标）',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
           ),
           const SizedBox(height: 6),
           if (frame.values.isEmpty)
-            Text(
+            DemoText(
               '[]',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             )
@@ -700,7 +701,7 @@ class _HeapArrayCell extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        DemoText(
           '$index',
           style: TextStyle(
             color: AppColors.textSecondary.withValues(alpha: 0.85),
@@ -722,7 +723,7 @@ class _HeapArrayCell extends StatelessWidget {
               width: highlighted ? 1.5 : 1,
             ),
           ),
-          child: Text(
+          child: DemoText(
             '$value',
             style: TextStyle(
               color: AppColors.textPrimary,

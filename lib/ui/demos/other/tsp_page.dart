@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class TspFrame {
   const TspFrame({
@@ -257,7 +258,7 @@ class _TspPageState extends State<TspPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.route_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 'mask = ${_maskLabel(frame.mask)}',
                 style: TextStyle(
                   color: AppColors.textSecondary,

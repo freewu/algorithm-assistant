@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class DoublyLinkedListFrame {
   const DoublyLinkedListFrame({
@@ -94,7 +95,7 @@ class _DoublyLinkedListPageState extends State<DoublyLinkedListPage>
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   void _append(DoublyLinkedListFrame next) {
@@ -211,7 +212,7 @@ class _DoublyLinkedListPageState extends State<DoublyLinkedListPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.compare_arrows_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'size = ${frame.values.length}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -283,8 +284,8 @@ class _DoublyLinkedListPageState extends State<DoublyLinkedListPage>
                           keyboardType: const TextInputType.numberWithOptions(
                             signed: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '节点值',
+                          decoration: InputDecoration(
+                            labelText: S.demo('节点值'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

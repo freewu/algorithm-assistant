@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_strings.dart';
 import '../../../theme/app_theme.dart';
+import 'demo_text.dart';
 
 /// 一排带下标的数值单元格，供数组 / 栈 / 队列 / DP 表等演示复用。
 class LabDataStrip extends StatelessWidget {
@@ -67,7 +69,7 @@ class LabDataStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (values.isEmpty) {
-      return Text(
+      return DemoText(
         '空',
         style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
       );
@@ -84,7 +86,7 @@ class LabDataStrip extends StatelessWidget {
               if (labels != null && i < labels!.length)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(
+                  child: DemoText(
                     labels![i],
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -110,7 +112,7 @@ class LabDataStrip extends StatelessWidget {
                         : 1,
                   ),
                 ),
-                child: Text(
+                child: DemoText(
                   values[i],
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -124,7 +126,7 @@ class LabDataStrip extends StatelessWidget {
               if (subLabels != null && i < subLabels!.length)
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
-                  child: Text(
+                  child: DemoText(
                     subLabels![i],
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -181,7 +183,7 @@ class LabChoiceBar<T> extends StatelessWidget {
       children: [
         for (final option in options)
           ChoiceChip(
-            label: Text(option.$2),
+            label: DemoText(option.$2),
             selected: value == option.$1,
             onSelected: (_) => onChanged(option.$1),
             visualDensity: VisualDensity.compact,
@@ -206,7 +208,7 @@ class LabChoiceBar<T> extends StatelessWidget {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(
+        DemoText(
           label!,
           style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
@@ -383,7 +385,7 @@ class _LabGraphPainter extends CustomPainter {
       );
       final tp = TextPainter(
         text: TextSpan(
-          text: node.label,
+          text: S.demo(node.label),
           style: TextStyle(
             color: node.fill != null && border == AppColors.tertiary
                 ? AppColors.onTertiary
@@ -400,7 +402,7 @@ class _LabGraphPainter extends CustomPainter {
         canvas.drawCircle(bp, 8, Paint()..color = AppColors.primary);
         final bt = TextPainter(
           text: TextSpan(
-            text: node.badge,
+            text: node.badge == null ? '' : S.demo(node.badge!),
             style: TextStyle(
               color: AppColors.onPrimary,
               fontSize: 8,
@@ -424,7 +426,7 @@ class _LabGraphPainter extends CustomPainter {
   }) {
     final tp = TextPainter(
       text: TextSpan(
-        text: text,
+        text: S.demo(text),
         style: TextStyle(
           color: color,
           fontSize: fontSize,
@@ -539,7 +541,7 @@ class LabTreeView extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.outline.withValues(alpha: 0.6)),
         ),
-        child: Text(
+        child: DemoText(
           '空树',
           style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
@@ -614,7 +616,7 @@ class _LabTreePainter extends CustomPainter {
     );
     final tp = TextPainter(
       text: TextSpan(
-        text: node.label,
+        text: S.demo(node.label),
         style: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 10.5,
@@ -631,7 +633,7 @@ class _LabTreePainter extends CustomPainter {
       canvas.drawCircle(bp, 7, Paint()..color = AppColors.primary);
       final bt = TextPainter(
         text: TextSpan(
-          text: node.badge,
+          text: node.badge == null ? '' : S.demo(node.badge!),
           style: TextStyle(
             color: AppColors.onPrimary,
             fontSize: 7.5,

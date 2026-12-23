@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import 'search_models.dart';
+import '../widgets/demo_text.dart';
 
 /// 查找算法演示页：二分查找与线性搜索共用。
 class SearchPage extends StatefulWidget {
@@ -124,7 +125,7 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: DemoText(message)));
   }
 
   @override
@@ -149,7 +150,7 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
                   color: AppColors.secondary.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(7),
                 ),
-                child: Text(
+                child: DemoText(
                   'target = ${frame.target}',
                   style: TextStyle(
                     color: AppColors.secondary,
@@ -194,7 +195,7 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
                           ),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: Text(
+                            child: DemoText(
                               frame.note,
                               style: TextStyle(
                                 color: AppColors.textPrimary,
@@ -267,7 +268,7 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Text(
+                      DemoText(
                         '目标值',
                         style: TextStyle(
                           color: AppColors.textSecondary,
@@ -283,8 +284,8 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
                           ),
                           style: const TextStyle(fontSize: 13),
                           onSubmitted: (_) => _applyTarget(),
-                          decoration: const InputDecoration(
-                            hintText: '输入目标值',
+                          decoration: InputDecoration(
+                            hintText: S.demo('输入目标值'),
                             hintStyle: TextStyle(fontSize: 12),
                           ),
                         ),
@@ -293,7 +294,7 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
                       OutlinedButton(
                         onPressed: _applyTarget,
                         style: _outlineStyle,
-                        child: const Text('应用目标'),
+                        child: const DemoText('应用目标'),
                       ),
                     ],
                   ),
@@ -315,7 +316,7 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
                       OutlinedButton(
                         onPressed: _applyCustom,
                         style: _outlineStyle,
-                        child: Text(S.apply),
+                        child: DemoText(S.apply),
                       ),
                     ],
                   ),
@@ -422,7 +423,7 @@ class _SearchBars extends StatelessWidget {
                                   fit: BoxFit.scaleDown,
                                   child: Padding(
                                     padding: const EdgeInsets.only(top: 2),
-                                    child: Text(
+                                    child: DemoText(
                                       '${values[i]}',
                                       style: TextStyle(
                                         color: AppColors.textSecondary,

@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class AvlSnapshot {
   const AvlSnapshot({
@@ -210,7 +211,7 @@ class _AvlTreePageState extends State<AvlTreePage> with AppAppearanceAware {
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   void _commit(List<AvlFrame> frames) {
@@ -418,7 +419,7 @@ class _AvlTreePageState extends State<AvlTreePage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.account_tree_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 '节点角标 = 高度',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
               ),
@@ -473,8 +474,8 @@ class _AvlTreePageState extends State<AvlTreePage> with AppAppearanceAware {
                           keyboardType: const TextInputType.numberWithOptions(
                             signed: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '插入值 v',
+                          decoration: InputDecoration(
+                            labelText: S.demo('插入值 v'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

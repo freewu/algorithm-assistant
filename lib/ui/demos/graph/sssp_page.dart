@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum SsspMode { dijkstra, bellmanFord }
 
@@ -333,7 +334,7 @@ class _SsspPageState extends State<SsspPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.route_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 '源点 s = 0',
                 style: TextStyle(
                   color: AppColors.textSecondary,

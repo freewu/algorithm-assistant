@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_strings.dart';
 import '../../../theme/app_theme.dart';
 import '../../templates/code_highlighter.dart';
+import 'demo_text.dart';
 
 /// 演示页统一外壳：AppBar + 占满可用宽度的滚动内容区。
 class DemoPageScaffold extends StatelessWidget {
@@ -21,7 +22,7 @@ class DemoPageScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: DemoText(
           title,
           style: TextStyle(
             fontSize: 16,
@@ -96,7 +97,7 @@ class PlaybackBar extends StatelessWidget {
             isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
             size: 18,
           ),
-          label: Text(isPlaying ? S.pause : S.play),
+          label: DemoText(isPlaying ? S.pause : S.play),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: AppColors.onPrimary,
@@ -129,7 +130,7 @@ class PlaybackBar extends StatelessWidget {
         if (totalSteps > 0)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
+            child: DemoText(
               '$currentStep / $totalSteps',
               style: TextStyle(
                 color: AppColors.textSecondary,
@@ -161,7 +162,7 @@ class _OutlineButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 16),
-      label: Text(label),
+      label: DemoText(label),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.textPrimary,
         side: BorderSide(color: AppColors.outline),
@@ -186,7 +187,7 @@ class _SpeedControl extends StatelessWidget {
       children: [
         Icon(Icons.speed_rounded, size: 15, color: AppColors.textSecondary),
         const SizedBox(width: 4),
-        Text(
+        DemoText(
           _formatSpeed(speed),
           style: TextStyle(
             color: AppColors.textSecondary,
@@ -255,7 +256,7 @@ class LabeledSlider extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        DemoText(
           label,
           style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
         ),
@@ -284,7 +285,7 @@ class LabeledSlider extends StatelessWidget {
         ),
         SizedBox(
           width: 38,
-          child: Text(
+          child: DemoText(
             valueText ?? value.round().toString(),
             style: TextStyle(
               color: AppColors.textPrimary,
@@ -340,7 +341,7 @@ class PseudoCodeCard extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 20,
-                    child: Text(
+                    child: DemoText(
                       '${i + 1}',
                       style: TextStyle(
                         color: i == activeLine
@@ -352,9 +353,12 @@ class PseudoCodeCard extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Text.rich(
+                    child: DemoText.rich(
                       TextSpan(
-                        children: highlightCodeSpans(lines[i], 'pseudo'),
+                        children: highlightCodeSpans(
+                          S.demo(lines[i]),
+                          'pseudo',
+                        ),
                       ),
                       style: TextStyle(
                         fontFamily: 'monospace',
@@ -427,14 +431,14 @@ class ComplexityCard extends StatelessWidget {
                     runSpacing: 2,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(
+                      DemoText(
                         entry.label,
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11,
                         ),
                       ),
-                      Text(
+                      DemoText(
                         entry.value,
                         style: TextStyle(
                           color: AppColors.primary,
@@ -449,7 +453,7 @@ class ComplexityCard extends StatelessWidget {
           ),
           if (info.note.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(
+            DemoText(
               info.note,
               style: TextStyle(
                 color: AppColors.textSecondary,
@@ -501,7 +505,7 @@ class DemoCard extends StatelessWidget {
                   const SizedBox(width: 6),
                 ],
                 Expanded(
-                  child: Text(
+                  child: DemoText(
                     title!,
                     style: TextStyle(
                       fontSize: 12,
@@ -541,13 +545,13 @@ class StatChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          DemoText(
             label,
             style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
           ),
           const SizedBox(width: 5),
           Flexible(
-            child: Text(
+            child: DemoText(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -608,7 +612,7 @@ class LegendRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 5),
-              Text(
+              DemoText(
                 item.$2,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
               ),
@@ -635,7 +639,7 @@ class AlgorithmIntroCard extends StatelessWidget {
     return DemoCard(
       title: title,
       icon: Icons.info_outline_rounded,
-      child: Text(
+      child: DemoText(
         text,
         style: TextStyle(
           color: AppColors.textSecondary,
@@ -666,7 +670,7 @@ class DemoEmptyHint extends StatelessWidget {
             color: AppColors.textSecondary.withValues(alpha: 0.6),
           ),
           const SizedBox(height: 8),
-          Text(
+          DemoText(
             text,
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
@@ -706,7 +710,7 @@ class DemoNoteBox extends StatelessWidget {
           Icon(icon ?? Icons.info_outline_rounded, size: 14, color: color),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: DemoText(
               text,
               style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
             ),
@@ -751,11 +755,15 @@ class DemoActionButton extends StatelessWidget {
           );
     if (icon == null) {
       return filled
-          ? FilledButton(onPressed: onPressed, style: style, child: Text(label))
+          ? FilledButton(
+              onPressed: onPressed,
+              style: style,
+              child: DemoText(label),
+            )
           : OutlinedButton(
               onPressed: onPressed,
               style: style,
-              child: Text(label),
+              child: DemoText(label),
             );
     }
     return filled
@@ -763,13 +771,13 @@ class DemoActionButton extends StatelessWidget {
             onPressed: onPressed,
             style: style,
             icon: Icon(icon, size: 17),
-            label: Text(label),
+            label: DemoText(label),
           )
         : OutlinedButton.icon(
             onPressed: onPressed,
             style: style,
             icon: Icon(icon, size: 16),
-            label: Text(label),
+            label: DemoText(label),
           );
   }
 }

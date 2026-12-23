@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class ReductionFrame {
   const ReductionFrame({
@@ -255,7 +256,7 @@ class _ReductionPageState extends State<ReductionPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.account_tree_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 '3-SAT → CLIQUE',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -265,7 +266,7 @@ class _ReductionPageState extends State<ReductionPage> with AppAppearanceAware {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  DemoText(
                     '子句：C0=(x∨y∨z)   C1=(¬x∨y∨z)   C2=(x∨¬y∨¬z)',
                     textAlign: TextAlign.center,
                     style: TextStyle(

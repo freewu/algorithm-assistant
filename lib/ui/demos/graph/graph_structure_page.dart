@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum GraphStoreMode { matrix, adjacency, edgeList }
 
@@ -170,7 +171,7 @@ class _GraphStructurePageState extends State<GraphStructurePage>
           width: active ? 1.6 : 1,
         ),
       ),
-      child: Text(
+      child: DemoText(
         text,
         style: TextStyle(
           color: muted
@@ -195,7 +196,7 @@ class _GraphStructurePageState extends State<GraphStructurePage>
             SizedBox(
               width: 42,
               child: Center(
-                child: Text(
+                child: DemoText(
                   '$j',
                   style: TextStyle(
                     color: AppColors.textSecondary,
@@ -216,7 +217,7 @@ class _GraphStructurePageState extends State<GraphStructurePage>
             children: [
               SizedBox(
                 width: 30,
-                child: Text(
+                child: DemoText(
                   '$i',
                   style: TextStyle(
                     color: AppColors.textSecondary,
@@ -262,7 +263,7 @@ class _GraphStructurePageState extends State<GraphStructurePage>
                   width: 42,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(
+                    child: DemoText(
                       'adj[$u]',
                       style: TextStyle(
                         color: AppColors.primary,
@@ -277,7 +278,7 @@ class _GraphStructurePageState extends State<GraphStructurePage>
                   child: _neighbors(u).isEmpty
                       ? Padding(
                           padding: const EdgeInsets.only(top: 8),
-                          child: Text(
+                          child: DemoText(
                             '∅',
                             style: TextStyle(
                               color: AppColors.textSecondary,
@@ -315,7 +316,7 @@ class _GraphStructurePageState extends State<GraphStructurePage>
                                         : AppColors.outline,
                                   ),
                                 ),
-                                child: Text(
+                                child: DemoText(
                                   '→ $v (w=$w)',
                                   style: TextStyle(
                                     color: AppColors.textPrimary,
@@ -355,7 +356,7 @@ class _GraphStructurePageState extends State<GraphStructurePage>
                 width: i == activeEdge ? 1.6 : 1,
               ),
             ),
-            child: Text(
+            child: DemoText(
               '#$i (${_edges[i].u}, ${_edges[i].v}, w=${_edges[i].w})',
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -423,7 +424,7 @@ class _GraphStructurePageState extends State<GraphStructurePage>
             DemoCard(
               title: S.visualization,
               icon: Icons.hub_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 'V = $_n, E = ${_edges.length}',
                 style: TextStyle(
                   color: AppColors.textSecondary,

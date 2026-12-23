@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../../../l10n/app_strings.dart';
+import '../widgets/demo_text.dart';
 
 /// 不可变二叉搜索树节点（用于帧快照）。
 class BstNode {
@@ -106,7 +107,7 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   int? _readValue() {
@@ -472,7 +473,7 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.account_tree_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 'nodes = ${root?.count ?? 0}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -528,8 +529,8 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
                           ),
                           style: const TextStyle(fontSize: 13),
                           onSubmitted: (_) => _insert(),
-                          decoration: const InputDecoration(
-                            hintText: '数值',
+                          decoration: InputDecoration(
+                            hintText: S.demo('数值'),
                             hintStyle: TextStyle(fontSize: 12),
                             isDense: true,
                           ),
@@ -637,7 +638,7 @@ class _BstView extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: root == null
           ? Center(
-              child: Text(
+              child: DemoText(
                 '空树（root = null）',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
@@ -792,7 +793,7 @@ class _BstNodeCircle extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: Padding(
           padding: const EdgeInsets.all(3),
-          child: Text(
+          child: DemoText(
             '$value',
             style: TextStyle(
               color: AppColors.textPrimary,

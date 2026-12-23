@@ -9,6 +9,7 @@ import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/frame_demo_view.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum AdvancedGraphMode {
   topologicalSort(
@@ -1346,7 +1347,7 @@ class _GraphMatrix extends StatelessWidget {
             for (var c = 0; c < n; c++)
               SizedBox(
                 width: 46,
-                child: Text(
+                child: DemoText(
                   c < labels.length ? 'v${labels[c]}' : '$c',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -1366,7 +1367,7 @@ class _GraphMatrix extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 30,
-                  child: Text(
+                  child: DemoText(
                     r < labels.length ? 'v${labels[r]}' : '$r',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -1403,7 +1404,7 @@ class _GraphMatrix extends StatelessWidget {
                             width: isCell ? 1.5 : 0.8,
                           ),
                         ),
-                        child: Text(
+                        child: DemoText(
                           matrix[r][c],
                           style: TextStyle(
                             color: isCell

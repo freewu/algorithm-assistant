@@ -9,6 +9,7 @@ import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/frame_demo_view.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum GreedyMode {
   activitySelection(
@@ -652,7 +653,7 @@ class _GreedyRowView extends StatelessWidget {
         children: [
           SizedBox(
             width: 58,
-            child: Text(
+            child: DemoText(
               row.label,
               style: TextStyle(
                 color: color,
@@ -665,7 +666,7 @@ class _GreedyRowView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                DemoText(
                   row.detail,
                   style: TextStyle(
                     color: AppColors.textPrimary,

@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../../../l10n/app_strings.dart';
+import '../widgets/demo_text.dart';
 
 class LinkedListFrame {
   const LinkedListFrame({
@@ -95,7 +96,7 @@ class _LinkedListPageState extends State<LinkedListPage>
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   int? _readValue() {
@@ -286,7 +287,7 @@ class _LinkedListPageState extends State<LinkedListPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.link_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'nodes = ${frame.values.length}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -342,8 +343,8 @@ class _LinkedListPageState extends State<LinkedListPage>
                           ),
                           style: const TextStyle(fontSize: 13),
                           onSubmitted: (_) => _insertTail(),
-                          decoration: const InputDecoration(
-                            hintText: '数值',
+                          decoration: InputDecoration(
+                            hintText: S.demo('数值'),
                             hintStyle: TextStyle(fontSize: 12),
                             isDense: true,
                           ),
@@ -493,7 +494,7 @@ class _LinkedListView extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.outline.withValues(alpha: 0.7)),
           ),
-          child: Text(
+          child: DemoText(
             '空链表（head = null）',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
@@ -503,7 +504,7 @@ class _LinkedListView extends StatelessWidget {
       children.add(
         Padding(
           padding: const EdgeInsets.only(left: 4),
-          child: Text(
+          child: DemoText(
             'null',
             style: TextStyle(
               color: AppColors.textSecondary.withValues(alpha: 0.8),
@@ -568,7 +569,7 @@ class _NodeCell extends StatelessWidget {
                 ? null
                 : FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: DemoText(
                       tags.join(' · '),
                       style: TextStyle(
                         color: color,
@@ -600,7 +601,7 @@ class _NodeCell extends StatelessWidget {
                   ),
               ],
             ),
-            child: Text(
+            child: DemoText(
               '$value',
               style: TextStyle(
                 color: ghost ? AppColors.orange : AppColors.textPrimary,

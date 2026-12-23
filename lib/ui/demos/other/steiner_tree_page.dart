@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class SteinerFrame {
   const SteinerFrame({
@@ -251,7 +252,7 @@ class _SteinerTreePageState extends State<SteinerTreePage>
             DemoCard(
               title: S.visualization,
               icon: Icons.account_tree_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 '终端 {0, 1, 2}',
                 style: TextStyle(
                   color: AppColors.textSecondary,

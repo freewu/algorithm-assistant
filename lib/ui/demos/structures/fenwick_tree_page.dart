@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class FenwickFrame {
   const FenwickFrame({
@@ -119,7 +120,7 @@ class _FenwickTreePageState extends State<FenwickTreePage>
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   FenwickFrame get _current => _frames[_frames.length - 1];
@@ -288,7 +289,7 @@ class _FenwickTreePageState extends State<FenwickTreePage>
             DemoCard(
               title: S.visualization,
               icon: Icons.bar_chart_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'n = $_n',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -299,7 +300,7 @@ class _FenwickTreePageState extends State<FenwickTreePage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  DemoText(
                     '原数组 a[1..$_n]',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -314,7 +315,7 @@ class _FenwickTreePageState extends State<FenwickTreePage>
                     cellHeight: 38,
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  DemoText(
                     '树状数组 tree[1..$_n]',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -372,8 +373,8 @@ class _FenwickTreePageState extends State<FenwickTreePage>
                         child: TextField(
                           controller: _indexController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: '下标 i (1~8)',
+                          decoration: InputDecoration(
+                            labelText: S.demo('下标 i (1~8)'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),
@@ -386,8 +387,8 @@ class _FenwickTreePageState extends State<FenwickTreePage>
                           keyboardType: const TextInputType.numberWithOptions(
                             signed: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '增量 Δ',
+                          decoration: InputDecoration(
+                            labelText: S.demo('增量 Δ'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

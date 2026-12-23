@@ -9,6 +9,7 @@ import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/frame_demo_view.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum StringExtraMode {
   longestCommonSubstring(
@@ -645,7 +646,7 @@ class _StringExtraPageState extends State<StringExtraPage> {
               for (final strip in frame.strips) ...[
                 if (strip.title.isNotEmpty) ...[
                   const SizedBox(height: 6),
-                  Text(
+                  DemoText(
                     strip.title,
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -701,7 +702,7 @@ class _StringMatrix extends StatelessWidget {
               for (var c = 0; c < cols; c++)
                 SizedBox(
                   width: 34,
-                  child: Text(
+                  child: DemoText(
                     c < colHeaders.length ? colHeaders[c] : '',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -718,7 +719,7 @@ class _StringMatrix extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 28,
-                  child: Text(
+                  child: DemoText(
                     r < rowHeaders.length ? rowHeaders[r] : '',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -757,7 +758,7 @@ class _StringMatrix extends StatelessWidget {
                             width: isCell ? 1.5 : 0.8,
                           ),
                         ),
-                        child: Text(
+                        child: DemoText(
                           matrix[r][c],
                           style: TextStyle(
                             color: isCell

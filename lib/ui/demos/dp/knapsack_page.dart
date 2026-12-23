@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../../../l10n/app_strings.dart';
+import '../widgets/demo_text.dart';
 
 class KnapsackItem {
   const KnapsackItem({
@@ -328,7 +329,7 @@ class _KnapsackPageState extends State<KnapsackPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.grid_view_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'n = $n · W = ${frame.capacity}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -503,7 +504,7 @@ class _ItemCard extends StatelessWidget {
                   .withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: Text(
+            child: DemoText(
               item.name,
               style: TextStyle(
                 color: selected ? AppColors.tertiary : AppColors.textPrimary,
@@ -513,7 +514,7 @@ class _ItemCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 7),
-          Text(
+          DemoText(
             '重 ${item.weight} · 值 ${item.value}',
             style: TextStyle(
               color: AppColors.textPrimary,
@@ -562,7 +563,7 @@ class _KnapsackTableView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          DemoText(
             'dp[i][w] 表格：行 = 前 i 件物品，列 = 背包容量 w',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
           ),
@@ -580,7 +581,7 @@ class _KnapsackTableView extends StatelessWidget {
                         width: _headerWidth,
                         height: 22,
                         child: Center(
-                          child: Text(
+                          child: DemoText(
                             'i\\w',
                             style: TextStyle(
                               color: AppColors.textSecondary,
@@ -595,7 +596,7 @@ class _KnapsackTableView extends StatelessWidget {
                           width: _cellWidth,
                           height: 22,
                           child: Center(
-                            child: Text(
+                            child: DemoText(
                               '$w',
                               style: TextStyle(
                                 color:
@@ -622,7 +623,7 @@ class _KnapsackTableView extends StatelessWidget {
                           width: _headerWidth,
                           height: _cellHeight,
                           child: Center(
-                            child: Text(
+                            child: DemoText(
                               i == 0 ? '0' : frame.items[i - 1].name,
                               style: TextStyle(
                                 color: i > 0 && frame.selected.contains(i - 1)
@@ -706,7 +707,7 @@ class _DpCell extends StatelessWidget {
             ),
         ],
       ),
-      child: Text(
+      child: DemoText(
         value >= 0 ? '$value' : '·',
         style: TextStyle(
           color: value >= 0

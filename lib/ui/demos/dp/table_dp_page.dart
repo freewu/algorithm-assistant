@@ -9,6 +9,7 @@ import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/frame_demo_view.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum TableDpMode {
   lcs('lcs', '最长公共子序列', 'Longest Common Subsequence', '二维 DP 比较两串前缀'),
@@ -573,7 +574,7 @@ class _TableDpPageState extends State<TableDpPage> {
         return DemoCard(
           title: S.visualization,
           icon: Icons.grid_on_rounded,
-          trailing: Text(
+          trailing: DemoText(
             '${frame.table.length} × ${frame.table.isEmpty ? 0 : frame.table.first.length}',
             style: TextStyle(
               color: AppColors.textSecondary,
@@ -584,7 +585,7 @@ class _TableDpPageState extends State<TableDpPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              DemoText(
                 'a = "${frame.first}"   b = "${frame.second}"',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -696,7 +697,7 @@ class _TableDpPageState extends State<TableDpPage> {
                     width: isCurrent ? 1.5 : 0.8,
                   ),
                 ),
-                child: Text(
+                child: DemoText(
                   cells[c],
                   style: TextStyle(
                     color: isHeader

@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class MatchingFrame {
   const MatchingFrame({
@@ -321,7 +322,7 @@ class _BipartiteMatchingPageState extends State<BipartiteMatchingPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.hub_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 '匹配数 = $matchedCount / 4',
                 style: TextStyle(
                   color: AppColors.textSecondary,

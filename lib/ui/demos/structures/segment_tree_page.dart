@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class SegmentTreeFrame {
   const SegmentTreeFrame({
@@ -126,7 +127,7 @@ class _SegmentTreePageState extends State<SegmentTreePage>
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   SegmentTreeFrame get _current => _frames[_frames.length - 1];
@@ -366,7 +367,7 @@ class _SegmentTreePageState extends State<SegmentTreePage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  DemoText(
                     '原数组 a[0..${_n - 1}]（下方树中每个节点为其覆盖区间之和）',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -456,8 +457,8 @@ class _SegmentTreePageState extends State<SegmentTreePage>
                         child: TextField(
                           controller: _posController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: '位置 pos',
+                          decoration: InputDecoration(
+                            labelText: S.demo('位置 pos'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),
@@ -470,8 +471,8 @@ class _SegmentTreePageState extends State<SegmentTreePage>
                           keyboardType: const TextInputType.numberWithOptions(
                             signed: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '新值 val',
+                          decoration: InputDecoration(
+                            labelText: S.demo('新值 val'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

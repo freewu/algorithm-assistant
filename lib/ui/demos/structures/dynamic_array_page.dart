@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class DynamicArrayFrame {
   const DynamicArrayFrame({
@@ -96,7 +97,7 @@ class _DynamicArrayPageState extends State<DynamicArrayPage>
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   void _reset([List<int>? values, int? capacity]) {
@@ -288,7 +289,7 @@ class _DynamicArrayPageState extends State<DynamicArrayPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.view_array_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'size ${frame.values.length} / capacity ${frame.capacity}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -369,8 +370,8 @@ class _DynamicArrayPageState extends State<DynamicArrayPage>
                           keyboardType: const TextInputType.numberWithOptions(
                             signed: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '数值 v',
+                          decoration: InputDecoration(
+                            labelText: S.demo('数值 v'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),
@@ -381,8 +382,8 @@ class _DynamicArrayPageState extends State<DynamicArrayPage>
                         child: TextField(
                           controller: _indexController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: '下标 i',
+                          decoration: InputDecoration(
+                            labelText: S.demo('下标 i'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

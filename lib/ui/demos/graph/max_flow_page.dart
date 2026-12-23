@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class MaxFlowFrame {
   const MaxFlowFrame({
@@ -261,7 +262,7 @@ class _MaxFlowPageState extends State<MaxFlowPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.water_drop_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 'Edmonds-Karp',
                 style: TextStyle(
                   color: AppColors.textSecondary,

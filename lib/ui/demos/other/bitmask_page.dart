@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class BitmaskFrame {
   const BitmaskFrame({
@@ -100,7 +101,7 @@ class _BitmaskPageState extends State<BitmaskPage> with AppAppearanceAware {
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   int? _readBit() {
@@ -242,7 +243,7 @@ class _BitmaskPageState extends State<BitmaskPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.grid_on_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'mask = ${frame.mask}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -253,7 +254,7 @@ class _BitmaskPageState extends State<BitmaskPage> with AppAppearanceAware {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  DemoText(
                     '8 位二进制（从高位 bit7 到低位 bit0）',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -316,8 +317,8 @@ class _BitmaskPageState extends State<BitmaskPage> with AppAppearanceAware {
                         child: TextField(
                           controller: _bitController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: '位下标 j (0~7)',
+                          decoration: InputDecoration(
+                            labelText: S.demo('位下标 j (0~7)'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

@@ -6,6 +6,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../../../l10n/app_strings.dart';
+import '../widgets/demo_text.dart';
 
 class HanoiFrame {
   const HanoiFrame({
@@ -151,7 +152,7 @@ class _HanoiPageState extends State<HanoiPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.layers_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 'n = $_disks',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -367,7 +368,7 @@ class _HanoiPeg extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          DemoText(
             '${_HanoiPageState._rodNames[rod]} · ${_HanoiPageState._rodRoles[rod]}',
             style: TextStyle(
               color: active ? color : AppColors.textSecondary,
@@ -378,7 +379,7 @@ class _HanoiPeg extends StatelessWidget {
           if (disks.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(
+              child: DemoText(
                 '顶盘 ${disks.last}',
                 style: TextStyle(
                   color: AppColors.textSecondary.withValues(alpha: 0.85),
@@ -430,7 +431,7 @@ class _HanoiDisk extends StatelessWidget {
             ),
         ],
       ),
-      child: Text(
+      child: DemoText(
         '$disk',
         style: TextStyle(
           color: AppColors.textPrimary,

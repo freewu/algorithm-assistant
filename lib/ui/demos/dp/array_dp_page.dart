@@ -9,6 +9,7 @@ import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/frame_demo_view.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum ArrayDpMode {
   lis(
@@ -653,7 +654,7 @@ class _ArrayDpPageState extends State<ArrayDpPage> {
         return DemoCard(
           title: S.visualization,
           icon: _icon,
-          trailing: Text(
+          trailing: DemoText(
             'n = ${frame.values.length}',
             style: TextStyle(
               color: AppColors.textSecondary,
@@ -675,7 +676,7 @@ class _ArrayDpPageState extends State<ArrayDpPage> {
               ),
               if (frame.auxValues.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(
+                DemoText(
                   frame.auxLabel ?? '',
                   style: TextStyle(
                     color: AppColors.textSecondary,

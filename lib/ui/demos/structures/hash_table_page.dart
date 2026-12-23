@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class HashTableFrame {
   const HashTableFrame({
@@ -99,7 +100,7 @@ class _HashTablePageState extends State<HashTablePage> with AppAppearanceAware {
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   List<List<int>> _copy(List<List<int>> buckets) =>
@@ -300,7 +301,7 @@ class _HashTablePageState extends State<HashTablePage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.table_rows_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'n = ${frame.buckets.fold<int>(0, (s, c) => s + c.length)} / m = $_bucketCount',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -323,7 +324,7 @@ class _HashTablePageState extends State<HashTablePage> with AppAppearanceAware {
                                 width: 58,
                                 child: Padding(
                                   padding: const EdgeInsets.only(top: 8),
-                                  child: Text(
+                                  child: DemoText(
                                     '桶 [$b]',
                                     style: TextStyle(
                                       color: frame.activeBucket == b
@@ -342,7 +343,7 @@ class _HashTablePageState extends State<HashTablePage> with AppAppearanceAware {
                                 child: frame.buckets[b].isEmpty
                                     ? Padding(
                                         padding: const EdgeInsets.only(top: 8),
-                                        child: Text(
+                                        child: DemoText(
                                           '∅ 空链表',
                                           style: TextStyle(
                                             color: AppColors.textSecondary
@@ -421,8 +422,8 @@ class _HashTablePageState extends State<HashTablePage> with AppAppearanceAware {
                           keyboardType: const TextInputType.numberWithOptions(
                             signed: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '键 key',
+                          decoration: InputDecoration(
+                            labelText: S.demo('键 key'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

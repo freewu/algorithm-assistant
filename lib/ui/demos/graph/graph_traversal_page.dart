@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum TraversalMode { bfs, dfs }
 
@@ -316,7 +317,7 @@ class _GraphTraversalPageState extends State<GraphTraversalPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.explore_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 '起点 s = 0',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -334,7 +335,7 @@ class _GraphTraversalPageState extends State<GraphTraversalPage>
                     nodeRadius: 17,
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  DemoText(
                     _mode == TraversalMode.bfs ? '队列（队首在左）' : '递归栈（栈顶在右）',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -343,7 +344,7 @@ class _GraphTraversalPageState extends State<GraphTraversalPage>
                   ),
                   const SizedBox(height: 6),
                   if (frame.queueOrStack.isEmpty)
-                    Text(
+                    DemoText(
                       _mode == TraversalMode.bfs ? '队列为空' : '栈为空',
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -367,7 +368,7 @@ class _GraphTraversalPageState extends State<GraphTraversalPage>
                       cellHeight: 34,
                     ),
                   const SizedBox(height: 10),
-                  Text(
+                  DemoText(
                     '访问顺序',
                     style: TextStyle(
                       color: AppColors.textSecondary,

@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class DequeFrame {
   const DequeFrame({
@@ -89,7 +90,7 @@ class _DequePageState extends State<DequePage> with AppAppearanceAware {
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   void _append(DequeFrame next) {
@@ -199,7 +200,7 @@ class _DequePageState extends State<DequePage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.swap_horiz_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'size = ${frame.values.length}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -265,8 +266,8 @@ class _DequePageState extends State<DequePage> with AppAppearanceAware {
                           keyboardType: const TextInputType.numberWithOptions(
                             signed: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '数值',
+                          decoration: InputDecoration(
+                            labelText: S.demo('数值'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

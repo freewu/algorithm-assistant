@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../../../l10n/app_strings.dart';
+import '../widgets/demo_text.dart';
 
 class QueueFrame {
   const QueueFrame({
@@ -82,7 +83,7 @@ class _QueuePageState extends State<QueuePage> with AppAppearanceAware {
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   void _append(QueueFrame Function(QueueFrame base) build) {
@@ -159,7 +160,7 @@ class _QueuePageState extends State<QueuePage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.view_week_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'size = ${frame.items.length}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -216,8 +217,8 @@ class _QueuePageState extends State<QueuePage> with AppAppearanceAware {
                           ),
                           style: const TextStyle(fontSize: 13),
                           onSubmitted: (_) => _enqueue(),
-                          decoration: const InputDecoration(
-                            hintText: '数值',
+                          decoration: InputDecoration(
+                            hintText: S.demo('数值'),
                             hintStyle: TextStyle(fontSize: 12),
                             isDense: true,
                           ),
@@ -339,7 +340,7 @@ class _QueueView extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.outline.withValues(alpha: 0.7)),
           ),
-          child: Text(
+          child: DemoText(
             '空队列',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
@@ -394,7 +395,7 @@ class _QueueCell extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          DemoText(
             label,
             style: TextStyle(
               color: color.withValues(alpha: ghost ? 0.75 : 1),
@@ -427,7 +428,7 @@ class _QueueCell extends StatelessWidget {
                   ),
               ],
             ),
-            child: Text(
+            child: DemoText(
               '$value',
               style: TextStyle(
                 color: ghost ? AppColors.orange : AppColors.textPrimary,

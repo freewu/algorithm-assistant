@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class SuffixArrayFrame {
   const SuffixArrayFrame({
@@ -166,13 +167,13 @@ class _SuffixArrayPageState extends State<SuffixArrayPage>
     if (next.isEmpty) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('请输入非空字符串')));
+        ..showSnackBar(const SnackBar(content: DemoText('请输入非空字符串')));
       return;
     }
     if (next.length > 8) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('演示最多支持 8 个字符')));
+        ..showSnackBar(const SnackBar(content: DemoText('演示最多支持 8 个字符')));
       return;
     }
     setState(() {
@@ -195,7 +196,7 @@ class _SuffixArrayPageState extends State<SuffixArrayPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.sort_by_alpha_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'k = ${frame.k}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -205,7 +206,7 @@ class _SuffixArrayPageState extends State<SuffixArrayPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  DemoText(
                     '字符串：$_text',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -224,7 +225,7 @@ class _SuffixArrayPageState extends State<SuffixArrayPage>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  DemoText(
                     'rank 数组（按原字符串下标）',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -272,8 +273,8 @@ class _SuffixArrayPageState extends State<SuffixArrayPage>
                         child: TextField(
                           controller: _textController,
                           maxLength: 8,
-                          decoration: const InputDecoration(
-                            labelText: '输入字符串（≤8 字符）',
+                          decoration: InputDecoration(
+                            labelText: S.demo('输入字符串（≤8 字符）'),
                             isDense: true,
                             counterText: '',
                             border: OutlineInputBorder(),

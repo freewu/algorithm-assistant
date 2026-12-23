@@ -7,6 +7,7 @@ import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/frame_demo_view.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum BacktrackingMode {
   knightTour('knight-tour', "骑士巡游", "Knight's Tour", '在棋盘上以日字走遍每个格子恰好一次'),
@@ -773,7 +774,7 @@ class _BacktrackingBoard extends StatelessWidget {
                           width: isActive ? 1.5 : 0.8,
                         ),
                       ),
-                      child: Text(
+                      child: DemoText(
                         frame.board[i],
                         style: TextStyle(
                           color: fg,

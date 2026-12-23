@@ -1,4 +1,5 @@
 import 'app_language.dart';
+import 'demo_translator.dart';
 
 /// 当前生效的界面语言。
 AppLanguage _currentLanguage = AppLanguage.zhHans;
@@ -2193,4 +2194,7 @@ abstract final class S {
 
   static String content(String key, String fallback) =>
       _t.content(key, fallback);
+
+  /// 演示详情页文案翻译（精确 + 模板匹配，回退原文）。
+  static String demo(String text) => translateDemoText(text, appLanguage);
 }

@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class ConvexHullFrame {
   const ConvexHullFrame({
@@ -299,7 +300,7 @@ class _ConvexHullPageState extends State<ConvexHullPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.pentagon_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 frame.upper ? '上凸壳' : '下凸壳',
                 style: TextStyle(
                   color: AppColors.textSecondary,

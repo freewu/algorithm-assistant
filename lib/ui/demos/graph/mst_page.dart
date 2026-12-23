@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum MstMode { kruskal, prim }
 
@@ -311,7 +312,7 @@ class _MstPageState extends State<MstPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.account_tree_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 'V = $_n, E = ${_edges.length}',
                 style: TextStyle(
                   color: AppColors.textSecondary,

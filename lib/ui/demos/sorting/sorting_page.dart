@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import 'sorting_models.dart';
+import '../widgets/demo_text.dart';
 
 /// 排序算法演示页：六种排序算法共用同一套可视化与播放控制。
 class SortingPage extends StatefulWidget {
@@ -82,7 +83,7 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
     if (parsed.length < 2 || parsed.length > 40) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('请输入 2 ~ 40 个有效整数')));
+        ..showSnackBar(const SnackBar(content: DemoText('请输入 2 ~ 40 个有效整数')));
       return;
     }
     setState(() {
@@ -106,7 +107,7 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.bar_chart_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'n = ${frame.values.length}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -145,7 +146,7 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
                           ),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: Text(
+                            child: DemoText(
                               frame.note,
                               style: TextStyle(
                                 color: AppColors.textPrimary,
@@ -237,7 +238,7 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
                             vertical: 11,
                           ),
                         ),
-                        child: Text(S.apply),
+                        child: DemoText(S.apply),
                       ),
                     ],
                   ),
@@ -338,7 +339,7 @@ class _SortBars extends StatelessWidget {
                                   fit: BoxFit.scaleDown,
                                   child: Padding(
                                     padding: const EdgeInsets.only(top: 2),
-                                    child: Text(
+                                    child: DemoText(
                                       '${values[i]}',
                                       style: TextStyle(
                                         color: AppColors.textSecondary,
@@ -377,7 +378,7 @@ class _MergeAuxView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            DemoText(
               label,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
             ),
@@ -405,7 +406,7 @@ class _MergeAuxView extends StatelessWidget {
                             : AppColors.outline,
                       ),
                     ),
-                    child: Text(
+                    child: DemoText(
                       '${values[i]}',
                       style: TextStyle(
                         color: i == cursor
@@ -444,7 +445,7 @@ class _MergeAuxView extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
               const SizedBox(width: 5),
-              Text(
+              DemoText(
                 '辅助数组 · 合并写入 a[${aux.writePos}]',
                 style: TextStyle(
                   color: AppColors.textSecondary,

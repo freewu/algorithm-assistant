@@ -6,6 +6,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../../../l10n/app_strings.dart';
+import '../widgets/demo_text.dart';
 
 class QueensFrame {
   const QueensFrame({
@@ -244,7 +245,7 @@ class _NQueensPageState extends State<NQueensPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.grid_on_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'N = $_n',
                 style: TextStyle(
                   color: AppColors.textSecondary,

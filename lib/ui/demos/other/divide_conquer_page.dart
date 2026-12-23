@@ -9,6 +9,7 @@ import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/frame_demo_view.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum DivideConquerMode {
   closestPair(
@@ -655,7 +656,7 @@ class _DivideConquerPageState extends State<DivideConquerPage> {
                       children: [
                         SizedBox(
                           width: 44,
-                          child: Text(
+                          child: DemoText(
                             formula.$1,
                             style: TextStyle(
                               color: AppColors.textSecondary,
@@ -665,7 +666,7 @@ class _DivideConquerPageState extends State<DivideConquerPage> {
                           ),
                         ),
                         Expanded(
-                          child: Text(
+                          child: DemoText(
                             formula.$2,
                             style: TextStyle(
                               color: AppColors.textPrimary,
@@ -708,7 +709,7 @@ class _MatrixBox extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        DemoText(
           label,
           style: TextStyle(
             color: color,
@@ -748,7 +749,7 @@ class _MatrixBox extends StatelessWidget {
                                 : AppColors.outline.withValues(alpha: 0.6),
                           ),
                         ),
-                        child: Text(
+                        child: DemoText(
                           '${values[r][c]}',
                           style: TextStyle(
                             color: AppColors.textPrimary,

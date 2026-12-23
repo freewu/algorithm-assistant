@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class UnionFindFrame {
   const UnionFindFrame({
@@ -102,7 +103,7 @@ class _UnionFindPageState extends State<UnionFindPage> with AppAppearanceAware {
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   UnionFindFrame get _current => _frames[_frames.length - 1];
@@ -301,7 +302,7 @@ class _UnionFindPageState extends State<UnionFindPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.account_tree_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 '根数量 = $roots',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -312,7 +313,7 @@ class _UnionFindPageState extends State<UnionFindPage> with AppAppearanceAware {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  DemoText(
                     'parent 数组（元素 i 的父节点）',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -335,7 +336,7 @@ class _UnionFindPageState extends State<UnionFindPage> with AppAppearanceAware {
                     cellHeight: 40,
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  DemoText(
                     'size 数组（根节点所在集合大小）',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -388,8 +389,8 @@ class _UnionFindPageState extends State<UnionFindPage> with AppAppearanceAware {
                         child: TextField(
                           controller: _xController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: '元素 x',
+                          decoration: InputDecoration(
+                            labelText: S.demo('元素 x'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),
@@ -400,8 +401,8 @@ class _UnionFindPageState extends State<UnionFindPage> with AppAppearanceAware {
                         child: TextField(
                           controller: _yController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: '元素 y',
+                          decoration: InputDecoration(
+                            labelText: S.demo('元素 y'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

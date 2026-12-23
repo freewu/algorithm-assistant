@@ -7,6 +7,7 @@ import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/frame_demo_view.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum NumberDpMode {
   fibonacci(
@@ -487,7 +488,7 @@ class _NumberDpPageState extends State<NumberDpPage> {
         return DemoCard(
           title: S.visualization,
           icon: _icon,
-          trailing: Text(
+          trailing: DemoText(
             'n = $maxIndex',
             style: TextStyle(
               color: AppColors.textSecondary,

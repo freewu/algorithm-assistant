@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../../../l10n/app_strings.dart';
+import '../widgets/demo_text.dart';
 
 class StackFrame {
   const StackFrame({
@@ -85,7 +86,7 @@ class _StackPageState extends State<StackPage> with AppAppearanceAware {
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(SnackBar(content: DemoText(text)));
   }
 
   void _append(StackFrame Function(StackFrame base) build) {
@@ -163,7 +164,7 @@ class _StackPageState extends State<StackPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.vertical_align_top_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 'size = ${frame.items.length}',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -218,8 +219,8 @@ class _StackPageState extends State<StackPage> with AppAppearanceAware {
                           ),
                           style: const TextStyle(fontSize: 13),
                           onSubmitted: (_) => _push(),
-                          decoration: const InputDecoration(
-                            hintText: '数值',
+                          decoration: InputDecoration(
+                            hintText: S.demo('数值'),
                             hintStyle: TextStyle(fontSize: 12),
                             isDense: true,
                           ),
@@ -333,7 +334,7 @@ class _StackView extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.outline.withValues(alpha: 0.7)),
           ),
-          child: Text(
+          child: DemoText(
             '空栈',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
@@ -405,7 +406,7 @@ class _StackItem extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(
+          DemoText(
             '$value',
             style: TextStyle(
               color: ghost ? AppColors.orange : AppColors.textPrimary,
@@ -415,7 +416,7 @@ class _StackItem extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          Text(
+          DemoText(
             label,
             style: TextStyle(
               color: ghost

@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 class CycleFindingFrame {
   const CycleFindingFrame({
@@ -331,7 +332,7 @@ class _CycleFindingPageState extends State<CycleFindingPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.loop_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 '阶段 ${frame.phase} / 3',
                 style: TextStyle(
                   color: AppColors.textSecondary,

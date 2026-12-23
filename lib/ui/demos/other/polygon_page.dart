@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import '../widgets/lab_widgets.dart';
+import '../widgets/demo_text.dart';
 
 enum PolygonMode { area, pointInside }
 
@@ -211,7 +212,7 @@ class _PolygonPageState extends State<PolygonPage> with AppAppearanceAware {
     if (x == null || y == null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('请输入有效的点坐标 x、y')));
+        ..showSnackBar(const SnackBar(content: DemoText('请输入有效的点坐标 x、y')));
       return;
     }
     setState(() {
@@ -311,7 +312,7 @@ class _PolygonPageState extends State<PolygonPage> with AppAppearanceAware {
             DemoCard(
               title: S.visualization,
               icon: Icons.polyline_outlined,
-              trailing: Text(
+              trailing: DemoText(
                 _mode == PolygonMode.area ? '鞋带公式' : '水平射线法',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -330,7 +331,7 @@ class _PolygonPageState extends State<PolygonPage> with AppAppearanceAware {
                   ),
                   const SizedBox(height: 10),
                   if (showPoint)
-                    Text(
+                    DemoText(
                       '查询点 P = (${_query.$1}, ${_query.$2})',
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -390,8 +391,8 @@ class _PolygonPageState extends State<PolygonPage> with AppAppearanceAware {
                           keyboardType: const TextInputType.numberWithOptions(
                             signed: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '点 x',
+                          decoration: InputDecoration(
+                            labelText: S.demo('点 x'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),
@@ -404,8 +405,8 @@ class _PolygonPageState extends State<PolygonPage> with AppAppearanceAware {
                           keyboardType: const TextInputType.numberWithOptions(
                             signed: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: '点 y',
+                          decoration: InputDecoration(
+                            labelText: S.demo('点 y'),
                             isDense: true,
                             border: OutlineInputBorder(),
                           ),

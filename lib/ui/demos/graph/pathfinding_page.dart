@@ -9,6 +9,7 @@ import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import 'pathfinding_models.dart';
 import '../../../l10n/app_strings.dart';
+import '../widgets/demo_text.dart';
 
 enum _DragMode { none, draw, erase, start, end }
 
@@ -336,7 +337,7 @@ class _PathfindingPageState extends State<PathfindingPage>
             DemoCard(
               title: S.visualization,
               icon: Icons.route_rounded,
-              trailing: Text(
+              trailing: DemoText(
                 _handMode ? '$_rows × $_cols · 手解' : '$_rows × $_cols',
                 style: TextStyle(
                   color: AppColors.textSecondary,

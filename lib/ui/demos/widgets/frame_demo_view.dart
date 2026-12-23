@@ -44,7 +44,9 @@ class FrameDemoView<F> extends StatelessWidget {
     return ListenableBuilder(
       listenable: player,
       builder: (context, _) {
-        final index = frames.isEmpty ? 0 : player.index.clamp(0, frames.length - 1);
+        final index = frames.isEmpty
+            ? 0
+            : player.index.clamp(0, frames.length - 1);
         final frame = frames.isEmpty ? null : frames[index];
         return DemoPageScaffold(
           title: title,
