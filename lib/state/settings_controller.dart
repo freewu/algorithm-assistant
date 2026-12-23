@@ -39,7 +39,7 @@ class SettingsController extends ChangeNotifier {
     this.pinnedLimit = defaultPinnedLimit,
     this.demoSpeed = 1.0,
     this.demoSize = 20,
-    this.templateLanguage = 'cpp',
+    this.templateLanguage = 'go',
     this.language = AppLanguage.zhHans,
   }) : _store = store ?? defaultStore ?? const SettingsStore();
 
@@ -68,19 +68,33 @@ class SettingsController extends ChangeNotifier {
   static const int maxDemoSize = 40;
   static const int defaultDemoSize = 20;
 
-  /// 模板语言选项。
+  /// 模板语言选项；默认语言为 Go。
   static const List<String> templateLanguages = <String>[
+    'go',
+    'php',
+    'javascript',
+    'typescript',
+    'ruby',
+    'rust',
+    'kotlin',
+    'swift',
     'cpp',
     'python',
     'java',
-    'javascript',
   ];
 
   static const List<String> templateLanguageLabels = <String>[
+    'Go',
+    'PHP',
+    'JavaScript',
+    'TypeScript',
+    'Ruby',
+    'Rust',
+    'Kotlin',
+    'Swift',
     'C++',
     'Python',
     'Java',
-    'JavaScript',
   ];
 
   String _formatSpeed(double value) {

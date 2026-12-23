@@ -4,8 +4,10 @@ import 'package:algorithm_assistant/l10n/app_strings.dart';
 import 'package:algorithm_assistant/services/settings_store.dart';
 import 'package:algorithm_assistant/state/settings_controller.dart';
 import 'package:algorithm_assistant/theme/app_theme.dart';
+import 'package:algorithm_assistant/ui/demos/demo_catalog.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
 import 'package:algorithm_assistant/ui/templates/template_models.dart';
+import 'package:algorithm_assistant/ui/widgets/ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -139,6 +141,168 @@ void main() {
     await tester.tap(find.text(S.templatesShowCode).first);
     await tester.pumpAndSettle();
     expect(find.byType(HighlightedCode), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  test('模板默认语言为 Go 且所有模板覆盖全部语言', () {
+    final settings = SettingsController(store: _MemorySettingsStore());
+    expect(settings.templateLanguage, 'go');
+    expect(
+      SettingsController.templateLanguages,
+      containsAll(<String>[
+        'go',
+        'php',
+        'javascript',
+        'typescript',
+        'ruby',
+        'rust',
+        'kotlin',
+        'swift',
+        'cpp',
+        'python',
+        'java',
+      ]),
+    );
+    for (final template in kCodeTemplates) {
+      for (final language in SettingsController.templateLanguages) {
+        expect(
+          template.codes.containsKey(language),
+          isTrue,
+          reason: '${template.id} 缺少 $language 代码',
+        );
+        expect(
+          template.codeFor(language).trim(),
+          isNotEmpty,
+          reason: '${template.id}/$language 代码为空',
+        );
+      }
+    }
+    settings.dispose();
+  });
+
+  testWidgets('演示页支持按名称和介绍搜索', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(AlgorithmAssistantApp(settings: settings));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '冒泡');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('demo-card-bubble-sort')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('demo-card-selection-sort')),
+      findsNothing,
+    );
+
+    final target = kDemos.firstWhere((demo) => demo.id == 'knapsack');
+    final description = S.content(
+      'demo.description.${target.id}',
+      target.description,
+    );
+    await tester.enterText(find.byType(TextField), description);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('demo-card-knapsack')), findsOneWidget);
+    expect(find.byKey(const ValueKey('demo-card-bubble-sort')), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  testWidgets('演示页与模板页宽屏一排四张卡片', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(AlgorithmAssistantApp(settings: settings));
+    await tester.pumpAndSettle();
+
+    final demoKeys = <String>[
+      'bubble-sort',
+      'selection-sort',
+      'insertion-sort',
+      'merge-sort',
+      'quick-sort',
+    ];
+    final demoTops = <double>[
+      for (final id in demoKeys)
+        tester.getTopLeft(find.byKey(ValueKey('demo-card-$id'))).dy,
+    ];
+    expect(demoTops.sublist(0, 4).toSet().length, 1);
+    expect(demoTops[4], greaterThan(demoTops[0]));
+
+    await tester.tap(find.text(S.navTemplates));
+    await tester.pumpAndSettle();
+    final templateIds = kCodeTemplates.take(5).map((t) => t.id).toList();
+    final templateTops = <double>[
+      for (final id in templateIds)
+        tester.getTopLeft(find.byKey(ValueKey('template-card-$id'))).dy,
+    ];
+    expect(templateTops.sublist(0, 4).toSet().length, 1);
+    expect(templateTops[4], greaterThan(templateTops[0]));
+
+    final selectors = tester
+        .widgetList<SelectField<String>>(find.byType(SelectField<String>))
+        .toList();
+    expect(selectors, isNotEmpty);
+    expect(selectors.every((selector) => selector.value == 'go'), isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  testWidgets('模板页默认展示 Go 代码并可切换语言与跟随设置默认语言', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(AlgorithmAssistantApp(settings: settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.navTemplates));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('template-language-bubble-sort-go')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(S.templatesShowCode).first);
+    await tester.pumpAndSettle();
+    final goCode = tester
+        .widget<HighlightedCode>(find.byType(HighlightedCode))
+        .code;
+    expect(goCode, contains('package main'));
+    expect(goCode, contains('func bubbleSort'));
+
+    await tester.tap(
+      find.byKey(const ValueKey('template-language-bubble-sort-go')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rust').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('template-language-bubble-sort-rust')),
+      findsOneWidget,
+    );
+    final rustCode = tester
+        .widget<HighlightedCode>(find.byType(HighlightedCode))
+        .code;
+    expect(rustCode, contains('fn bubble_sort'));
+
+    settings.setTemplateLanguage('swift');
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('template-language-quick-sort-swift')),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     settings.dispose();

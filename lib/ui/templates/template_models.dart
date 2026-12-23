@@ -95,6 +95,108 @@ void bubbleSort(vector<int>& a) {
   }
   return a;
 }''',
+      'go': r'''package main
+
+func bubbleSort(a []int) {
+    n := len(a)
+    for i := 0; i < n-1; i++ {
+        swapped := false
+        for j := 0; j < n-1-i; j++ {
+            if a[j] > a[j+1] {
+                a[j], a[j+1] = a[j+1], a[j]
+                swapped = true
+            }
+        }
+        if !swapped {
+            break
+        }
+    }
+}''',
+      'php': r'''<?php
+function bubbleSort(array &$a): void {
+    $n = count($a);
+    for ($i = 0; $i < $n - 1; $i++) {
+        $swapped = false;
+        for ($j = 0; $j < $n - 1 - $i; $j++) {
+            if ($a[$j] > $a[$j + 1]) {
+                [$a[$j], $a[$j + 1]] = [$a[$j + 1], $a[$j]];
+                $swapped = true;
+            }
+        }
+        if (!$swapped) break;
+    }
+}''',
+      'typescript': r'''function bubbleSort(a: number[]): number[] {
+  const n = a.length;
+  for (let i = 0; i < n - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j < n - 1 - i; j++) {
+      if (a[j] > a[j + 1]) {
+        [a[j], a[j + 1]] = [a[j + 1], a[j]];
+        swapped = true;
+      }
+    }
+    if (!swapped) break;
+  }
+  return a;
+}''',
+      'ruby': r'''def bubble_sort(a)
+  n = a.length
+  (0...n - 1).each do |i|
+    swapped = false
+    (0...n - 1 - i).each do |j|
+      if a[j] > a[j + 1]
+        a[j], a[j + 1] = a[j + 1], a[j]
+        swapped = true
+      end
+    end
+    break unless swapped
+  end
+  a
+end''',
+      'rust': r'''fn bubble_sort(a: &mut Vec<i32>) {
+    let n = a.len();
+    for i in 0..n.saturating_sub(1) {
+        let mut swapped = false;
+        for j in 0..n - 1 - i {
+            if a[j] > a[j + 1] {
+                a.swap(j, j + 1);
+                swapped = true;
+            }
+        }
+        if !swapped {
+            break;
+        }
+    }
+}''',
+      'kotlin': r'''fun bubbleSort(a: IntArray) {
+    val n = a.size
+    for (i in 0 until n - 1) {
+        var swapped = false
+        for (j in 0 until n - 1 - i) {
+            if (a[j] > a[j + 1]) {
+                val t = a[j]
+                a[j] = a[j + 1]
+                a[j + 1] = t
+                swapped = true
+            }
+        }
+        if (!swapped) break
+    }
+}''',
+      'swift': r'''func bubbleSort(_ a: inout [Int]) {
+    let n = a.count
+    for i in 0..<max(0, n - 1) {
+        var swapped = false
+        for j in 0..<max(0, n - 1 - i) {
+            if a[j] > a[j + 1] {
+                a.swapAt(j, j + 1)
+                swapped = true
+            }
+        }
+        if !swapped { break }
+    }
+}''',
     },
   ),
   CodeTemplate(
@@ -165,6 +267,133 @@ void quickSort(vector<int>& a, int lo, int hi) {
   quickSort(a, i + 1, hi);
   return a;
 }''',
+      'go': r'''package main
+
+func partition(a []int, lo, hi int) int {
+    pivot := a[hi]
+    i := lo
+    for j := lo; j < hi; j++ {
+        if a[j] < pivot {
+            a[i], a[j] = a[j], a[i]
+            i++
+        }
+    }
+    a[i], a[hi] = a[hi], a[i]
+    return i
+}
+
+func quickSort(a []int, lo, hi int) {
+    if lo >= hi {
+        return
+    }
+    p := partition(a, lo, hi)
+    quickSort(a, lo, p-1)
+    quickSort(a, p+1, hi)
+}''',
+      'php': r'''<?php
+function quickSort(array &$a, int $lo, int $hi): void {
+    if ($lo >= $hi) return;
+    $pivot = $a[$hi];
+    $i = $lo;
+    for ($j = $lo; $j < $hi; $j++) {
+        if ($a[$j] < $pivot) {
+            [$a[$i], $a[$j]] = [$a[$j], $a[$i]];
+            $i++;
+        }
+    }
+    [$a[$i], $a[$hi]] = [$a[$hi], $a[$i]];
+    quickSort($a, $lo, $i - 1);
+    quickSort($a, $i + 1, $hi);
+}''',
+      'typescript': r'''function quickSort(a: number[], lo = 0, hi = a.length - 1): number[] {
+  if (lo >= hi) return a;
+  const pivot = a[hi];
+  let i = lo;
+  for (let j = lo; j < hi; j++) {
+    if (a[j] < pivot) {
+      [a[i], a[j]] = [a[j], a[i]];
+      i++;
+    }
+  }
+  [a[i], a[hi]] = [a[hi], a[i]];
+  quickSort(a, lo, i - 1);
+  quickSort(a, i + 1, hi);
+  return a;
+}''',
+      'ruby': r'''def quick_sort(a, lo = 0, hi = a.length - 1)
+  return a if lo >= hi
+  pivot = a[hi]
+  i = lo
+  (lo...hi).each do |j|
+    if a[j] < pivot
+      a[i], a[j] = a[j], a[i]
+      i += 1
+    end
+  end
+  a[i], a[hi] = a[hi], a[i]
+  quick_sort(a, lo, i - 1)
+  quick_sort(a, i + 1, hi)
+  a
+end''',
+      'rust': r'''fn partition(a: &mut [i32], lo: usize, hi: usize) -> usize {
+    let pivot = a[hi];
+    let mut i = lo;
+    for j in lo..hi {
+        if a[j] < pivot {
+            a.swap(i, j);
+            i += 1;
+        }
+    }
+    a.swap(i, hi);
+    i
+}
+
+fn quick_sort(a: &mut [i32], lo: usize, hi: usize) {
+    if lo >= hi {
+        return;
+    }
+    let p = partition(a, lo, hi);
+    if p > lo {
+        quick_sort(a, lo, p - 1);
+    }
+    if p < hi {
+        quick_sort(a, p + 1, hi);
+    }
+}''',
+      'kotlin':
+          r'''fun quickSort(a: IntArray, lo: Int = 0, hi: Int = a.lastIndex) {
+    if (lo >= hi) return
+    val pivot = a[hi]
+    var i = lo
+    for (j in lo until hi) {
+        if (a[j] < pivot) {
+            val t = a[i]
+            a[i] = a[j]
+            a[j] = t
+            i++
+        }
+    }
+    val t = a[i]
+    a[i] = a[hi]
+    a[hi] = t
+    quickSort(a, lo, i - 1)
+    quickSort(a, i + 1, hi)
+}''',
+      'swift': r'''func quickSort(_ a: inout [Int], _ lo: Int = 0, _ hi: Int? = nil) {
+    let hi = hi ?? a.count - 1
+    guard lo < hi else { return }
+    let pivot = a[hi]
+    var i = lo
+    for j in lo..<hi {
+        if a[j] < pivot {
+            a.swapAt(i, j)
+            i += 1
+        }
+    }
+    a.swapAt(i, hi)
+    if i > lo { quickSort(&a, lo, i - 1) }
+    if i < hi { quickSort(&a, i + 1, hi) }
+}''',
     },
   ),
   CodeTemplate(
@@ -233,6 +462,148 @@ void mergeSort(vector<int>& a, vector<int>& tmp, int lo, int hi) {
   }
   return res.concat(left.slice(i), right.slice(j));
 }''',
+      'go': r'''package main
+
+func mergeSort(a []int, tmp []int, lo, hi int) {
+    if hi-lo <= 1 {
+        return
+    }
+    mid := lo + (hi-lo)/2
+    mergeSort(a, tmp, lo, mid)
+    mergeSort(a, tmp, mid, hi)
+    i, j, k := lo, mid, lo
+    for i < mid && j < hi {
+        if a[i] <= a[j] {
+            tmp[k] = a[i]
+            i++
+        } else {
+            tmp[k] = a[j]
+            j++
+        }
+        k++
+    }
+    for i < mid {
+        tmp[k] = a[i]
+        i++
+        k++
+    }
+    for j < hi {
+        tmp[k] = a[j]
+        j++
+        k++
+    }
+    for x := lo; x < hi; x++ {
+        a[x] = tmp[x]
+    }
+}''',
+      'php': r'''<?php
+function mergeSort(array &$a, array &$tmp, int $lo, int $hi): void {
+    if ($hi - $lo <= 1) return;
+    $mid = $lo + intdiv($hi - $lo, 2);
+    mergeSort($a, $tmp, $lo, $mid);
+    mergeSort($a, $tmp, $mid, $hi);
+    $i = $lo;
+    $j = $mid;
+    $k = $lo;
+    while ($i < $mid && $j < $hi) {
+        $tmp[$k++] = $a[$i] <= $a[$j] ? $a[$i++] : $a[$j++];
+    }
+    while ($i < $mid) $tmp[$k++] = $a[$i++];
+    while ($j < $hi) $tmp[$k++] = $a[$j++];
+    for ($x = $lo; $x < $hi; $x++) $a[$x] = $tmp[$x];
+}''',
+      'typescript': r'''function mergeSort(a: number[]): number[] {
+  if (a.length <= 1) return a;
+  const mid = Math.floor(a.length / 2);
+  const left = mergeSort(a.slice(0, mid));
+  const right = mergeSort(a.slice(mid));
+  const res: number[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) res.push(left[i++]);
+    else res.push(right[j++]);
+  }
+  return res.concat(left.slice(i), right.slice(j));
+}''',
+      'ruby': r'''def merge_sort(a)
+  return a if a.length <= 1
+  mid = a.length / 2
+  left = merge_sort(a[0...mid])
+  right = merge_sort(a[mid..])
+  res = []
+  i = 0
+  j = 0
+  while i < left.length && j < right.length
+    if left[i] <= right[j]
+      res << left[i]
+      i += 1
+    else
+      res << right[j]
+      j += 1
+    end
+  end
+  res + left[i..] + right[j..]
+end''',
+      'rust': r'''fn merge_sort(a: &[i32]) -> Vec<i32> {
+    if a.len() <= 1 {
+        return a.to_vec();
+    }
+    let mid = a.len() / 2;
+    let left = merge_sort(&a[..mid]);
+    let right = merge_sort(&a[mid..]);
+    let mut res = Vec::with_capacity(a.len());
+    let (mut i, mut j) = (0, 0);
+    while i < left.len() && j < right.len() {
+        if left[i] <= right[j] {
+            res.push(left[i]);
+            i += 1;
+        } else {
+            res.push(right[j]);
+            j += 1;
+        }
+    }
+    res.extend_from_slice(&left[i..]);
+    res.extend_from_slice(&right[j..]);
+    res
+}''',
+      'kotlin':
+          r'''fun mergeSort(a: IntArray, tmp: IntArray, lo: Int, hi: Int) {
+    if (hi - lo <= 1) return
+    val mid = lo + (hi - lo) / 2
+    mergeSort(a, tmp, lo, mid)
+    mergeSort(a, tmp, mid, hi)
+    var i = lo
+    var j = mid
+    var k = lo
+    while (i < mid && j < hi) {
+        tmp[k++] = if (a[i] <= a[j]) a[i++] else a[j++]
+    }
+    while (i < mid) tmp[k++] = a[i++]
+    while (j < hi) tmp[k++] = a[j++]
+    for (x in lo until hi) a[x] = tmp[x]
+}''',
+      'swift': r'''func mergeSort(_ a: [Int]) -> [Int] {
+    guard a.count > 1 else { return a }
+    let mid = a.count / 2
+    let left = mergeSort(Array(a[..<mid]))
+    let right = mergeSort(Array(a[mid...]))
+    var res: [Int] = []
+    var i = 0
+    var j = 0
+    while i < left.count && j < right.count {
+        if left[i] <= right[j] {
+            res.append(left[i])
+            i += 1
+        } else {
+            res.append(right[j])
+            j += 1
+        }
+    }
+    res.append(contentsOf: left[i...])
+    res.append(contentsOf: right[j...])
+    return res
+}''',
     },
   ),
   CodeTemplate(
@@ -286,6 +657,98 @@ int binarySearch(const vector<int>& a, int target) {
     else hi = mid - 1;
   }
   return -1;
+}''',
+      'go': r'''package main
+
+func binarySearch(a []int, target int) int {
+    lo, hi := 0, len(a)-1
+    for lo <= hi {
+        mid := lo + (hi-lo)/2
+        if a[mid] == target {
+            return mid
+        }
+        if a[mid] < target {
+            lo = mid + 1
+        } else {
+            hi = mid - 1
+        }
+    }
+    return -1
+}''',
+      'php': r'''<?php
+function binarySearch(array $a, int $target): int {
+    $lo = 0;
+    $hi = count($a) - 1;
+    while ($lo <= $hi) {
+        $mid = intdiv($lo + $hi, 2);
+        if ($a[$mid] === $target) return $mid;
+        if ($a[$mid] < $target) $lo = $mid + 1;
+        else $hi = $mid - 1;
+    }
+    return -1;
+}''',
+      'typescript':
+          r'''function binarySearch(a: number[], target: number): number {
+  let lo = 0;
+  let hi = a.length - 1;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (a[mid] === target) return mid;
+    if (a[mid] < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return -1;
+}''',
+      'ruby': r'''def binary_search(a, target)
+  lo = 0
+  hi = a.length - 1
+  while lo <= hi
+    mid = (lo + hi) / 2
+    return mid if a[mid] == target
+    if a[mid] < target
+      lo = mid + 1
+    else
+      hi = mid - 1
+    end
+  end
+  -1
+end''',
+      'rust': r'''fn binary_search(a: &[i32], target: i32) -> isize {
+    let (mut lo, mut hi) = (0isize, a.len() as isize - 1);
+    while lo <= hi {
+        let mid = lo + (hi - lo) / 2;
+        let v = a[mid as usize];
+        if v == target {
+            return mid;
+        }
+        if v < target {
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    -1
+}''',
+      'kotlin': r'''fun binarySearch(a: IntArray, target: Int): Int {
+    var lo = 0
+    var hi = a.size - 1
+    while (lo <= hi) {
+        val mid = lo + (hi - lo) / 2
+        if (a[mid] == target) return mid
+        if (a[mid] < target) lo = mid + 1 else hi = mid - 1
+    }
+    return -1
+}''',
+      'swift': r'''func binarySearch(_ a: [Int], _ target: Int) -> Int {
+    var lo = 0
+    var hi = a.count - 1
+    while lo <= hi {
+        let mid = lo + (hi - lo) / 2
+        if a[mid] == target { return mid }
+        if a[mid] < target { lo = mid + 1 }
+        else { hi = mid - 1 }
+    }
+    return -1
 }''',
     },
   ),
@@ -396,6 +859,224 @@ public static int bfsShortestPath(int[][] grid, int sr, int sc, int er, int ec) 
   }
   return -1;
 }''',
+      'go': r'''package main
+
+func bfsShortestPath(grid [][]int, sr, sc, er, ec int) int {
+    rows, cols := len(grid), len(grid[0])
+    if grid[sr][sc] == 1 || grid[er][ec] == 1 {
+        return -1
+    }
+    dist := make([][]int, rows)
+    for i := range dist {
+        dist[i] = make([]int, cols)
+        for j := range dist[i] {
+            dist[i][j] = -1
+        }
+    }
+    type point struct{ r, c int }
+    dist[sr][sc] = 0
+    q := []point{{sr, sc}}
+    dr := []int{-1, 0, 1, 0}
+    dc := []int{0, 1, 0, -1}
+    for len(q) > 0 {
+        cur := q[0]
+        q = q[1:]
+        if cur.r == er && cur.c == ec {
+            return dist[cur.r][cur.c]
+        }
+        for d := 0; d < 4; d++ {
+            nr, nc := cur.r+dr[d], cur.c+dc[d]
+            if nr < 0 || nr >= rows || nc < 0 || nc >= cols {
+                continue
+            }
+            if grid[nr][nc] == 1 || dist[nr][nc] != -1 {
+                continue
+            }
+            dist[nr][nc] = dist[cur.r][cur.c] + 1
+            q = append(q, point{nr, nc})
+        }
+    }
+    return -1
+}''',
+      'php': r'''<?php
+function bfsShortestPath(array $grid, int $sr, int $sc, int $er, int $ec): int {
+    $rows = count($grid);
+    $cols = count($grid[0]);
+    if ($grid[$sr][$sc] === 1 || $grid[$er][$ec] === 1) return -1;
+    $dist = array_fill(0, $rows, array_fill(0, $cols, -1));
+    $dist[$sr][$sc] = 0;
+    $queue = [[$sr, $sc]];
+    $dirs = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+    for ($head = 0; $head < count($queue); $head++) {
+        [$r, $c] = $queue[$head];
+        if ($r === $er && $c === $ec) return $dist[$r][$c];
+        foreach ($dirs as [$dr, $dc]) {
+            $nr = $r + $dr;
+            $nc = $c + $dc;
+            if ($nr < 0 || $nr >= $rows || $nc < 0 || $nc >= $cols) continue;
+            if ($grid[$nr][$nc] === 1 || $dist[$nr][$nc] !== -1) continue;
+            $dist[$nr][$nc] = $dist[$r][$c] + 1;
+            $queue[] = [$nr, $nc];
+        }
+    }
+    return -1;
+}''',
+      'typescript': r'''function bfsShortestPath(
+  grid: number[][],
+  start: [number, number],
+  end: [number, number]
+): number {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const [sr, sc] = start;
+  const [er, ec] = end;
+  if (grid[sr][sc] === 1 || grid[er][ec] === 1) return -1;
+  const dist = Array.from({ length: rows }, () => Array(cols).fill(-1));
+  const queue: [number, number][] = [[sr, sc]];
+  dist[sr][sc] = 0;
+  const dirs: [number, number][] = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+  for (let head = 0; head < queue.length; head++) {
+    const [r, c] = queue[head];
+    if (r === er && c === ec) return dist[r][c];
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+      if (grid[nr][nc] === 1 || dist[nr][nc] !== -1) continue;
+      dist[nr][nc] = dist[r][c] + 1;
+      queue.push([nr, nc]);
+    }
+  }
+  return -1;
+}''',
+      'ruby': r'''def bfs_shortest_path(grid, start, finish)
+  rows = grid.length
+  cols = grid[0].length
+  sr, sc = start
+  er, ec = finish
+  return -1 if grid[sr][sc] == 1 || grid[er][ec] == 1
+  dist = Array.new(rows) { Array.new(cols, -1) }
+  dist[sr][sc] = 0
+  queue = [[sr, sc]]
+  dirs = [[-1, 0], [0, 1], [1, 0], [0, -1]]
+  head = 0
+  while head < queue.length
+    r, c = queue[head]
+    head += 1
+    return dist[r][c] if r == er && c == ec
+    dirs.each do |dr, dc|
+      nr = r + dr
+      nc = c + dc
+      next if nr < 0 || nr >= rows || nc < 0 || nc >= cols
+      next if grid[nr][nc] == 1 || dist[nr][nc] != -1
+      dist[nr][nc] = dist[r][c] + 1
+      queue << [nr, nc]
+    end
+  end
+  -1
+end''',
+      'rust': r'''use std::collections::VecDeque;
+
+fn bfs_shortest_path(
+    grid: &[Vec<i32>],
+    start: (usize, usize),
+    end: (usize, usize),
+) -> i32 {
+    let (rows, cols) = (grid.len(), grid[0].len());
+    let (sr, sc) = start;
+    let (er, ec) = end;
+    if grid[sr][sc] == 1 || grid[er][ec] == 1 {
+        return -1;
+    }
+    let mut dist = vec![vec![-1; cols]; rows];
+    dist[sr][sc] = 0;
+    let mut q = VecDeque::new();
+    q.push_back((sr, sc));
+    let dirs = [(-1i32, 0i32), (0, 1), (1, 0), (0, -1)];
+    while let Some((r, c)) = q.pop_front() {
+        if (r, c) == (er, ec) {
+            return dist[r][c];
+        }
+        for (dr, dc) in dirs {
+            let nr = r as i32 + dr;
+            let nc = c as i32 + dc;
+            if nr < 0 || nr >= rows as i32 || nc < 0 || nc >= cols as i32 {
+                continue;
+            }
+            let (nr, nc) = (nr as usize, nc as usize);
+            if grid[nr][nc] == 1 || dist[nr][nc] != -1 {
+                continue;
+            }
+            dist[nr][nc] = dist[r][c] + 1;
+            q.push_back((nr, nc));
+        }
+    }
+    -1
+}''',
+      'kotlin': r'''import java.util.ArrayDeque
+
+fun bfsShortestPath(
+    grid: Array<IntArray>,
+    start: Pair<Int, Int>,
+    end: Pair<Int, Int>
+): Int {
+    val rows = grid.size
+    val cols = grid[0].size
+    val (sr, sc) = start
+    val (er, ec) = end
+    if (grid[sr][sc] == 1 || grid[er][ec] == 1) return -1
+    val dist = Array(rows) { IntArray(cols) { -1 } }
+    dist[sr][sc] = 0
+    val q = ArrayDeque<Pair<Int, Int>>()
+    q.add(start)
+    val dirs = listOf(-1 to 0, 0 to 1, 1 to 0, 0 to -1)
+    while (q.isNotEmpty()) {
+        val (r, c) = q.removeFirst()
+        if (r == er && c == ec) return dist[r][c]
+        for ((dr, dc) in dirs) {
+            val nr = r + dr
+            val nc = c + dc
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue
+            if (grid[nr][nc] == 1 || dist[nr][nc] != -1) continue
+            dist[nr][nc] = dist[r][c] + 1
+            q.add(nr to nc)
+        }
+    }
+    return -1
+}''',
+      'swift': r'''func bfsShortestPath(
+    _ grid: [[Int]],
+    _ start: (Int, Int),
+    _ end: (Int, Int)
+) -> Int {
+    let rows = grid.count
+    let cols = grid[0].count
+    let (sr, sc) = start
+    let (er, ec) = end
+    if grid[sr][sc] == 1 || grid[er][ec] == 1 { return -1 }
+    var dist = Array(
+        repeating: Array(repeating: -1, count: cols),
+        count: rows
+    )
+    dist[sr][sc] = 0
+    var queue = [start]
+    var head = 0
+    let dirs = [(-1, 0), (0, 1), (1, 0), (0, -1)]
+    while head < queue.count {
+        let (r, c) = queue[head]
+        head += 1
+        if r == er && c == ec { return dist[r][c] }
+        for (dr, dc) in dirs {
+            let nr = r + dr
+            let nc = c + dc
+            if nr < 0 || nr >= rows || nc < 0 || nc >= cols { continue }
+            if grid[nr][nc] == 1 || dist[nr][nc] != -1 { continue }
+            dist[nr][nc] = dist[r][c] + 1
+            queue.append((nr, nc))
+        }
+    }
+    return -1
+}''',
     },
   ),
   CodeTemplate(
@@ -492,6 +1173,177 @@ public static int[] dijkstra(List<List<int[]>> graph, int start) {
   }
   return dist;
 }''',
+      'go': r'''package main
+
+import "container/heap"
+
+type edge struct{ to, weight int }
+type item struct{ dist, node int }
+type minHeap []item
+
+func (h minHeap) Len() int           { return len(h) }
+func (h minHeap) Less(i, j int) bool { return h[i].dist < h[j].dist }
+func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *minHeap) Push(x any)        { *h = append(*h, x.(item)) }
+func (h *minHeap) Pop() any {
+    old := *h
+    n := len(old)
+    it := old[n-1]
+    *h = old[:n-1]
+    return it
+}
+
+func dijkstra(graph [][]edge, start int) []int {
+    const inf = int(1e9)
+    dist := make([]int, len(graph))
+    for i := range dist {
+        dist[i] = inf
+    }
+    dist[start] = 0
+    pq := &minHeap{{0, start}}
+    heap.Init(pq)
+    for pq.Len() > 0 {
+        cur := heap.Pop(pq).(item)
+        if cur.dist > dist[cur.node] {
+            continue
+        }
+        for _, e := range graph[cur.node] {
+            nd := cur.dist + e.weight
+            if nd < dist[e.to] {
+                dist[e.to] = nd
+                heap.Push(pq, item{nd, e.to})
+            }
+        }
+    }
+    return dist
+}''',
+      'php': r'''<?php
+function dijkstra(array $graph, int $start): array {
+    $n = count($graph);
+    $inf = PHP_INT_MAX;
+    $dist = array_fill(0, $n, $inf);
+    $used = array_fill(0, $n, false);
+    $dist[$start] = 0;
+    for ($iter = 0; $iter < $n; $iter++) {
+        $u = -1;
+        for ($i = 0; $i < $n; $i++) {
+            if (!$used[$i] && ($u === -1 || $dist[$i] < $dist[$u])) {
+                $u = $i;
+            }
+        }
+        if ($u === -1 || $dist[$u] === $inf) break;
+        $used[$u] = true;
+        foreach ($graph[$u] as [$v, $w]) {
+            if ($dist[$u] + $w < $dist[$v]) {
+                $dist[$v] = $dist[$u] + $w;
+            }
+        }
+    }
+    return $dist;
+}''',
+      'typescript': r'''function dijkstra(graph: [number, number][][], start: number): number[] {
+  const n = graph.length;
+  const dist = Array(n).fill(Infinity);
+  const used = Array(n).fill(false);
+  dist[start] = 0;
+  for (let iter = 0; iter < n; iter++) {
+    let u = -1;
+    for (let i = 0; i < n; i++) {
+      if (!used[i] && (u === -1 || dist[i] < dist[u])) u = i;
+    }
+    if (u === -1 || dist[u] === Infinity) break;
+    used[u] = true;
+    for (const [v, w] of graph[u]) {
+      if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;
+    }
+  }
+  return dist;
+}''',
+      'ruby': r'''def dijkstra(graph, start)
+  n = graph.length
+  inf = Float::INFINITY
+  dist = Array.new(n, inf)
+  used = Array.new(n, false)
+  dist[start] = 0
+  n.times do
+    u = -1
+    (0...n).each do |i|
+      u = i if !used[i] && (u == -1 || dist[i] < dist[u])
+    end
+    break if u == -1 || dist[u] == inf
+    used[u] = true
+    graph[u].each do |v, w|
+      nd = dist[u] + w
+      dist[v] = nd if nd < dist[v]
+    end
+  end
+  dist
+end''',
+      'rust': r'''use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn dijkstra(graph: &[Vec<(usize, i32)>], start: usize) -> Vec<i32> {
+    let n = graph.len();
+    let inf = i32::MAX / 2;
+    let mut dist = vec![inf; n];
+    let mut pq = BinaryHeap::new();
+    dist[start] = 0;
+    pq.push(Reverse((0, start)));
+    while let Some(Reverse((d, u))) = pq.pop() {
+        if d > dist[u] {
+            continue;
+        }
+        for &(v, w) in &graph[u] {
+            let nd = d + w;
+            if nd < dist[v] {
+                dist[v] = nd;
+                pq.push(Reverse((nd, v)));
+            }
+        }
+    }
+    dist
+}''',
+      'kotlin': r'''import java.util.PriorityQueue
+
+fun dijkstra(graph: List<List<Pair<Int, Int>>>, start: Int): IntArray {
+    val n = graph.size
+    val dist = IntArray(n) { Int.MAX_VALUE }
+    dist[start] = 0
+    val pq = PriorityQueue<Pair<Int, Int>>(compareBy { it.first })
+    pq.add(0 to start)
+    while (pq.isNotEmpty()) {
+        val (d, u) = pq.poll()
+        if (d > dist[u]) continue
+        for ((v, w) in graph[u]) {
+            val nd = d + w
+            if (nd < dist[v]) {
+                dist[v] = nd
+                pq.add(nd to v)
+            }
+        }
+    }
+    return dist
+}''',
+      'swift':
+          r'''func dijkstra(_ graph: [[(Int, Int)]], _ start: Int) -> [Int] {
+    let n = graph.count
+    let inf = Int.max / 2
+    var dist = Array(repeating: inf, count: n)
+    var used = Array(repeating: false, count: n)
+    dist[start] = 0
+    for _ in 0..<n {
+        var u = -1
+        for i in 0..<n where !used[i] && (u == -1 || dist[i] < dist[u]) {
+            u = i
+        }
+        if u == -1 || dist[u] == inf { break }
+        used[u] = true
+        for (v, w) in graph[u] {
+            if dist[u] + w < dist[v] { dist[v] = dist[u] + w }
+        }
+    }
+    return dist
+}''',
     },
   ),
   CodeTemplate(
@@ -559,6 +1411,127 @@ int knapsack(const vector<int>& weight, const vector<int>& value, int W) {
     }
   }
   return dp[n][W];
+}''',
+      'go': r'''package main
+
+func knapsack(weights, values []int, capacity int) int {
+    n := len(weights)
+    dp := make([][]int, n+1)
+    for i := range dp {
+        dp[i] = make([]int, capacity+1)
+    }
+    for i := 1; i <= n; i++ {
+        for w := 1; w <= capacity; w++ {
+            dp[i][w] = dp[i-1][w]
+            if weights[i-1] <= w {
+                cand := dp[i-1][w-weights[i-1]] + values[i-1]
+                if cand > dp[i][w] {
+                    dp[i][w] = cand
+                }
+            }
+        }
+    }
+    return dp[n][capacity]
+}''',
+      'php': r'''<?php
+function knapsack(array $weights, array $values, int $capacity): int {
+    $n = count($weights);
+    $dp = array_fill(0, $n + 1, array_fill(0, $capacity + 1, 0));
+    for ($i = 1; $i <= $n; $i++) {
+        for ($w = 1; $w <= $capacity; $w++) {
+            $dp[$i][$w] = $dp[$i - 1][$w];
+            if ($weights[$i - 1] <= $w) {
+                $cand = $dp[$i - 1][$w - $weights[$i - 1]] + $values[$i - 1];
+                $dp[$i][$w] = max($dp[$i][$w], $cand);
+            }
+        }
+    }
+    return $dp[$n][$capacity];
+}''',
+      'typescript': r'''function knapsack(
+  weights: number[],
+  values: number[],
+  capacity: number
+): number {
+  const n = weights.length;
+  const dp = Array.from({ length: n + 1 }, () =>
+    Array(capacity + 1).fill(0)
+  );
+  for (let i = 1; i <= n; i++) {
+    for (let w = 1; w <= capacity; w++) {
+      dp[i][w] = dp[i - 1][w];
+      if (weights[i - 1] <= w) {
+        dp[i][w] = Math.max(
+          dp[i][w],
+          dp[i - 1][w - weights[i - 1]] + values[i - 1]
+        );
+      }
+    }
+  }
+  return dp[n][capacity];
+}''',
+      'ruby': r'''def knapsack(weights, values, capacity)
+  n = weights.length
+  dp = Array.new(n + 1) { Array.new(capacity + 1, 0) }
+  (1..n).each do |i|
+    (1..capacity).each do |w|
+      dp[i][w] = dp[i - 1][w]
+      if weights[i - 1] <= w
+        cand = dp[i - 1][w - weights[i - 1]] + values[i - 1]
+        dp[i][w] = [dp[i][w], cand].max
+      end
+    end
+  end
+  dp[n][capacity]
+end''',
+      'rust': r'''fn knapsack(weights: &[usize], values: &[i32], capacity: usize) -> i32 {
+    let n = weights.len();
+    let mut dp = vec![vec![0; capacity + 1]; n + 1];
+    for i in 1..=n {
+        for w in 1..=capacity {
+            dp[i][w] = dp[i - 1][w];
+            if weights[i - 1] <= w {
+                dp[i][w] = dp[i][w]
+                    .max(dp[i - 1][w - weights[i - 1]] + values[i - 1]);
+            }
+        }
+    }
+    dp[n][capacity]
+}''',
+      'kotlin': r'''fun knapsack(weights: IntArray, values: IntArray, capacity: Int): Int {
+    val n = weights.size
+    val dp = Array(n + 1) { IntArray(capacity + 1) }
+    for (i in 1..n) {
+        for (w in 1..capacity) {
+            dp[i][w] = dp[i - 1][w]
+            if (weights[i - 1] <= w) {
+                dp[i][w] = maxOf(
+                    dp[i][w],
+                    dp[i - 1][w - weights[i - 1]] + values[i - 1]
+                )
+            }
+        }
+    }
+    return dp[n][capacity]
+}''',
+      'swift': r'''func knapsack(_ weights: [Int], _ values: [Int], _ capacity: Int) -> Int {
+    let n = weights.count
+    var dp = Array(
+        repeating: Array(repeating: 0, count: capacity + 1),
+        count: n + 1
+    )
+    for i in 1..<n + 1 {
+        for w in 1..<capacity + 1 {
+            dp[i][w] = dp[i - 1][w]
+            if weights[i - 1] <= w {
+                dp[i][w] = max(
+                    dp[i][w],
+                    dp[i - 1][w - weights[i - 1]] + values[i - 1]
+                )
+            }
+        }
+    }
+    return dp[n][capacity]
 }''',
     },
   ),
@@ -681,6 +1654,196 @@ int totalNQueens(int n) {
   backtrack(0);
   return count;
 }''',
+      'go': r'''package main
+
+func totalNQueens(n int) int {
+    cols := make([]bool, n)
+    diag1 := make([]bool, 2*n)
+    diag2 := make([]bool, 2*n)
+    count := 0
+    var backtrack func(row int)
+    backtrack = func(row int) {
+        if row == n {
+            count++
+            return
+        }
+        for col := 0; col < n; col++ {
+            d1 := row - col + n
+            d2 := row + col
+            if cols[col] || diag1[d1] || diag2[d2] {
+                continue
+            }
+            cols[col], diag1[d1], diag2[d2] = true, true, true
+            backtrack(row + 1)
+            cols[col], diag1[d1], diag2[d2] = false, false, false
+        }
+    }
+    backtrack(0)
+    return count
+}''',
+      'php': r'''<?php
+function totalNQueens(int $n): int {
+    $cols = array_fill(0, $n, false);
+    $diag1 = array_fill(0, 2 * $n, false);
+    $diag2 = array_fill(0, 2 * $n, false);
+    $count = 0;
+    $backtrack = function (int $row) use (
+        &$backtrack, &$count, $n, &$cols, &$diag1, &$diag2
+    ): void {
+        if ($row === $n) {
+            $count++;
+            return;
+        }
+        for ($col = 0; $col < $n; $col++) {
+            $d1 = $row - $col + $n;
+            $d2 = $row + $col;
+            if ($cols[$col] || $diag1[$d1] || $diag2[$d2]) continue;
+            $cols[$col] = $diag1[$d1] = $diag2[$d2] = true;
+            $backtrack($row + 1);
+            $cols[$col] = $diag1[$d1] = $diag2[$d2] = false;
+        }
+    };
+    $backtrack(0);
+    return $count;
+}''',
+      'typescript': r'''function totalNQueens(n: number): number {
+  const cols = new Set<number>();
+  const diag1 = new Set<number>();
+  const diag2 = new Set<number>();
+  let count = 0;
+  function backtrack(row: number): void {
+    if (row === n) {
+      count++;
+      return;
+    }
+    for (let col = 0; col < n; col++) {
+      if (cols.has(col) || diag1.has(row - col) || diag2.has(row + col)) {
+        continue;
+      }
+      cols.add(col);
+      diag1.add(row - col);
+      diag2.add(row + col);
+      backtrack(row + 1);
+      cols.delete(col);
+      diag1.delete(row - col);
+      diag2.delete(row + col);
+    }
+  }
+  backtrack(0);
+  return count;
+}''',
+      'ruby': r'''def total_n_queens(n)
+  cols = {}
+  diag1 = {}
+  diag2 = {}
+  count = 0
+  backtrack = lambda do |row|
+    if row == n
+      count += 1
+      next
+    end
+    (0...n).each do |col|
+      next if cols[col] || diag1[row - col] || diag2[row + col]
+      cols[col] = true
+      diag1[row - col] = true
+      diag2[row + col] = true
+      backtrack.call(row + 1)
+      cols.delete(col)
+      diag1.delete(row - col)
+      diag2.delete(row + col)
+    end
+  end
+  backtrack.call(0)
+  count
+end''',
+      'rust': r'''fn total_n_queens(n: usize) -> i32 {
+    fn backtrack(
+        row: usize,
+        n: usize,
+        cols: &mut [bool],
+        diag1: &mut [bool],
+        diag2: &mut [bool],
+    ) -> i32 {
+        if row == n {
+            return 1;
+        }
+        let mut count = 0;
+        for col in 0..n {
+            let d1 = row + n - col;
+            let d2 = row + col;
+            if cols[col] || diag1[d1] || diag2[d2] {
+                continue;
+            }
+            cols[col] = true;
+            diag1[d1] = true;
+            diag2[d2] = true;
+            count += backtrack(row + 1, n, cols, diag1, diag2);
+            cols[col] = false;
+            diag1[d1] = false;
+            diag2[d2] = false;
+        }
+        count
+    }
+    backtrack(
+        0,
+        n,
+        &mut vec![false; n],
+        &mut vec![false; 2 * n],
+        &mut vec![false; 2 * n],
+    )
+}''',
+      'kotlin': r'''fun totalNQueens(n: Int): Int {
+    val cols = BooleanArray(n)
+    val diag1 = BooleanArray(2 * n)
+    val diag2 = BooleanArray(2 * n)
+    var count = 0
+    fun backtrack(row: Int) {
+        if (row == n) {
+            count++
+            return
+        }
+        for (col in 0 until n) {
+            val d1 = row - col + n
+            val d2 = row + col
+            if (cols[col] || diag1[d1] || diag2[d2]) continue
+            cols[col] = true
+            diag1[d1] = true
+            diag2[d2] = true
+            backtrack(row + 1)
+            cols[col] = false
+            diag1[d1] = false
+            diag2[d2] = false
+        }
+    }
+    backtrack(0)
+    return count
+}''',
+      'swift': r'''func totalNQueens(_ n: Int) -> Int {
+    var cols = Array(repeating: false, count: n)
+    var diag1 = Array(repeating: false, count: 2 * n)
+    var diag2 = Array(repeating: false, count: 2 * n)
+    var count = 0
+    func backtrack(_ row: Int) {
+        if row == n {
+            count += 1
+            return
+        }
+        for col in 0..<n {
+            let d1 = row - col + n
+            let d2 = row + col
+            if cols[col] || diag1[d1] || diag2[d2] { continue }
+            cols[col] = true
+            diag1[d1] = true
+            diag2[d2] = true
+            backtrack(row + 1)
+            cols[col] = false
+            diag1[d1] = false
+            diag2[d2] = false
+        }
+    }
+    backtrack(0)
+    return count
+}''',
     },
   ),
   CodeTemplate(
@@ -719,6 +1882,77 @@ void hanoi(int n, char from, char aux, char to) {
   moves.push(`move disk ${n}: ${from} -> ${to}`);
   hanoi(n - 1, aux, from, to, moves);
   return moves;
+}''',
+      'go': r'''package main
+
+import "fmt"
+
+func hanoi(n int, from, aux, to byte) {
+    if n == 0 {
+        return
+    }
+    hanoi(n-1, from, to, aux)
+    fmt.Printf("move disk %d: %c -> %c\n", n, from, to)
+    hanoi(n-1, aux, from, to)
+}''',
+      'php': r'''<?php
+function hanoi(int $n, string $from, string $aux, string $to): void {
+    if ($n === 0) return;
+    hanoi($n - 1, $from, $to, $aux);
+    echo "move disk {$n}: {$from} -> {$to}\n";
+    hanoi($n - 1, $aux, $from, $to);
+}''',
+      'typescript': r'''function hanoi(
+  n: number,
+  from: string,
+  aux: string,
+  to: string,
+  moves: string[] = []
+): string[] {
+  if (n === 0) return moves;
+  hanoi(n - 1, from, to, aux, moves);
+  moves.push(`move disk ${n}: ${from} -> ${to}`);
+  hanoi(n - 1, aux, from, to, moves);
+  return moves;
+}''',
+      'ruby': r'''def hanoi(n, source, aux, target, moves = [])
+  return moves if n == 0
+  hanoi(n - 1, source, target, aux, moves)
+  moves << "move disk #{n}: #{source} -> #{target}"
+  hanoi(n - 1, aux, source, target, moves)
+  moves
+end''',
+      'rust': r'''fn hanoi(n: u32, from: char, aux: char, to: char, moves: &mut Vec<String>) {
+    if n == 0 {
+        return;
+    }
+    hanoi(n - 1, from, to, aux, moves);
+    moves.push(format!("move disk {}: {} -> {}", n, from, to));
+    hanoi(n - 1, aux, from, to, moves);
+}''',
+      'kotlin': r'''fun hanoi(
+    n: Int,
+    from: Char,
+    aux: Char,
+    to: Char,
+    moves: MutableList<String> = mutableListOf()
+) {
+    if (n == 0) return
+    hanoi(n - 1, from, to, aux, moves)
+    moves.add("move disk $n: $from -> $to")
+    hanoi(n - 1, aux, from, to, moves)
+}''',
+      'swift': r'''func hanoi(
+    _ n: Int,
+    _ from: Character,
+    _ aux: Character,
+    _ to: Character,
+    _ moves: inout [String]
+) {
+    if n == 0 { return }
+    hanoi(n - 1, from, to, aux, &moves)
+    moves.append("move disk \(n): \(from) -> \(to)")
+    hanoi(n - 1, aux, from, to, &moves)
 }''',
     },
   ),

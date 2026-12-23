@@ -10,7 +10,7 @@ import '../widgets/ui_kit.dart';
 import 'code_highlighter.dart';
 import 'template_models.dart';
 
-/// 「模板」页：多语言算法代码模板，可搜索、复制并跳转对应演示。
+/// 「模板」页：多语言算法代码模板，四列卡片布局，可切换代码语言、复制并跳转演示。
 class TemplatesPage extends StatefulWidget {
   const TemplatesPage({
     super.key,
@@ -30,41 +30,19 @@ class _TemplatesPageState extends State<TemplatesPage> {
     widget.settings,
     appAppearanceRevision,
   ]);
-  final TextEditingController _searchController = TextEditingController();
-  String _query = '';
   final Set<String> _expanded = <String>{};
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  List<CodeTemplate> get _filtered {
-    final query = _query.trim().toLowerCase();
-    if (query.isEmpty) return kCodeTemplates;
-    return kCodeTemplates
-        .where((template) {
-          final title = S.content(
-            'template.title.${template.id}',
-            template.title,
-          );
-          final summary = S.content(
-            'template.summary.${template.id}',
-            template.summary,
-          );
-          return title.toLowerCase().contains(query) ||
-              template.english.toLowerCase().contains(query) ||
-              summary.toLowerCase().contains(query) ||
-              template.id.contains(query) ||
-              template.category.localizedLabel.toLowerCase().contains(query);
-        })
-        .toList(growable: false);
-  }
+  final Map<String, String> _languageOverrides = <String, String>{};
 
   void _openDemo(String demoId) {
     final demo = demoById[demoId];
     if (demo != null) widget.onOpenDemo(demo);
+  }
+
+  int _columnsFor(double width) {
+    if (width >= 900) return 4;
+    if (width >= 660) return 3;
+    if (width >= 440) return 2;
+    return 1;
   }
 
   @override
@@ -73,8 +51,7 @@ class _TemplatesPageState extends State<TemplatesPage> {
       listenable: _listenable,
       builder: (context, _) {
         final settings = widget.settings;
-        final language = settings.templateLanguage;
-        final filtered = _filtered;
+        final defaultLanguage = settings.templateLanguage;
         return Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
@@ -106,122 +83,86 @@ class _TemplatesPageState extends State<TemplatesPage> {
           ),
           body: SafeArea(
             top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 28),
-              children: [
-                TextField(
-                  controller: _searchController,
-                  onChanged: (value) => setState(() => _query = value),
-                  style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
-                  decoration: InputDecoration(
-                    hintText: S.templatesSearchHint,
-                    hintStyle: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12.5,
-                    ),
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      size: 18,
-                      color: AppColors.textSecondary,
-                    ),
-                    suffixIcon: _query.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: S.clear,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 36,
-                              minHeight: 36,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = _columnsFor(constraints.maxWidth - 28);
+                const spacing = 12.0;
+                final itemWidth = columns == 1
+                    ? constraints.maxWidth - 28
+                    : ((constraints.maxWidth - 28 - spacing * (columns - 1)) /
+                              columns)
+                          .floorToDouble();
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              S.templatesCount(kCodeTemplates.length),
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 11.5,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
-                            icon: Icon(
-                              Icons.close_rounded,
-                              size: 17,
-                              color: AppColors.textSecondary,
-                            ),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _query = '');
-                            },
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children: [
+                          for (final template in kCodeTemplates)
+                            SizedBox(
+                              key: ValueKey<String>(
+                                'template-card-${template.id}',
+                              ),
+                              width: itemWidth,
+                              child: _TemplateCard(
+                                template: template,
+                                language:
+                                    _languageOverrides[template.id] ??
+                                    defaultLanguage,
+                                expanded: _expanded.contains(template.id),
+                                onLanguageChanged: (code) {
+                                  setState(() {
+                                    _languageOverrides[template.id] = code;
+                                  });
+                                },
+                                onToggle: () {
+                                  setState(() {
+                                    if (!_expanded.remove(template.id)) {
+                                      _expanded.add(template.id);
+                                    }
+                                  });
+                                },
+                                onCopy: () {
+                                  copyText(
+                                    context,
+                                    template.codeFor(
+                                      _languageOverrides[template.id] ??
+                                          defaultLanguage,
+                                    ),
+                                    S.templatesCopied,
+                                  );
+                                },
+                                onOpenDemo: template.demoId == null
+                                    ? null
+                                    : () => _openDemo(template.demoId!),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: SelectField<String>(
-                        label: S.templatesLanguage,
-                        value: language,
-                        items: SettingsController.templateLanguages,
-                        labelOf: SettingsController.labelForTemplateLanguage,
-                        onChanged: settings.setTemplateLanguage,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(
-                        S.templatesCount(filtered.length),
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 11.5,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (filtered.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 48),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.search_off_rounded,
-                          size: 36,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          S.templatesEmpty,
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  for (final template in filtered)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _TemplateCard(
-                        template: template,
-                        language: language,
-                        expanded: _expanded.contains(template.id),
-                        onToggle: () {
-                          setState(() {
-                            if (!_expanded.remove(template.id)) {
-                              _expanded.add(template.id);
-                            }
-                          });
-                        },
-                        onCopy: () {
-                          copyText(
-                            context,
-                            template.codeFor(language),
-                            S.templatesCopied,
-                          );
-                        },
-                        onOpenDemo: template.demoId == null
-                            ? null
-                            : () => _openDemo(template.demoId!),
-                      ),
-                    ),
-              ],
+                );
+              },
             ),
           ),
         );
@@ -235,6 +176,7 @@ class _TemplateCard extends StatelessWidget {
     required this.template,
     required this.language,
     required this.expanded,
+    required this.onLanguageChanged,
     required this.onToggle,
     required this.onCopy,
     required this.onOpenDemo,
@@ -243,6 +185,7 @@ class _TemplateCard extends StatelessWidget {
   final CodeTemplate template;
   final String language;
   final bool expanded;
+  final ValueChanged<String> onLanguageChanged;
   final VoidCallback onToggle;
   final VoidCallback onCopy;
   final VoidCallback? onOpenDemo;
@@ -278,6 +221,15 @@ class _TemplateCard extends StatelessWidget {
               fontSize: 12,
               height: 1.55,
             ),
+          ),
+          const SizedBox(height: 9),
+          SelectField<String>(
+            key: ValueKey<String>('template-language-${template.id}-$language'),
+            label: S.templatesLanguage,
+            value: language,
+            items: SettingsController.templateLanguages,
+            labelOf: SettingsController.labelForTemplateLanguage,
+            onChanged: onLanguageChanged,
           ),
           const SizedBox(height: 9),
           Wrap(
@@ -395,17 +347,22 @@ class _TemplateCard extends StatelessWidget {
                   color: AppColors.outline.withValues(alpha: 0.7),
                 ),
               ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: HighlightedCode(
-                  code: code,
-                  language: language,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 11.5,
-                    height: 1.55,
-                    fontFamily: 'monospace',
-                    fontFamilyFallback: const ['Courier New', 'Menlo'],
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 260),
+                child: SingleChildScrollView(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: HighlightedCode(
+                      code: code,
+                      language: language,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 11.5,
+                        height: 1.55,
+                        fontFamily: 'monospace',
+                        fontFamilyFallback: const ['Courier New', 'Menlo'],
+                      ),
+                    ),
                   ),
                 ),
               ),

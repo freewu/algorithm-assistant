@@ -24,7 +24,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(S.templatesTitle), findsOneWidget);
     expect(find.text(S.templatesSubtitle), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
 
     await tester.tap(find.text(S.navSettings));
     await tester.pumpAndSettle();
@@ -34,6 +34,8 @@ void main() {
     await tester.tap(find.text(S.navDemos));
     await tester.pumpAndSettle();
     expect(find.text('冒泡排序'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text(S.demosSearchHint), findsOneWidget);
   });
 
   testWidgets('宽屏侧边栏', (WidgetTester tester) async {

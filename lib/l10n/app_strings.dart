@@ -36,6 +36,7 @@ abstract class AppStrings {
   String get demosOthers;
   String get demosAll;
   String get demosEmpty;
+  String get demosSearchHint;
   String get demoPin;
   String get demoUnpin;
   String demoPinLimit(int limit);
@@ -149,6 +150,8 @@ class _ZhHans extends AppStrings {
   String get demosAll => '全部';
   @override
   String get demosEmpty => '没有符合条件的演示';
+  @override
+  String get demosSearchHint => '搜索演示名称或介绍';
   @override
   String get demoPin => '置顶';
   @override
@@ -339,6 +342,8 @@ class _ZhHant extends AppStrings {
   String get demosAll => '全部';
   @override
   String get demosEmpty => '沒有符合條件的演示';
+  @override
+  String get demosSearchHint => '搜尋演示名稱或介紹';
   @override
   String get demoPin => '置頂';
   @override
@@ -851,6 +856,8 @@ class _En extends AppStrings {
   String get demosAll => 'All';
   @override
   String get demosEmpty => 'No matching demos';
+  @override
+  String get demosSearchHint => 'Search demo name or description';
   @override
   String get demoPin => 'Pin';
   @override
@@ -1386,6 +1393,8 @@ class _Ja extends AppStrings {
   @override
   String get demosEmpty => '条件に合うデモがありません';
   @override
+  String get demosSearchHint => 'デモ名または説明を検索';
+  @override
   String get demoPin => 'ピン留め';
   @override
   String get demoUnpin => 'ピン留めを解除';
@@ -1911,6 +1920,8 @@ class _Es extends AppStrings {
   @override
   String get demosEmpty => 'No hay demos que coincidan';
   @override
+  String get demosSearchHint => 'Buscar nombre o descripción de demo';
+  @override
   String get demoPin => 'Fijar';
   @override
   String get demoUnpin => 'Desfijar';
@@ -2108,6 +2119,7 @@ abstract final class S {
   static String get demosOthers => _t.demosOthers;
   static String get demosAll => _t.demosAll;
   static String get demosEmpty => _t.demosEmpty;
+  static String get demosSearchHint => _t.demosSearchHint;
   static String get demoPin => _t.demoPin;
   static String get demoUnpin => _t.demoUnpin;
   static String demoPinLimit(int limit) => _t.demoPinLimit(limit);

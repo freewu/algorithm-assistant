@@ -383,7 +383,15 @@ class _DemosListPageState extends State<DemosListPage> {
     widget.settings,
     appAppearanceRevision,
   ]);
+  final TextEditingController _searchController = TextEditingController();
   DemoCategory? _category;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Future<void> _togglePin(AlgorithmInfo demo) async {
     final ok = await widget.settings.togglePinned(demo.id);
@@ -406,11 +414,29 @@ class _DemosListPageState extends State<DemosListPage> {
       listenable: _listenable,
       builder: (context, _) {
         final settings = widget.settings;
-        final visible = _category == null
-            ? kDemos
-            : kDemos
-                  .where((demo) => demo.category == _category)
-                  .toList(growable: false);
+        final query = _query.trim().toLowerCase();
+        final visible = kDemos
+            .where((demo) {
+              if (_category != null && demo.category != _category) {
+                return false;
+              }
+              if (query.isEmpty) return true;
+              final name = S
+                  .content('demo.name.${demo.id}', demo.name)
+                  .toLowerCase();
+              final tagline = S
+                  .content('demo.tagline.${demo.id}', demo.tagline)
+                  .toLowerCase();
+              final description = S
+                  .content('demo.description.${demo.id}', demo.description)
+                  .toLowerCase();
+              return name.contains(query) ||
+                  tagline.contains(query) ||
+                  description.contains(query) ||
+                  demo.english.toLowerCase().contains(query) ||
+                  demo.id.toLowerCase().contains(query);
+            })
+            .toList(growable: false);
         final pinned = visible
             .where((demo) => settings.pinnedDemos.contains(demo.id))
             .toList(growable: false);
@@ -493,6 +519,43 @@ class _DemosListPageState extends State<DemosListPage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
               children: [
+                TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: S.demosSearchHint,
+                    hintStyle: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12.5,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: S.clear,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
+                            ),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 17,
+                              color: AppColors.textSecondary,
+                            ),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 _CategoryFilterBar(
                   selected: _category,
                   onSelect: (category) {
@@ -711,26 +774,39 @@ class _DemoGrid extends StatelessWidget {
   final ValueChanged<AlgorithmInfo> onOpenDemo;
   final ValueChanged<AlgorithmInfo> onTogglePin;
 
+  int _columnsFor(double width) {
+    if (width >= 900) return 4;
+    if (width >= 660) return 3;
+    if (width >= 440) return 2;
+    return 1;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      itemCount: demos.length,
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 460,
-        mainAxisExtent: 112,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemBuilder: (context, index) {
-        final demo = demos[index];
-        return _DemoCard(
-          demo: demo,
-          pinned: settings.pinnedDemos.contains(demo.id),
-          onOpen: () => onOpenDemo(demo),
-          onTogglePin: () => onTogglePin(demo),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = _columnsFor(constraints.maxWidth);
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: demos.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisExtent: 112,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+          ),
+          itemBuilder: (context, index) {
+            final demo = demos[index];
+            return _DemoCard(
+              key: ValueKey<String>('demo-card-${demo.id}'),
+              demo: demo,
+              pinned: settings.pinnedDemos.contains(demo.id),
+              onOpen: () => onOpenDemo(demo),
+              onTogglePin: () => onTogglePin(demo),
+            );
+          },
         );
       },
     );
@@ -739,6 +815,7 @@ class _DemoGrid extends StatelessWidget {
 
 class _DemoCard extends StatelessWidget {
   const _DemoCard({
+    super.key,
     required this.demo,
     required this.pinned,
     required this.onOpen,
@@ -791,6 +868,7 @@ class _DemoCard extends StatelessWidget {
                         Row(
                           children: [
                             Flexible(
+                              flex: 3,
                               child: Text(
                                 S.content('demo.name.${demo.id}', demo.name),
                                 maxLines: 1,
@@ -803,21 +881,26 @@ class _DemoCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 1.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: accent.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: Text(
-                                demo.category.localizedLabel,
-                                style: TextStyle(
-                                  color: accent,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w600,
+                            Flexible(
+                              flex: 2,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: accent.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: Text(
+                                  demo.category.localizedLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: accent,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ),
