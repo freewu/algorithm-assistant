@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_strings.dart';
 import '../../state/app_appearance.dart';
 import '../../theme/app_theme.dart';
 
@@ -16,6 +17,9 @@ enum DemoCategory {
 
   final String label;
   final IconData icon;
+
+  /// 随界面语言切换的分类名称；未收录语言回落中文。
+  String get localizedLabel => S.content('category.$name', label);
 }
 
 /// 卡片强调色（切换主题时随 [AppColors] 更新）。
@@ -73,4 +77,3 @@ class AlgorithmInfo {
         builder: (context, _) => builder(context),
       );
 }
-

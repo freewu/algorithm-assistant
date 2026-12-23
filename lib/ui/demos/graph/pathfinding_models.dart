@@ -67,8 +67,7 @@ Iterable<int> _neighbors(int cell, int rows, int cols) sync* {
   if (c > 0) yield cell - 1;
 }
 
-String _cellText(int cell, int cols) =>
-    '(${cell ~/ cols}, ${cell % cols})';
+String _cellText(int cell, int cols) => '(${cell ~/ cols}, ${cell % cols})';
 
 List<int> _reconstruct(int start, int end, Map<int, int> parent) {
   final path = <int>[end];
@@ -164,8 +163,7 @@ List<PathFrame> _buildBfs(
         path: const <int>[],
         current: cur,
         codeLine: 4,
-        note:
-            '从队首取出 ${_cellText(cur, cols)} 并标记已访问；把 $added 个未访问的可走邻居加入队尾。',
+        note: '从队首取出 ${_cellText(cur, cols)} 并标记已访问；把 $added 个未访问的可走邻居加入队尾。',
       ),
     );
   }
@@ -244,8 +242,7 @@ List<PathFrame> _buildDfs(
         path: const <int>[],
         current: cur,
         codeLine: 4,
-        note:
-            '从栈顶弹出 ${_cellText(cur, cols)} 并标记已访问；把 $added 个未访问的可走邻居压入栈顶。',
+        note: '从栈顶弹出 ${_cellText(cur, cols)} 并标记已访问；把 $added 个未访问的可走邻居压入栈顶。',
       ),
     );
   }
@@ -283,8 +280,7 @@ List<PathFrame> _buildDijkstra(
       frontier: <int>{start},
       path: const <int>[],
       codeLine: 0,
-      note:
-          '初始化：dist[start] = 0，其余为 ∞；开放集 open = {start}。每次从 open 中取出距离最小的格子，因此结果保证最短。',
+      note: '初始化：dist[start] = 0，其余为 ∞；开放集 open = {start}。每次从 open 中取出距离最小的格子，因此结果保证最短。',
     ),
   ];
 
@@ -464,9 +460,7 @@ Set<int> generateMaze({
   required int cols,
   required Random random,
 }) {
-  final walls = <int>{
-    for (var i = 0; i < rows * cols; i++) i,
-  };
+  final walls = <int>{for (var i = 0; i < rows * cols; i++) i};
   // 保证尺寸为奇数（调用方已保证），保护边界。
   final startR = 1;
   final startC = 1;
@@ -506,8 +500,7 @@ final Map<String, PathAlgorithmSpec> kPathSpecs = <String, PathAlgorithmSpec>{
     id: 'dijkstra',
     name: '迪杰斯特拉可视化',
     tagline: '每次取当前距离最小的节点扩展',
-    description:
-        '迪杰斯特拉（Dijkstra）算法用于在非负权图中求单源最短路径。每次从开放集中取出当前距离起点最小的格子进行扩展，并松弛它的邻居。由于按距离从小到大确定访问顺序，首次取出终点时就是最短路径。',
+    description: '迪杰斯特拉（Dijkstra）算法用于在非负权图中求单源最短路径。每次从开放集中取出当前距离起点最小的格子进行扩展，并松弛它的邻居。由于按距离从小到大确定访问顺序，首次取出终点时就是最短路径。',
     pseudo: <String>[
       'dist[start] = 0; open = {start}',
       'while open 非空:',
@@ -533,8 +526,7 @@ final Map<String, PathAlgorithmSpec> kPathSpecs = <String, PathAlgorithmSpec>{
     id: 'astar',
     name: 'A* 寻路可视化',
     tagline: 'f = g + h，曼哈顿启发式加速寻路',
-    description:
-        'A* 在 Dijkstra 的基础上加入启发函数 h：每次优先扩展 f = g + h 最小的格子。网格四邻域移动时，曼哈顿距离是可采纳且一致的启发式，因此既保证找到最短路径，又让搜索更集中地朝终点方向推进。',
+    description: 'A* 在 Dijkstra 的基础上加入启发函数 h：每次优先扩展 f = g + h 最小的格子。网格四邻域移动时，曼哈顿距离是可采纳且一致的启发式，因此既保证找到最短路径，又让搜索更集中地朝终点方向推进。',
     pseudo: <String>[
       'g[start] = 0; open = {start}',
       'while open 非空:',
@@ -560,8 +552,7 @@ final Map<String, PathAlgorithmSpec> kPathSpecs = <String, PathAlgorithmSpec>{
     id: 'bfs',
     name: 'BFS 可视化',
     tagline: '队列逐层扩展，找到无权图最短路',
-    description:
-        '广度优先搜索（BFS）使用队列按距离起点的层数逐层扩展。在边权相同的网格中，第一次访问到某个格子时走过的步数就是最短距离，因此 BFS 可以找到最短路径。',
+    description: '广度优先搜索（BFS）使用队列按距离起点的层数逐层扩展。在边权相同的网格中，第一次访问到某个格子时走过的步数就是最短距离，因此 BFS 可以找到最短路径。',
     pseudo: <String>[
       'queue.push(start)',
       'while queue 非空:',
@@ -587,8 +578,7 @@ final Map<String, PathAlgorithmSpec> kPathSpecs = <String, PathAlgorithmSpec>{
     id: 'dfs',
     name: 'DFS 可视化',
     tagline: '栈一路深入，再回溯探索分支',
-    description:
-        '深度优先搜索（DFS）使用栈沿着一条路径尽可能深入，走到死胡同后再回退到最近的分支点继续探索。DFS 能判断连通性并找到一条路径，但在无权图中不保证路径最短。',
+    description: '深度优先搜索（DFS）使用栈沿着一条路径尽可能深入，走到死胡同后再回退到最近的分支点继续探索。DFS 能判断连通性并找到一条路径，但在无权图中不保证路径最短。',
     pseudo: <String>[
       'stack.push(start)',
       'while stack 非空:',

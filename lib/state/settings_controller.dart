@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../l10n/app_language.dart';
 import '../services/settings_store.dart';
 import '../theme/app_theme.dart';
 
@@ -10,14 +11,13 @@ SettingsController? currentSettings;
 
 /// 主题模式：跟随系统、浅色、深色。
 enum AppThemeMode {
-  system('system', '跟随系统'),
-  light('light', '浅色'),
-  dark('dark', '深色');
+  system('system'),
+  light('light'),
+  dark('dark');
 
-  const AppThemeMode(this.code, this.label);
+  const AppThemeMode(this.code);
 
   final String code;
-  final String label;
 
   static AppThemeMode? fromCode(String? code) {
     if (code == null) return null;
@@ -40,6 +40,7 @@ class SettingsController extends ChangeNotifier {
     this.demoSpeed = 1.0,
     this.demoSize = 20,
     this.templateLanguage = 'cpp',
+    this.language = AppLanguage.zhHans,
   }) : _store = store ?? defaultStore ?? const SettingsStore();
 
   /// 测试用：不显式传 `store` 时改用这个存储。
@@ -52,6 +53,7 @@ class SettingsController extends ChangeNotifier {
   static const String _speedKey = 'demo_speed';
   static const String _sizeKey = 'demo_size';
   static const String _templateLanguageKey = 'template_language';
+  static const String _languageKey = 'language';
 
   static const int minPinnedLimit = 2;
   static const int maxPinnedLimit = 5;
@@ -112,6 +114,9 @@ class SettingsController extends ChangeNotifier {
 
   /// 模板页默认代码语言。
   String templateLanguage;
+
+  /// 界面与托盘语言。
+  AppLanguage language;
 
   Timer? _saveTimer;
   final List<String> _pendingKeys = <String>[];
@@ -175,6 +180,12 @@ class SettingsController extends ChangeNotifier {
       changed = true;
     }
 
+    final storedAppLanguage = AppLanguage.fromCode(values[_languageKey]);
+    if (storedAppLanguage != null && storedAppLanguage != language) {
+      language = storedAppLanguage;
+      changed = true;
+    }
+
     if (changed) notifyListeners();
   }
 
@@ -235,9 +246,17 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setLanguage(AppLanguage value) {
+    if (value == language) return;
+    language = value;
+    _write(_languageKey, value.code);
+    notifyListeners();
+  }
+
   /// 恢复默认设置（保留已保存的草稿类数据之外的全部偏好重置）。
   void resetToDefaults() {
     themeMode = AppThemeMode.system;
+    language = AppLanguage.zhHans;
     pinnedDemos.clear();
     pinnedLimit = defaultPinnedLimit;
     demoSpeed = 1.0;
@@ -250,6 +269,7 @@ class SettingsController extends ChangeNotifier {
       _speedKey: '$demoSpeed',
       _sizeKey: '$demoSize',
       _templateLanguageKey: templateLanguage,
+      _languageKey: language.code,
     }.entries) {
       _write(entry.key, entry.value);
     }
@@ -269,6 +289,7 @@ class SettingsController extends ChangeNotifier {
         _speedKey: '$demoSpeed',
         _sizeKey: '$demoSize',
         _templateLanguageKey: templateLanguage,
+        _languageKey: language.code,
       };
       for (final key in keys) {
         final value = values[key];

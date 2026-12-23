@@ -82,9 +82,7 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
     if (parsed.length < 2 || parsed.length > 40) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('请输入 2 ~ 40 个有效整数')),
-        );
+        ..showSnackBar(const SnackBar(content: Text('请输入 2 ~ 40 个有效整数')));
       return;
     }
     setState(() {
@@ -103,10 +101,10 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
         final frame = _frames[index];
         final totalSteps = _player.totalSteps;
         return DemoPageScaffold(
-          title: widget.spec.name,
+          title: S.content('demo.name.${widget.spec.id}', widget.spec.name),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.bar_chart_rounded,
               trailing: Text(
                 'n = ${frame.values.length}',
@@ -182,7 +180,7 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '控制',
+              title: S.controls,
               icon: Icons.tune_rounded,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -222,9 +220,9 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
                           controller: _custom,
                           style: const TextStyle(fontSize: 13),
                           onSubmitted: (_) => _applyCustom(),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             hintText: S.customInput,
-                            hintStyle: TextStyle(fontSize: 12),
+                            hintStyle: const TextStyle(fontSize: 12),
                           ),
                         ),
                       ),
@@ -239,7 +237,7 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
                             vertical: 11,
                           ),
                         ),
-                        child: const Text(S.apply),
+                        child: Text(S.apply),
                       ),
                     ],
                   ),
@@ -255,7 +253,9 @@ class _SortingPageState extends State<SortingPage> with AppAppearanceAware {
             ComplexityCard(info: widget.spec.complexity),
             const SizedBox(height: 12),
             AlgorithmIntroCard(
-              title: '关于${widget.spec.name}',
+              title: S.aboutTitle(
+                S.content('demo.name.${widget.spec.id}', widget.spec.name),
+              ),
               text: widget.spec.description,
             ),
           ],
@@ -312,8 +312,7 @@ class _SortBars extends StatelessWidget {
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 120),
                           height:
-                              5 +
-                              (values[i] / maxValue) * (usableHeight - 5),
+                              5 + (values[i] / maxValue) * (usableHeight - 5),
                           decoration: BoxDecoration(
                             color: _barColor(i),
                             borderRadius: const BorderRadius.vertical(
@@ -325,9 +324,7 @@ class _SortBars extends StatelessWidget {
                                   frame.swapA == i ||
                                   frame.swapB == i)
                                 BoxShadow(
-                                  color: _barColor(
-                                    i,
-                                  ).withValues(alpha: 0.55),
+                                  color: _barColor(i).withValues(alpha: 0.55),
                                   blurRadius: 7,
                                   spreadRadius: 1,
                                 ),

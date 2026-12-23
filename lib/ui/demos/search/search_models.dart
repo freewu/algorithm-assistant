@@ -146,25 +146,13 @@ List<SearchFrame> _binarySearchFrames(List<int> values, int target) {
     }
     if (values[mid] < target) {
       lo = mid + 1;
-      add(
-        mid: mid,
-        line: 4,
-        note: 'a[$mid] < target，舍弃左半，lo 移到 $lo',
-      );
+      add(mid: mid, line: 4, note: 'a[$mid] < target，舍弃左半，lo 移到 $lo');
     } else {
       hi = mid - 1;
-      add(
-        mid: mid,
-        line: 5,
-        note: 'a[$mid] > target，舍弃右半，hi 移到 $hi',
-      );
+      add(mid: mid, line: 5, note: 'a[$mid] > target，舍弃右半，hi 移到 $hi');
     }
   }
-  add(
-    line: 6,
-    notFound: true,
-    note: '区间为空（lo > hi），数组中不存在 $target',
-  );
+  add(line: 6, notFound: true, note: '区间为空（lo > hi），数组中不存在 $target');
   return frames;
 }
 
@@ -201,27 +189,14 @@ List<SearchFrame> _linearSearchFrames(List<int> values, int target) {
   for (var i = 0; i < values.length; i++) {
     comparisons++;
     accesses++;
-    add(
-      mid: i,
-      line: 1,
-      note: '检查第 $i 个元素 a[$i] = ${values[i]} 是否等于 $target',
-    );
+    add(mid: i, line: 1, note: '检查第 $i 个元素 a[$i] = ${values[i]} 是否等于 $target');
     if (values[i] == target) {
-      add(
-        mid: i,
-        found: i,
-        line: 2,
-        note: 'a[$i] == target，在位置 $i 找到目标',
-      );
+      add(mid: i, found: i, line: 2, note: 'a[$i] == target，在位置 $i 找到目标');
       return frames;
     }
     scanned.add(i);
   }
-  add(
-    line: 3,
-    notFound: true,
-    note: '扫描完所有元素，未找到 $target',
-  );
+  add(line: 3, notFound: true, note: '扫描完所有元素，未找到 $target');
   return frames;
 }
 
@@ -241,15 +216,12 @@ final Map<String, SearchSpec> kSearchSpecs = <String, SearchSpec>{
       '  else → hi = mid - 1',
       'return -1 // 未找到',
     ],
-    complexity: const ComplexityInfo(
-      [
-        ComplexityEntry('最佳', 'O(1)'),
-        ComplexityEntry('平均', 'O(log n)'),
-        ComplexityEntry('最差', 'O(log n)'),
-        ComplexityEntry('空间', 'O(1)'),
-      ],
-      note: '每次比较把区间长度减半，n 个元素最多只需约 log₂n 次比较；前提是数组已排序。',
-    ),
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(1)'),
+      ComplexityEntry('平均', 'O(log n)'),
+      ComplexityEntry('最差', 'O(log n)'),
+      ComplexityEntry('空间', 'O(1)'),
+    ], note: '每次比较把区间长度减半，n 个元素最多只需约 log₂n 次比较；前提是数组已排序。'),
     buildFrames: _binarySearchFrames,
   ),
   'linear-search': SearchSpec(
@@ -264,15 +236,12 @@ final Map<String, SearchSpec> kSearchSpecs = <String, SearchSpec>{
       '    继续检查下一个元素',
       'return -1 // 未找到',
     ],
-    complexity: const ComplexityInfo(
-      [
-        ComplexityEntry('最佳', 'O(1)'),
-        ComplexityEntry('平均', 'O(n)'),
-        ComplexityEntry('最差', 'O(n)'),
-        ComplexityEntry('空间', 'O(1)'),
-      ],
-      note: '不要求数据有序是它相对二分查找的优势；n 个元素最坏需要比较 n 次。',
-    ),
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(1)'),
+      ComplexityEntry('平均', 'O(n)'),
+      ComplexityEntry('最差', 'O(n)'),
+      ComplexityEntry('空间', 'O(1)'),
+    ], note: '不要求数据有序是它相对二分查找的优势；n 个元素最坏需要比较 n 次。'),
     buildFrames: _linearSearchFrames,
   ),
 };

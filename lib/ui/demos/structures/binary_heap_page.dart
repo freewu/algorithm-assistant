@@ -7,6 +7,7 @@ import '../../../state/settings_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
+import '../../../l10n/app_strings.dart';
 
 class HeapFrame {
   const HeapFrame({
@@ -148,8 +149,7 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
             activeIndex: i,
             compareIndex: parent,
             codeLine: 4,
-            note:
-                '比较 a[$i] = ${values[i]} 与父节点 a[$parent] = ${values[parent]}',
+            note: '比较 a[$i] = ${values[i]} 与父节点 a[$parent] = ${values[parent]}',
             comparisons: comparisons,
             swaps: swaps,
           ),
@@ -166,8 +166,7 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
               activeIndex: movedTo,
               compareIndex: i,
               codeLine: 4,
-              note:
-                  '子节点更大：交换下标 $i ↔ $parent，${values[movedTo]} 继续向上浮动',
+              note: '子节点更大：交换下标 $i ↔ $parent，${values[movedTo]} 继续向上浮动',
               comparisons: comparisons,
               swaps: swaps,
             ),
@@ -180,8 +179,7 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
               activeIndex: i,
               compareIndex: parent,
               codeLine: 5,
-              note:
-                  '父节点 ${values[parent]} ≥ 子节点 ${values[i]}，满足大顶堆性质，上浮结束',
+              note: '父节点 ${values[parent]} ≥ 子节点 ${values[i]}，满足大顶堆性质，上浮结束',
               comparisons: comparisons,
               swaps: swaps,
             ),
@@ -304,8 +302,7 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
               activeIndex: largest,
               compareIndex: i,
               codeLine: 11,
-              note:
-                  '子节点更大：交换下标 $i ↔ $largest，${values[largest]} 继续向下调整',
+              note: '子节点更大：交换下标 $i ↔ $largest，${values[largest]} 继续向下调整',
               comparisons: comparisons,
               swaps: swaps,
             ),
@@ -318,8 +315,7 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
               activeIndex: i,
               compareIndex: largest,
               codeLine: 12,
-              note:
-                  '堆顶元素 ${values[i]} ≥ 子节点 ${values[largest]}，满足大顶堆性质，下沉结束',
+              note: '堆顶元素 ${values[i]} ≥ 子节点 ${values[largest]}，满足大顶堆性质，下沉结束',
               comparisons: comparisons,
               swaps: swaps,
             ),
@@ -347,10 +343,10 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
         final frame = _frames[index];
         final top = frame.values.isEmpty ? '—' : '${frame.values[0]}';
         return DemoPageScaffold(
-          title: '二叉堆可视化',
+          title: S.content('demo.name.binary-heap', '二叉堆可视化'),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.account_tree_rounded,
               trailing: Text(
                 'size = ${frame.values.length}',
@@ -390,7 +386,7 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '操作',
+              title: S.operations,
               icon: Icons.touch_app_rounded,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -464,10 +460,9 @@ class _BinaryHeapPageState extends State<BinaryHeapPage>
             const SizedBox(height: 12),
             const ComplexityCard(info: _complexity),
             const SizedBox(height: 12),
-            const AlgorithmIntroCard(
-              title: '关于二叉堆',
-              text:
-                  '二叉堆是一棵完全二叉树，通常用数组紧凑存储。大顶堆中每个父节点都大于或等于它的子节点，因此堆顶 a[0] 就是最大值。插入时新元素放在末尾并不断与父节点交换（上浮）；提取最大值后用末尾元素补位并不断与较大的子节点交换（下沉）。优先队列常用它实现。',
+            AlgorithmIntroCard(
+              title: S.aboutTitle(S.content('demo.name.binary-heap', '二叉堆')),
+              text: '二叉堆是一棵完全二叉树，通常用数组紧凑存储。大顶堆中每个父节点都大于或等于它的子节点，因此堆顶 a[0] 就是最大值。插入时新元素放在末尾并不断与父节点交换（上浮）；提取最大值后用末尾元素补位并不断与较大的子节点交换（下沉）。优先队列常用它实现。',
             ),
           ],
         );

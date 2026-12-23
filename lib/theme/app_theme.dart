@@ -158,7 +158,9 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: palette.background,
       canvasColor: palette.background,
-      splashFactory: isDark ? InkSparkle.splashFactory : InkRipple.splashFactory,
+      splashFactory: isDark
+          ? InkSparkle.splashFactory
+          : InkRipple.splashFactory,
     );
 
     return base.copyWith(

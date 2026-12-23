@@ -138,16 +138,13 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
             ? (frame.lo! > frame.hi! ? '空' : '${frame.lo} ~ ${frame.hi}')
             : '${frame.scanned.length} / ${frame.values.length}';
         return DemoPageScaffold(
-          title: widget.spec.name,
+          title: S.content('demo.name.${widget.spec.id}', widget.spec.name),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.bar_chart_rounded,
               trailing: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.secondary.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(7),
@@ -226,10 +223,7 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
                     items: [
                       ('比较次数', '${frame.comparisons}'),
                       ('数组访问', '${frame.accesses}'),
-                      (
-                        widget.spec.requiresSorted ? '搜索范围' : '已扫描',
-                        range,
-                      ),
+                      (widget.spec.requiresSorted ? '搜索范围' : '已扫描', range),
                       ('当前步', '$index / ${_player.totalSteps}'),
                     ],
                   ),
@@ -238,7 +232,7 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '控制',
+              title: S.controls,
               icon: Icons.tune_rounded,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -311,9 +305,9 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
                           controller: _custom,
                           style: const TextStyle(fontSize: 13),
                           onSubmitted: (_) => _applyCustom(),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             hintText: S.customInput,
-                            hintStyle: TextStyle(fontSize: 12),
+                            hintStyle: const TextStyle(fontSize: 12),
                           ),
                         ),
                       ),
@@ -321,7 +315,7 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
                       OutlinedButton(
                         onPressed: _applyCustom,
                         style: _outlineStyle,
-                        child: const Text(S.apply),
+                        child: Text(S.apply),
                       ),
                     ],
                   ),
@@ -337,7 +331,9 @@ class _SearchPageState extends State<SearchPage> with AppAppearanceAware {
             ComplexityCard(info: widget.spec.complexity),
             const SizedBox(height: 12),
             AlgorithmIntroCard(
-              title: '关于${widget.spec.name}',
+              title: S.aboutTitle(
+                S.content('demo.name.${widget.spec.id}', widget.spec.name),
+              ),
               text: widget.spec.description,
             ),
           ],
@@ -412,9 +408,7 @@ class _SearchBars extends StatelessWidget {
                             boxShadow: [
                               if (frame.mid == i || frame.found == i)
                                 BoxShadow(
-                                  color: _barColor(
-                                    i,
-                                  ).withValues(alpha: 0.55),
+                                  color: _barColor(i).withValues(alpha: 0.55),
                                   blurRadius: 7,
                                   spreadRadius: 1,
                                 ),

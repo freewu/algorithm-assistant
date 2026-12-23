@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../l10n/app_strings.dart';
+import '../../l10n/app_i18n.dart';
 import '../../state/app_appearance.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
@@ -59,7 +59,7 @@ class _SettingsPageState extends State<SettingsPage> {
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
               ),
-              child: const Text(S.cancel),
+              child: Text(S.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -67,7 +67,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 backgroundColor: AppColors.error,
                 foregroundColor: AppColors.onError,
               ),
-              child: const Text(S.confirm),
+              child: Text(S.confirm),
             ),
           ],
         );
@@ -78,9 +78,9 @@ class _SettingsPageState extends State<SettingsPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(S.settingsResetDone),
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
   }
@@ -141,7 +141,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
                   children: [
-                    const SettingsSectionHeader(
+                    SettingsSectionHeader(
                       title: S.settingsAppearance,
                       hint: S.settingsAppearanceHint,
                     ),
@@ -156,14 +156,25 @@ class _SettingsPageState extends State<SettingsPage> {
                             label: S.settingsThemeMode,
                             value: settings.themeMode,
                             items: AppThemeMode.values,
-                            labelOf: (mode) => mode.label,
+                            labelOf: themeModeLabel,
                             onChanged: settings.setThemeMode,
                           ),
+                          const SizedBox(height: 12),
+                          SelectField<AppLanguage>(
+                            label: S.settingsLanguage,
+                            value: settings.language,
+                            items: AppLanguage.values,
+                            labelOf: (language) =>
+                                '${language.nativeLabel} · ${language.englishLabel}',
+                            onChanged: settings.setLanguage,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(S.settingsLanguageHint, style: hintStyle),
                         ],
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const SettingsSectionHeader(
+                    SettingsSectionHeader(
                       title: S.settingsDemoPrefs,
                       hint: S.settingsDemoPrefsHint,
                     ),
@@ -203,7 +214,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             label: S.settingsPinnedLimit,
                             value: settings.pinnedLimit,
                             items: SettingsController.pinnedLimitOptions,
-                            labelOf: (limit) => '$limit 个',
+                            labelOf: S.pinnedLimitOption,
                             onChanged: settings.setPinnedLimit,
                           ),
                           const SizedBox(height: 8),
@@ -236,8 +247,8 @@ class _SettingsPageState extends State<SettingsPage> {
                           SelectField<String>(
                             value: settings.templateLanguage,
                             items: SettingsController.templateLanguages,
-                            labelOf: SettingsController
-                                .labelForTemplateLanguage,
+                            labelOf:
+                                SettingsController.labelForTemplateLanguage,
                             onChanged: settings.setTemplateLanguage,
                           ),
                           const SizedBox(height: 8),
@@ -261,15 +272,9 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          _InfoRow(
-                            label: S.aboutVersion,
-                            value: kAppVersion,
-                          ),
+                          _InfoRow(label: S.aboutVersion, value: kAppVersion),
                           const SizedBox(height: 7),
-                          _InfoRow(
-                            label: S.aboutRepo,
-                            value: kRepositoryUrl,
-                          ),
+                          _InfoRow(label: S.aboutRepo, value: kRepositoryUrl),
                           const SizedBox(height: 10),
                           Align(
                             alignment: Alignment.centerLeft,
@@ -297,7 +302,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 size: 15,
                                 color: AppColors.textSecondary,
                               ),
-                              label: const Text(S.aboutRepoAction),
+                              label: Text(S.aboutRepoAction),
                             ),
                           ),
                         ],
@@ -321,7 +326,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                       icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                      label: const Text(S.settingsReset),
+                      label: Text(S.settingsReset),
                     ),
                     const SizedBox(height: 14),
                     Text(

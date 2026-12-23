@@ -5,6 +5,7 @@ import '../../../state/settings_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
+import '../../../l10n/app_strings.dart';
 
 class QueensFrame {
   const QueensFrame({
@@ -238,10 +239,10 @@ class _NQueensPageState extends State<NQueensPage> with AppAppearanceAware {
             ? AppColors.error
             : null;
         return DemoPageScaffold(
-          title: 'N 皇后可视化',
+          title: S.content('demo.name.n-queens', 'N 皇后可视化'),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.grid_on_rounded,
               trailing: Text(
                 'N = $_n',
@@ -292,7 +293,7 @@ class _NQueensPageState extends State<NQueensPage> with AppAppearanceAware {
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '控制',
+              title: S.controls,
               icon: Icons.tune_rounded,
               child: PlaybackBar(
                 isPlaying: _player.isPlaying,
@@ -325,10 +326,9 @@ class _NQueensPageState extends State<NQueensPage> with AppAppearanceAware {
             const SizedBox(height: 12),
             const ComplexityCard(info: _complexity),
             const SizedBox(height: 12),
-            const AlgorithmIntroCard(
-              title: '关于 N 皇后',
-              text:
-                  'N 皇后问题要求在 N×N 的棋盘上放置 N 个皇后，使任意两个皇后都不在同一行、同一列或同一条对角线上。经典解法是逐行放置并回溯：在某行依次尝试每一列，若与已放置的皇后冲突就剪枝，否则放置并递归下一行；当后续行无解时撤销本行选择（回溯），继续尝试下一列。',
+            AlgorithmIntroCard(
+              title: S.aboutTitle(S.content('demo.name.n-queens', 'N 皇后')),
+              text: 'N 皇后问题要求在 N×N 的棋盘上放置 N 个皇后，使任意两个皇后都不在同一行、同一列或同一条对角线上。经典解法是逐行放置并回溯：在某行依次尝试每一列，若与已放置的皇后冲突就剪枝，否则放置并递归下一行；当后续行无解时撤销本行选择（回溯），继续尝试下一列。',
             ),
           ],
         );
@@ -411,13 +411,9 @@ class _QueensBoard extends StatelessWidget {
                         frame.focusRow != null &&
                         frame.focusCol != null)
                       Positioned(
-                        left:
-                            frame.focusCol! * cell + (cell - queenSize) / 2,
+                        left: frame.focusCol! * cell + (cell - queenSize) / 2,
                         top: frame.focusRow! * cell + (cell - queenSize) / 2,
-                        child: _QueenPiece(
-                          size: queenSize,
-                          ghost: true,
-                        ),
+                        child: _QueenPiece(size: queenSize, ghost: true),
                       ),
                   ],
                 );
@@ -466,11 +462,11 @@ class _BoardCell extends StatelessWidget {
         border: Border.all(
           color: focused
               ? (frame.backtrack
-                    ? AppColors.orange
-                    : hasConflict
-                    ? AppColors.error
-                    : AppColors.tertiary)
-                  .withValues(alpha: 0.9)
+                        ? AppColors.orange
+                        : hasConflict
+                        ? AppColors.error
+                        : AppColors.tertiary)
+                    .withValues(alpha: 0.9)
               : Colors.transparent,
           width: focused ? 1.4 : 0,
         ),

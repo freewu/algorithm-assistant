@@ -7,6 +7,7 @@ import '../../../state/settings_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
+import '../../../l10n/app_strings.dart';
 
 /// 不可变二叉搜索树节点（用于帧快照）。
 class BstNode {
@@ -72,15 +73,12 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
     '  然后删除那个中序后继',
   ];
 
-  static const _complexity = ComplexityInfo(
-    [
-      ComplexityEntry('查找', 'O(h)'),
-      ComplexityEntry('插入', 'O(h)'),
-      ComplexityEntry('删除', 'O(h)'),
-      ComplexityEntry('空间', 'O(n)'),
-    ],
-    note: 'h 为树高。平衡时 h ≈ log₂n，退化成链表时 h = n。删除有两个子节点的节点时，用中序后继（右子树最小值）替换。',
-  );
+  static const _complexity = ComplexityInfo([
+    ComplexityEntry('查找', 'O(h)'),
+    ComplexityEntry('插入', 'O(h)'),
+    ComplexityEntry('删除', 'O(h)'),
+    ComplexityEntry('空间', 'O(n)'),
+  ], note: 'h 为树高。平衡时 h ≈ log₂n，退化成链表时 h = n。删除有两个子节点的节点时，用中序后继（右子树最小值）替换。');
 
   final Random _random = Random();
   late final StepPlayer _player = StepPlayer(
@@ -140,10 +138,18 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
   BstNode _insertNode(BstNode? node, int value) {
     if (node == null) return BstNode(value);
     if (value < node.value) {
-      return BstNode(value, left: _insertNode(node.left, value), right: node.right);
+      return BstNode(
+        value,
+        left: _insertNode(node.left, value),
+        right: node.right,
+      );
     }
     if (value > node.value) {
-      return BstNode(value, left: node.left, right: _insertNode(node.right, value));
+      return BstNode(
+        value,
+        left: node.left,
+        right: _insertNode(node.right, value),
+      );
     }
     return node;
   }
@@ -244,8 +250,7 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
           visited: visited,
           insertedValue: value,
           codeLine: 1,
-          note:
-              '到达空指针：在节点 $parent 的${goLeft ? "左" : "右"}子位置插入新节点 $value',
+          note: '到达空指针：在节点 $parent 的${goLeft ? "左" : "右"}子位置插入新节点 $value',
           comparisons: comparisons,
         ),
       ];
@@ -462,10 +467,10 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
         final frame = _frames[index];
         final root = frame.root;
         return DemoPageScaffold(
-          title: '二叉搜索树可视化',
+          title: S.content('demo.name.bst', '二叉搜索树可视化'),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.account_tree_outlined,
               trailing: Text(
                 'nodes = ${root?.count ?? 0}',
@@ -504,7 +509,7 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '操作',
+              title: S.operations,
               icon: Icons.touch_app_rounded,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -583,10 +588,9 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
             const SizedBox(height: 12),
             const ComplexityCard(info: _complexity),
             const SizedBox(height: 12),
-            const AlgorithmIntroCard(
-              title: '关于二叉搜索树',
-              text:
-                  '二叉搜索树（BST）满足：任意节点的左子树所有值都小于它，右子树所有值都大于它。因此查找、插入、删除平均只需沿一条根到叶的路径，时间为树高 O(h)；中序遍历会得到升序序列。',
+            AlgorithmIntroCard(
+              title: S.aboutTitle(S.content('demo.name.bst', '二叉搜索树')),
+              text: '二叉搜索树（BST）满足：任意节点的左子树所有值都小于它，右子树所有值都大于它。因此查找、插入、删除平均只需沿一条根到叶的路径，时间为树高 O(h)；中序遍历会得到升序序列。',
             ),
           ],
         );

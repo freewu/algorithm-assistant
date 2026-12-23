@@ -7,6 +7,7 @@ import '../../../state/settings_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
+import '../../../l10n/app_strings.dart';
 
 class QueueFrame {
   const QueueFrame({
@@ -48,15 +49,12 @@ class _QueuePageState extends State<QueuePage> with AppAppearanceAware {
     'rear(queue) = queue[-1]   // 队尾元素',
   ];
 
-  static const _complexity = ComplexityInfo(
-    [
-      ComplexityEntry('入队 enqueue', 'O(1)'),
-      ComplexityEntry('出队 dequeue', 'O(1)'),
-      ComplexityEntry('查看队首/队尾', 'O(1)'),
-      ComplexityEntry('空间', 'O(n)'),
-    ],
-    note: '队列遵循先进先出（FIFO）。用头指针或双端队列实现时，入队与出队均为 O(1)；若普通数组每次出队移动元素则为 O(n)。',
-  );
+  static const _complexity = ComplexityInfo([
+    ComplexityEntry('入队 enqueue', 'O(1)'),
+    ComplexityEntry('出队 dequeue', 'O(1)'),
+    ComplexityEntry('查看队首/队尾', 'O(1)'),
+    ComplexityEntry('空间', 'O(n)'),
+  ], note: '队列遵循先进先出（FIFO）。用头指针或双端队列实现时，入队与出队均为 O(1)；若普通数组每次出队移动元素则为 O(n)。');
 
   final Random _random = Random();
   late final StepPlayer _player = StepPlayer(
@@ -156,10 +154,10 @@ class _QueuePageState extends State<QueuePage> with AppAppearanceAware {
         final front = frame.items.isEmpty ? '—' : '${frame.items.first}';
         final rear = frame.items.isEmpty ? '—' : '${frame.items.last}';
         return DemoPageScaffold(
-          title: '队列可视化',
+          title: S.content('demo.name.queue', '队列可视化'),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.view_week_rounded,
               trailing: Text(
                 'size = ${frame.items.length}',
@@ -199,7 +197,7 @@ class _QueuePageState extends State<QueuePage> with AppAppearanceAware {
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '操作',
+              title: S.operations,
               icon: Icons.touch_app_rounded,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -273,10 +271,9 @@ class _QueuePageState extends State<QueuePage> with AppAppearanceAware {
             const SizedBox(height: 12),
             const ComplexityCard(info: _complexity),
             const SizedBox(height: 12),
-            const AlgorithmIntroCard(
-              title: '关于队列',
-              text:
-                  '队列在队尾入队、队首出队，遵循先进先出（FIFO）原则，就像排队购票。常用于任务调度、广度优先搜索（BFS）与缓冲区管理等场景。',
+            AlgorithmIntroCard(
+              title: S.aboutTitle(S.content('demo.name.queue', '队列')),
+              text: '队列在队尾入队、队首出队，遵循先进先出（FIFO）原则，就像排队购票。常用于任务调度、广度优先搜索（BFS）与缓冲区管理等场景。',
             ),
           ],
         );

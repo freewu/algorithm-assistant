@@ -176,19 +176,11 @@ List<SortFrame> _bubbleSort(List<int> input) {
       if (r.a[j] > r.a[j + 1]) {
         r.swapAt(j, j + 1);
         swapped = true;
-        r.add(
-          swapA: j,
-          swapB: j + 1,
-          line: 3,
-          note: '交换 a[$j] 与 a[${j + 1}]',
-        );
+        r.add(swapA: j, swapB: j + 1, line: 3, note: '交换 a[$j] 与 a[${j + 1}]');
       }
     }
     r.sorted.add(n - 1 - i);
-    r.add(
-      line: 4,
-      note: '第 ${i + 1} 轮结束，a[${n - 1 - i}] 已就位',
-    );
+    r.add(line: 4, note: '第 ${i + 1} 轮结束，a[${n - 1 - i}] 已就位');
     if (!swapped) {
       for (var k = 0; k < n - 1 - i; k++) {
         r.sorted.add(k);
@@ -228,11 +220,7 @@ List<SortFrame> _selectionSort(List<int> input) {
       );
       if (r.a[j] < r.a[min]) {
         min = j;
-        r.add(
-          compareA: min,
-          line: 3,
-          note: '发现更小值，最小下标更新为 $min',
-        );
+        r.add(compareA: min, line: 3, note: '发现更小值，最小下标更新为 $min');
       }
     }
     if (min != i) {
@@ -308,10 +296,7 @@ List<SortFrame> _mergeSort(List<int> input) {
     final mid = (lo + hi) >> 1;
     r.rangeLo = lo;
     r.rangeHi = hi;
-    r.add(
-      line: 2,
-      note: '拆分区间 [$lo, $hi] → [$lo, $mid] 与 [${mid + 1}, $hi]',
-    );
+    r.add(line: 2, note: '拆分区间 [$lo, $hi] → [$lo, $mid] 与 [${mid + 1}, $hi]');
     sortRange(lo, mid);
     sortRange(mid + 1, hi);
 
@@ -442,12 +427,7 @@ List<SortFrame> _quickSort(List<int> input) {
             note: 'a[$j] < 基准，交换 a[$i] 与 a[$j]',
           );
         } else {
-          r.add(
-            compareA: j,
-            pivot: hi,
-            line: 4,
-            note: 'a[$j] < 基准，i 前进',
-          );
+          r.add(compareA: j, pivot: hi, line: 4, note: 'a[$j] < 基准，i 前进');
         }
         i++;
       }
@@ -561,16 +541,13 @@ final Map<String, SortSpec> kSortSpecs = <String, SortSpec>{
       '  若本轮未发生交换 → 提前结束',
       '排序完成',
     ],
-    complexity: const ComplexityInfo(
-      [
-        ComplexityEntry('最佳', 'O(n)'),
-        ComplexityEntry('平均', 'O(n²)'),
-        ComplexityEntry('最差', 'O(n²)'),
-        ComplexityEntry('空间', 'O(1)'),
-        ComplexityEntry('稳定', '是'),
-      ],
-      note: '通过相邻元素比较与交换完成排序；带提前结束优化时，已有序数组只需一趟扫描。',
-    ),
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n)'),
+      ComplexityEntry('平均', 'O(n²)'),
+      ComplexityEntry('最差', 'O(n²)'),
+      ComplexityEntry('空间', 'O(1)'),
+      ComplexityEntry('稳定', '是'),
+    ], note: '通过相邻元素比较与交换完成排序；带提前结束优化时，已有序数组只需一趟扫描。'),
     buildFrames: _bubbleSort,
   ),
   'selection-sort': SortSpec(
@@ -586,16 +563,13 @@ final Map<String, SortSpec> kSortSpecs = <String, SortSpec>{
       '  swap a[i], a[min]',
       'a[i] 就位，继续下一轮',
     ],
-    complexity: const ComplexityInfo(
-      [
-        ComplexityEntry('最佳', 'O(n²)'),
-        ComplexityEntry('平均', 'O(n²)'),
-        ComplexityEntry('最差', 'O(n²)'),
-        ComplexityEntry('空间', 'O(1)'),
-        ComplexityEntry('稳定', '否'),
-      ],
-      note: '无论数据是否有序都比较 O(n²) 次，但交换最多 n-1 次，适合写操作代价高的场景。',
-    ),
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n²)'),
+      ComplexityEntry('平均', 'O(n²)'),
+      ComplexityEntry('最差', 'O(n²)'),
+      ComplexityEntry('空间', 'O(1)'),
+      ComplexityEntry('稳定', '否'),
+    ], note: '无论数据是否有序都比较 O(n²) 次，但交换最多 n-1 次，适合写操作代价高的场景。'),
     buildFrames: _selectionSort,
   ),
   'insertion-sort': SortSpec(
@@ -613,16 +587,13 @@ final Map<String, SortSpec> kSortSpecs = <String, SortSpec>{
       '  a[j+1] = key',
       '排序完成',
     ],
-    complexity: const ComplexityInfo(
-      [
-        ComplexityEntry('最佳', 'O(n)'),
-        ComplexityEntry('平均', 'O(n²)'),
-        ComplexityEntry('最差', 'O(n²)'),
-        ComplexityEntry('空间', 'O(1)'),
-        ComplexityEntry('稳定', '是'),
-      ],
-      note: '对几乎有序的数据接近线性时间，也是希尔排序与归并排序小数组优化里的常用子过程。',
-    ),
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n)'),
+      ComplexityEntry('平均', 'O(n²)'),
+      ComplexityEntry('最差', 'O(n²)'),
+      ComplexityEntry('空间', 'O(1)'),
+      ComplexityEntry('稳定', '是'),
+    ], note: '对几乎有序的数据接近线性时间，也是希尔排序与归并排序小数组优化里的常用子过程。'),
     buildFrames: _insertionSort,
   ),
   'merge-sort': SortSpec(
@@ -638,16 +609,13 @@ final Map<String, SortSpec> kSortSpecs = <String, SortSpec>{
       '  比较左右两半的前端元素',
       '  把较小者依次写回原数组',
     ],
-    complexity: const ComplexityInfo(
-      [
-        ComplexityEntry('最佳', 'O(n log n)'),
-        ComplexityEntry('平均', 'O(n log n)'),
-        ComplexityEntry('最差', 'O(n log n)'),
-        ComplexityEntry('空间', 'O(n)'),
-        ComplexityEntry('稳定', '是'),
-      ],
-      note: '拆分与合并全过程透明可见；稳定且最坏情况也有保证，代价是需要 O(n) 辅助空间。',
-    ),
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n log n)'),
+      ComplexityEntry('平均', 'O(n log n)'),
+      ComplexityEntry('最差', 'O(n log n)'),
+      ComplexityEntry('空间', 'O(n)'),
+      ComplexityEntry('稳定', '是'),
+    ], note: '拆分与合并全过程透明可见；稳定且最坏情况也有保证，代价是需要 O(n) 辅助空间。'),
     buildFrames: _mergeSort,
   ),
   'quick-sort': SortSpec(
@@ -664,16 +632,13 @@ final Map<String, SortSpec> kSortSpecs = <String, SortSpec>{
       '  swap a[i], a[hi] // 基准就位',
       '递归左右两侧，排序完成',
     ],
-    complexity: const ComplexityInfo(
-      [
-        ComplexityEntry('最佳', 'O(n log n)'),
-        ComplexityEntry('平均', 'O(n log n)'),
-        ComplexityEntry('最差', 'O(n²)'),
-        ComplexityEntry('空间', 'O(log n)'),
-        ComplexityEntry('稳定', '否'),
-      ],
-      note: '本演示采用取末尾元素为基准的 Lomuto 分区；已排序数组会退化为 O(n²)，实际实现常随机选基准。',
-    ),
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n log n)'),
+      ComplexityEntry('平均', 'O(n log n)'),
+      ComplexityEntry('最差', 'O(n²)'),
+      ComplexityEntry('空间', 'O(log n)'),
+      ComplexityEntry('稳定', '否'),
+    ], note: '本演示采用取末尾元素为基准的 Lomuto 分区；已排序数组会退化为 O(n²)，实际实现常随机选基准。'),
     buildFrames: _quickSort,
   ),
   'heap-sort': SortSpec(
@@ -690,16 +655,13 @@ final Map<String, SortSpec> kSortSpecs = <String, SortSpec>{
       '  堆范围缩小，siftDown(0, end-1)',
       '排序完成',
     ],
-    complexity: const ComplexityInfo(
-      [
-        ComplexityEntry('最佳', 'O(n log n)'),
-        ComplexityEntry('平均', 'O(n log n)'),
-        ComplexityEntry('最差', 'O(n log n)'),
-        ComplexityEntry('空间', 'O(1)'),
-        ComplexityEntry('稳定', '否'),
-      ],
-      note: '建堆 O(n)，之后 n 次取堆顶各 O(log n)；原地排序且最坏情况有保证，缺点是不稳定、缓存局部性略差。',
-    ),
+    complexity: const ComplexityInfo([
+      ComplexityEntry('最佳', 'O(n log n)'),
+      ComplexityEntry('平均', 'O(n log n)'),
+      ComplexityEntry('最差', 'O(n log n)'),
+      ComplexityEntry('空间', 'O(1)'),
+      ComplexityEntry('稳定', '否'),
+    ], note: '建堆 O(n)，之后 n 次取堆顶各 O(log n)；原地排序且最坏情况有保证，缺点是不稳定、缓存局部性略差。'),
     buildFrames: _heapSort,
   ),
 };

@@ -100,11 +100,7 @@ class StepPlayer extends ChangeNotifier {
   }
 
   /// 在帧列表末尾追加新帧后调用：定位到追加前的最后一帧并向后播放。
-  void appendFrom(
-    int previousTotal,
-    int newTotal, {
-    bool autoPlay = true,
-  }) {
+  void appendFrom(int previousTotal, int newTotal, {bool autoPlay = true}) {
     _stopTimer();
     _totalFrames = newTotal < 0 ? 0 : newTotal;
     if (_totalFrames == 0) {

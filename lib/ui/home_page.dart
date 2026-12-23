@@ -102,10 +102,8 @@ class _HomePageState extends State<HomePage> {
       onGenerateRoute: (routeSettings) {
         return MaterialPageRoute<void>(
           settings: routeSettings,
-          builder: (_) => DemosListPage(
-            settings: widget.settings,
-            onOpenDemo: _openDemo,
-          ),
+          builder: (_) =>
+              DemosListPage(settings: widget.settings, onOpenDemo: _openDemo),
         );
       },
     );
@@ -117,7 +115,7 @@ class _HomePageState extends State<HomePage> {
       listenable: _listenable,
       builder: (context, _) {
         final wide = MediaQuery.sizeOf(context).width >= 900;
-        const items = <_NavItem>[
+        final items = <_NavItem>[
           _NavItem(
             icon: Icons.play_circle_outline_rounded,
             selectedIcon: Icons.play_circle_fill_rounded,
@@ -342,7 +340,11 @@ class _RailButton extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(selected ? item.selectedIcon : item.icon, size: 22, color: color),
+                Icon(
+                  selected ? item.selectedIcon : item.icon,
+                  size: 22,
+                  color: color,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   item.label,
@@ -589,7 +591,7 @@ class _CategoryFilterBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 8),
               child: _CategoryChip(
-                label: category.label,
+                label: category.localizedLabel,
                 icon: category.icon,
                 selected: selected == category,
                 onTap: () => onSelect(category),
@@ -782,9 +784,7 @@ class _DemoCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: accent.withValues(alpha: 0.35),
-                      ),
+                      border: Border.all(color: accent.withValues(alpha: 0.35)),
                     ),
                     child: Icon(demo.icon, size: 18, color: accent),
                   ),
@@ -797,7 +797,7 @@ class _DemoCard extends StatelessWidget {
                           children: [
                             Flexible(
                               child: Text(
-                                demo.name,
+                                S.content('demo.name.${demo.id}', demo.name),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -818,7 +818,7 @@ class _DemoCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: Text(
-                                demo.category.label,
+                                demo.category.localizedLabel,
                                 style: TextStyle(
                                   color: accent,
                                   fontSize: 9,
@@ -830,7 +830,7 @@ class _DemoCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          demo.tagline,
+                          S.content('demo.tagline.${demo.id}', demo.tagline),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -853,9 +853,7 @@ class _DemoCard extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     iconSize: 17,
                     icon: Icon(
-                      pinned
-                          ? Icons.push_pin_rounded
-                          : Icons.push_pin_outlined,
+                      pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
                       color: pinned ? accent : AppColors.textSecondary,
                     ),
                   ),
@@ -865,7 +863,7 @@ class _DemoCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: Text(
-                  demo.description,
+                  S.content('demo.description.${demo.id}', demo.description),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

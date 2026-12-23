@@ -7,6 +7,7 @@ import '../../../state/settings_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
+import '../../../l10n/app_strings.dart';
 
 class StackFrame {
   const StackFrame({
@@ -51,15 +52,12 @@ class _StackPageState extends State<StackPage> with AppAppearanceAware {
     'peek(stack) = stack[-1]    // 查看栈顶',
   ];
 
-  static const _complexity = ComplexityInfo(
-    [
-      ComplexityEntry('入栈 push', 'O(1)'),
-      ComplexityEntry('出栈 pop', 'O(1)'),
-      ComplexityEntry('查看栈顶 peek', 'O(1)'),
-      ComplexityEntry('空间', 'O(n)'),
-    ],
-    note: '栈是后进先出（LIFO）的线性结构，只在栈顶进行压入与弹出；用数组或链表实现时单次操作均为常数时间。',
-  );
+  static const _complexity = ComplexityInfo([
+    ComplexityEntry('入栈 push', 'O(1)'),
+    ComplexityEntry('出栈 pop', 'O(1)'),
+    ComplexityEntry('查看栈顶 peek', 'O(1)'),
+    ComplexityEntry('空间', 'O(n)'),
+  ], note: '栈是后进先出（LIFO）的线性结构，只在栈顶进行压入与弹出；用数组或链表实现时单次操作均为常数时间。');
 
   final Random _random = Random();
   late final StepPlayer _player = StepPlayer(
@@ -118,8 +116,7 @@ class _StackPageState extends State<StackPage> with AppAppearanceAware {
         pushes: base.pushes + 1,
         pops: base.pops,
         codeLine: 1,
-        note:
-            '压入 $parsed：栈顶指针上移到位置 $topIndex，size = ${nextItems.length}',
+        note: '压入 $parsed：栈顶指针上移到位置 $topIndex，size = ${nextItems.length}',
       );
     });
   }
@@ -161,10 +158,10 @@ class _StackPageState extends State<StackPage> with AppAppearanceAware {
         final frame = _frames[index];
         final top = frame.items.isEmpty ? '—' : '${frame.items.last}';
         return DemoPageScaffold(
-          title: '堆栈可视化',
+          title: S.content('demo.name.stack', '堆栈可视化'),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.vertical_align_top_rounded,
               trailing: Text(
                 'size = ${frame.items.length}',
@@ -202,7 +199,7 @@ class _StackPageState extends State<StackPage> with AppAppearanceAware {
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '操作',
+              title: S.operations,
               icon: Icons.touch_app_rounded,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -276,10 +273,9 @@ class _StackPageState extends State<StackPage> with AppAppearanceAware {
             const SizedBox(height: 12),
             const ComplexityCard(info: _complexity),
             const SizedBox(height: 12),
-            const AlgorithmIntroCard(
-              title: '关于堆栈',
-              text:
-                  '堆栈只允许在栈顶进行压入（push）与弹出（pop），遵循后进先出（LIFO）原则。常用场景包括函数调用栈、表达式求值、括号匹配与撤销操作等。',
+            AlgorithmIntroCard(
+              title: S.aboutTitle(S.content('demo.name.stack', '堆栈')),
+              text: '堆栈只允许在栈顶进行压入（push）与弹出（pop），遵循后进先出（LIFO）原则。常用场景包括函数调用栈、表达式求值、括号匹配与撤销操作等。',
             ),
           ],
         );
@@ -335,9 +331,7 @@ class _StackView extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surfaceHigh.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: AppColors.outline.withValues(alpha: 0.7),
-            ),
+            border: Border.all(color: AppColors.outline.withValues(alpha: 0.7)),
           ),
           child: Text(
             '空栈',
@@ -358,7 +352,9 @@ class _StackView extends StatelessWidget {
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 230),
-            child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: children)),
+            child: Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: children),
+            ),
           ),
         ),
       ),
@@ -436,4 +432,3 @@ class _StackItem extends StatelessWidget {
     );
   }
 }
-

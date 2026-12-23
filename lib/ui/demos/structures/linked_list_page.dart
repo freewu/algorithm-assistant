@@ -7,6 +7,7 @@ import '../../../state/settings_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
+import '../../../l10n/app_strings.dart';
 
 class LinkedListFrame {
   const LinkedListFrame({
@@ -280,10 +281,10 @@ class _LinkedListPageState extends State<LinkedListPage>
         final head = frame.values.isEmpty ? 'null' : '${frame.values.first}';
         final tail = frame.values.isEmpty ? 'null' : '${frame.values.last}';
         return DemoPageScaffold(
-          title: '链表可视化',
+          title: S.content('demo.name.linked-list', '链表可视化'),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.link_rounded,
               trailing: Text(
                 'nodes = ${frame.values.length}',
@@ -322,7 +323,7 @@ class _LinkedListPageState extends State<LinkedListPage>
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '操作',
+              title: S.operations,
               icon: Icons.touch_app_rounded,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -406,10 +407,9 @@ class _LinkedListPageState extends State<LinkedListPage>
             const SizedBox(height: 12),
             const ComplexityCard(info: _complexity),
             const SizedBox(height: 12),
-            const AlgorithmIntroCard(
-              title: '关于链表',
-              text:
-                  '链表由一系列节点组成，每个节点保存数据与指向下一个节点的 next 指针，节点在内存中不必连续。头插与已知位置插入为 O(1)，但按值查找或删除需要从头沿指针遍历，时间为 O(n)。',
+            AlgorithmIntroCard(
+              title: S.aboutTitle(S.content('demo.name.linked-list', '链表')),
+              text: '链表由一系列节点组成，每个节点保存数据与指向下一个节点的 next 指针，节点在内存中不必连续。头插与已知位置插入为 O(1)，但按值查找或删除需要从头沿指针遍历，时间为 O(n)。',
             ),
           ],
         );

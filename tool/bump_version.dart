@@ -11,9 +11,7 @@ void main(List<String> args) {
     exit(64);
   }
   final input = args.single.trim();
-  final match = RegExp(
-    r'^(\d+\.\d+\.\d+)(?:\+(\d+))?$',
-  ).firstMatch(input);
+  final match = RegExp(r'^(\d+\.\d+\.\d+)(?:\+(\d+))?$').firstMatch(input);
   if (match == null) {
     stderr.writeln('版本号格式无效: $input（应为 x.y.z 或 x.y.z+build）');
     exit(64);
@@ -37,7 +35,9 @@ void main(List<String> args) {
     exit(65);
   }
   final currentBuild = int.parse(current.group(2)!);
-  final build = explicitBuild == null ? currentBuild + 1 : int.parse(explicitBuild);
+  final build = explicitBuild == null
+      ? currentBuild + 1
+      : int.parse(explicitBuild);
   final fullVersion = '$semantic+$build';
 
   final updatedPubspec = pubspec.replaceFirst(
@@ -49,15 +49,16 @@ void main(List<String> args) {
   final uiKitFile = File('lib/ui/widgets/ui_kit.dart');
   if (uiKitFile.existsSync()) {
     final source = uiKitFile.readAsStringSync();
-    final appVersionPattern = RegExp(
-      r"const String kAppVersion = '[^']*';",
-    );
+    final appVersionPattern = RegExp(r"const String kAppVersion = '[^']*';");
     if (!appVersionPattern.hasMatch(source)) {
       stderr.writeln('lib/ui/widgets/ui_kit.dart 中未找到 kAppVersion');
       exit(65);
     }
     uiKitFile.writeAsStringSync(
-      source.replaceFirst(appVersionPattern, "const String kAppVersion = '$semantic';"),
+      source.replaceFirst(
+        appVersionPattern,
+        "const String kAppVersion = '$semantic';",
+      ),
     );
   } else {
     stderr.writeln('未找到 lib/ui/widgets/ui_kit.dart');

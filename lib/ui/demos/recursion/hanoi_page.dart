@@ -5,6 +5,7 @@ import '../../../state/settings_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
+import '../../../l10n/app_strings.dart';
 
 class HanoiFrame {
   const HanoiFrame({
@@ -88,8 +89,7 @@ class _HanoiPageState extends State<HanoiPage> with AppAppearanceAware {
         rods: rods.map(List<int>.of).toList(),
         moves: 0,
         codeLine: 0,
-        note:
-            '初始状态：$n 个圆盘按“小盘在上”叠在 A 柱。目标把它们全部移到 C 柱，最少需要 ${(1 << n) - 1} 步。',
+        note: '初始状态：$n 个圆盘按“小盘在上”叠在 A 柱。目标把它们全部移到 C 柱，最少需要 ${(1 << n) - 1} 步。',
       ),
     ];
     var moves = 0;
@@ -146,10 +146,10 @@ class _HanoiPageState extends State<HanoiPage> with AppAppearanceAware {
         final frame = _frames[index];
         final minMoves = (1 << _disks) - 1;
         return DemoPageScaffold(
-          title: '汉诺塔可视化',
+          title: S.content('demo.name.hanoi', '汉诺塔可视化'),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.layers_outlined,
               trailing: Text(
                 'n = $_disks',
@@ -188,7 +188,7 @@ class _HanoiPageState extends State<HanoiPage> with AppAppearanceAware {
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '控制',
+              title: S.controls,
               icon: Icons.tune_rounded,
               child: PlaybackBar(
                 isPlaying: _player.isPlaying,
@@ -221,10 +221,9 @@ class _HanoiPageState extends State<HanoiPage> with AppAppearanceAware {
             const SizedBox(height: 12),
             const ComplexityCard(info: _complexity),
             const SizedBox(height: 12),
-            const AlgorithmIntroCard(
-              title: '关于汉诺塔',
-              text:
-                  '汉诺塔源于印度古老传说：要把套在 A 柱上的 n 个大小不同的圆盘移到 C 柱，每次只能移动一个圆盘，且任何时候小盘都不能放在大盘之上。递归思路是先把上面 n-1 个盘借助目标柱移到辅助柱，移动最大的盘到目标柱，再把 n-1 个盘移到目标柱。',
+            AlgorithmIntroCard(
+              title: S.aboutTitle(S.content('demo.name.hanoi', '汉诺塔')),
+              text: '汉诺塔源于印度古老传说：要把套在 A 柱上的 n 个大小不同的圆盘移到 C 柱，每次只能移动一个圆盘，且任何时候小盘都不能放在大盘之上。递归思路是先把上面 n-1 个盘借助目标柱移到辅助柱，移动最大的盘到目标柱，再把 n-1 个盘移到目标柱。',
             ),
           ],
         );

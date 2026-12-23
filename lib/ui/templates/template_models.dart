@@ -26,8 +26,7 @@ class CodeTemplate {
 
   String codeFor(String language) => codes[language] ?? codes.values.first;
 
-  int lineCountFor(String language) =>
-      codeFor(language).split('\n').length;
+  int lineCountFor(String language) => codeFor(language).split('\n').length;
 }
 
 /// 模板库：常用算法的多语言参考实现。
@@ -208,7 +207,8 @@ void mergeSort(vector<int>& a, vector<int>& tmp, int lo, int hi) {
     res.extend(left[i:])
     res.extend(right[j:])
     return res''',
-      'java': r'''public static void mergeSort(int[] a, int[] tmp, int lo, int hi) {
+      'java':
+          r'''public static void mergeSort(int[] a, int[] tmp, int lo, int hi) {
     if (hi - lo <= 1) return;
     int mid = (lo + hi) >>> 1;
     mergeSort(a, tmp, lo, mid);
@@ -706,7 +706,8 @@ void hanoi(int n, char from, char aux, char to) {
     hanoi(n - 1, source, target, aux)
     print(f"move disk {n}: {source} -> {target}")
     hanoi(n - 1, aux, source, target)''',
-      'java': r'''public static void hanoi(int n, char from, char aux, char to) {
+      'java':
+          r'''public static void hanoi(int n, char from, char aux, char to) {
     if (n == 0) return;
     hanoi(n - 1, from, to, aux);
     System.out.println("move disk " + n + ": " + from + " -> " + to);

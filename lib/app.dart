@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'l10n/app_language.dart';
 import 'l10n/app_strings.dart';
 import 'state/app_appearance.dart';
+import 'services/tray_service.dart';
 import 'state/settings_controller.dart';
 import 'theme/app_theme.dart';
 import 'ui/home_page.dart';
@@ -12,6 +15,7 @@ class AlgorithmAssistantApp extends StatefulWidget {
     this.settings,
     this.initialTab = 0,
     this.initialDemo,
+    this.initialLanguage,
   });
 
   final SettingsController? settings;
@@ -21,6 +25,9 @@ class AlgorithmAssistantApp extends StatefulWidget {
 
   /// Web 深链参数 `?demo=bubble-sort`，启动时直接打开对应演示。
   final String? initialDemo;
+
+  /// 深链参数 `?lang=en`，启动时覆盖已保存的语言。
+  final AppLanguage? initialLanguage;
 
   @override
   State<AlgorithmAssistantApp> createState() => _AlgorithmAssistantAppState();
@@ -33,7 +40,9 @@ class _AlgorithmAssistantAppState extends State<AlgorithmAssistantApp>
   late final bool _ownsSettings = widget.settings == null;
 
   AppThemeMode? _appliedThemeMode;
-  bool _themeChangePending = false;
+  AppLanguage? _appliedLanguage;
+  bool _appearanceChangePending = false;
+  late final AppTray _tray;
 
   @override
   void initState() {
@@ -41,13 +50,18 @@ class _AlgorithmAssistantAppState extends State<AlgorithmAssistantApp>
     WidgetsBinding.instance.addObserver(this);
     currentSettings = _settings;
     _settings.addListener(_onSettingsChanged);
+    if (widget.initialLanguage != null) {
+      _settings.language = widget.initialLanguage!;
+    }
     _syncGlobals();
+    _tray = AppTray(_settings)..init();
     _settings.load();
   }
 
   @override
   void dispose() {
     _settings.removeListener(_onSettingsChanged);
+    _tray.dispose();
     WidgetsBinding.instance.removeObserver(this);
     if (currentSettings == _settings) currentSettings = null;
     if (_ownsSettings) _settings.dispose();
@@ -68,17 +82,22 @@ class _AlgorithmAssistantAppState extends State<AlgorithmAssistantApp>
     final palette = _settings.paletteFor(
       WidgetsBinding.instance.platformDispatcher.platformBrightness,
     );
-    final applied = _appliedThemeMode;
-    if (applied != null && applied != _settings.themeMode) {
-      _themeChangePending = true;
+    final appliedTheme = _appliedThemeMode;
+    final appliedLanguage = _appliedLanguage;
+    if ((appliedTheme != null && appliedTheme != _settings.themeMode) ||
+        (appliedLanguage != null && appliedLanguage != _settings.language)) {
+      _appearanceChangePending = true;
     }
     _appliedThemeMode = _settings.themeMode;
+    _appliedLanguage = _settings.language;
+    applyAppLanguage(_settings.language);
     AppColors.apply(palette);
-    if (_themeChangePending && mounted) {
+    _tray.sync();
+    if (_appearanceChangePending && mounted) {
       // 在 build 之外通知，避免构建期间改 notifier。
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!_themeChangePending) return;
-        _themeChangePending = false;
+        if (!_appearanceChangePending) return;
+        _appearanceChangePending = false;
         appAppearanceRevision.value++;
       });
     }
@@ -90,6 +109,8 @@ class _AlgorithmAssistantAppState extends State<AlgorithmAssistantApp>
       WidgetsBinding.instance.platformDispatcher.platformBrightness,
     );
     _appliedThemeMode = _settings.themeMode;
+    _appliedLanguage = _settings.language;
+    applyAppLanguage(_settings.language);
     AppColors.apply(palette);
   }
 
@@ -98,12 +119,22 @@ class _AlgorithmAssistantAppState extends State<AlgorithmAssistantApp>
     final palette = _settings.paletteFor(
       WidgetsBinding.instance.platformDispatcher.platformBrightness,
     );
+    applyAppLanguage(_settings.language);
     AppColors.apply(palette);
 
     return MaterialApp(
       title: S.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.of(palette),
+      locale: _settings.language.locale,
+      supportedLocales: [
+        for (final language in AppLanguage.values) language.locale,
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: HomePage(
         settings: _settings,
         initialTab: widget.initialTab,

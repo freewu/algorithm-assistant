@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../demos/algorithm_info.dart';
 import '../demos/demo_catalog.dart';
 import '../widgets/ui_kit.dart';
+import 'code_highlighter.dart';
 import 'template_models.dart';
 
 /// 「模板」页：多语言算法代码模板，可搜索、复制并跳转对应演示。
@@ -42,13 +43,23 @@ class _TemplatesPageState extends State<TemplatesPage> {
   List<CodeTemplate> get _filtered {
     final query = _query.trim().toLowerCase();
     if (query.isEmpty) return kCodeTemplates;
-    return kCodeTemplates.where((template) {
-      return template.title.toLowerCase().contains(query) ||
-          template.english.toLowerCase().contains(query) ||
-          template.summary.toLowerCase().contains(query) ||
-          template.id.contains(query) ||
-          template.category.label.toLowerCase().contains(query);
-    }).toList(growable: false);
+    return kCodeTemplates
+        .where((template) {
+          final title = S.content(
+            'template.title.${template.id}',
+            template.title,
+          );
+          final summary = S.content(
+            'template.summary.${template.id}',
+            template.summary,
+          );
+          return title.toLowerCase().contains(query) ||
+              template.english.toLowerCase().contains(query) ||
+              summary.toLowerCase().contains(query) ||
+              template.id.contains(query) ||
+              template.category.localizedLabel.toLowerCase().contains(query);
+        })
+        .toList(growable: false);
   }
 
   void _openDemo(String demoId) {
@@ -149,8 +160,8 @@ class _TemplatesPageState extends State<TemplatesPage> {
                             label: S.templatesLanguage,
                             value: language,
                             items: SettingsController.templateLanguages,
-                            labelOf: SettingsController
-                                .labelForTemplateLanguage,
+                            labelOf:
+                                SettingsController.labelForTemplateLanguage,
                             onChanged: settings.setTemplateLanguage,
                           ),
                         ),
@@ -265,13 +276,14 @@ class _TemplateCard extends StatelessWidget {
     final code = template.codeFor(language);
     return PanelCard(
       padding: const EdgeInsets.all(13),
-      title: '${template.title} · ${template.english}',
+      title:
+          '${S.content('template.title.${template.id}', template.title)} · ${template.english}',
       icon: template.category.icon,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            template.summary,
+            S.content('template.summary.${template.id}', template.summary),
             style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
@@ -285,10 +297,7 @@ class _TemplateCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceHigh,
                   borderRadius: BorderRadius.circular(7),
@@ -306,7 +315,7 @@ class _TemplateCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      template.category.label,
+                      template.category.localizedLabel,
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 10.5,
@@ -358,7 +367,7 @@ class _TemplateCard extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.copy_rounded, size: 14),
-                label: const Text(S.templatesCopy),
+                label: Text(S.templatesCopy),
               ),
               if (onOpenDemo != null)
                 OutlinedButton.icon(
@@ -381,7 +390,7 @@ class _TemplateCard extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.play_circle_outline_rounded, size: 15),
-                  label: const Text(S.templatesOpenDemo),
+                  label: Text(S.templatesOpenDemo),
                 ),
             ],
           ),
@@ -399,8 +408,9 @@ class _TemplateCard extends StatelessWidget {
               ),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: Text(
-                  code,
+                child: HighlightedCode(
+                  code: code,
+                  language: language,
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 11.5,

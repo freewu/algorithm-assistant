@@ -16,7 +16,11 @@ import 'structures/linked_list_page.dart';
 import 'structures/queue_page.dart';
 import 'structures/stack_page.dart';
 
-AlgorithmInfo _sortDemo(String id, {required IconData icon, required DemoAccent accent}) {
+AlgorithmInfo _sortDemo(
+  String id, {
+  required IconData icon,
+  required DemoAccent accent,
+}) {
   final spec = kSortSpecs[id]!;
   return AlgorithmInfo(
     id: spec.id,
@@ -39,7 +43,11 @@ AlgorithmInfo _sortDemo(String id, {required IconData icon, required DemoAccent 
   );
 }
 
-AlgorithmInfo _searchDemo(String id, {required IconData icon, required DemoAccent accent}) {
+AlgorithmInfo _searchDemo(
+  String id, {
+  required IconData icon,
+  required DemoAccent accent,
+}) {
   final spec = kSearchSpecs[id]!;
   return AlgorithmInfo(
     id: spec.id,
@@ -58,7 +66,11 @@ AlgorithmInfo _searchDemo(String id, {required IconData icon, required DemoAccen
   );
 }
 
-AlgorithmInfo _pathDemo(String id, {required IconData icon, required DemoAccent accent}) {
+AlgorithmInfo _pathDemo(
+  String id, {
+  required IconData icon,
+  required DemoAccent accent,
+}) {
   final spec = kPathSpecs[id]!;
   return AlgorithmInfo(
     id: spec.id,
@@ -102,11 +114,7 @@ final List<AlgorithmInfo> kDemos = <AlgorithmInfo>[
     icon: Icons.call_merge_rounded,
     accent: DemoAccent.violet,
   ),
-  _sortDemo(
-    'quick-sort',
-    icon: Icons.bolt_rounded,
-    accent: DemoAccent.orange,
-  ),
+  _sortDemo('quick-sort', icon: Icons.bolt_rounded, accent: DemoAccent.orange),
   _sortDemo(
     'heap-sort',
     icon: Icons.stacked_bar_chart_rounded,
@@ -215,21 +223,9 @@ final List<AlgorithmInfo> kDemos = <AlgorithmInfo>[
     builder: (_) => const KnapsackPage(),
   ),
   // 图与路径
-  _pathDemo(
-    'dijkstra',
-    icon: Icons.route_rounded,
-    accent: DemoAccent.primary,
-  ),
-  _pathDemo(
-    'astar',
-    icon: Icons.near_me_rounded,
-    accent: DemoAccent.tertiary,
-  ),
-  _pathDemo(
-    'bfs',
-    icon: Icons.waves_rounded,
-    accent: DemoAccent.secondary,
-  ),
+  _pathDemo('dijkstra', icon: Icons.route_rounded, accent: DemoAccent.primary),
+  _pathDemo('astar', icon: Icons.near_me_rounded, accent: DemoAccent.tertiary),
+  _pathDemo('bfs', icon: Icons.waves_rounded, accent: DemoAccent.secondary),
   _pathDemo(
     'dfs',
     icon: Icons.account_tree_outlined,

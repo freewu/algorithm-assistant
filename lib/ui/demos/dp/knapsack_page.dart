@@ -7,6 +7,7 @@ import '../../../state/settings_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
+import '../../../l10n/app_strings.dart';
 
 class KnapsackItem {
   const KnapsackItem({
@@ -61,8 +62,7 @@ class KnapsackPage extends StatefulWidget {
   State<KnapsackPage> createState() => _KnapsackPageState();
 }
 
-class _KnapsackPageState extends State<KnapsackPage>
-    with AppAppearanceAware {
+class _KnapsackPageState extends State<KnapsackPage> with AppAppearanceAware {
   static const _pseudo = <String>[
     'dp[0][w] = 0, dp[i][0] = 0   // 边界：没有物品或容量为 0',
     'for i = 1..n:                 // 逐个考虑第 i 件物品',
@@ -144,8 +144,7 @@ class _KnapsackPageState extends State<KnapsackPage>
         capacity: capacity,
         selected: const <int>{},
         codeLine: 0,
-        note:
-            '边界初始化：dp[0][w] = 0（没有物品），dp[i][0] = 0（容量为 0）。其余格子待填。',
+        note: '边界初始化：dp[0][w] = 0（没有物品），dp[i][0] = 0（容量为 0）。其余格子待填。',
       ),
     ];
 
@@ -204,7 +203,8 @@ class _KnapsackPageState extends State<KnapsackPage>
         col: w,
         traceback: true,
         codeLine: 6,
-        note: '填表完成，最大价值 dp[$n][$capacity] = ${dp[n][capacity]}。从右下角开始回溯，还原选中的物品。',
+        note:
+            '填表完成，最大价值 dp[$n][$capacity] = ${dp[n][capacity]}。从右下角开始回溯，还原选中的物品。',
       ),
     );
     while (i > 0 && w > 0) {
@@ -323,10 +323,10 @@ class _KnapsackPageState extends State<KnapsackPage>
         );
         final showTraceStats = frame.traceback;
         return DemoPageScaffold(
-          title: '背包可视化',
+          title: S.content('demo.name.knapsack', '背包可视化'),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.grid_view_rounded,
               trailing: Text(
                 'n = $n · W = ${frame.capacity}',
@@ -377,7 +377,7 @@ class _KnapsackPageState extends State<KnapsackPage>
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '控制',
+              title: S.controls,
               icon: Icons.tune_rounded,
               child: PlaybackBar(
                 isPlaying: _player.isPlaying,
@@ -427,10 +427,9 @@ class _KnapsackPageState extends State<KnapsackPage>
             const SizedBox(height: 12),
             const ComplexityCard(info: _complexity),
             const SizedBox(height: 12),
-            const AlgorithmIntroCard(
-              title: '关于 0/1 背包',
-              text:
-                  '给定若干物品，每件物品有重量和价值，背包容量有限，每件物品最多选一次，求能装入背包的最大总价值。动态规划用 dp[i][w] 记录前 i 件物品在容量 w 下的最优值，按行逐格填写表格，答案位于右下角 dp[n][W]；再从右下角逆向回溯，即可得到具体选择了哪些物品。',
+            AlgorithmIntroCard(
+              title: S.aboutTitle(S.content('demo.name.knapsack', '0/1 背包')),
+              text: '给定若干物品，每件物品有重量和价值，背包容量有限，每件物品最多选一次，求能装入背包的最大总价值。动态规划用 dp[i][w] 记录前 i 件物品在容量 w 下的最优值，按行逐格填写表格，答案位于右下角 dp[n][W]；再从右下角逆向回溯，即可得到具体选择了哪些物品。',
             ),
           ],
         );
@@ -691,7 +690,8 @@ class _DpCell extends StatelessWidget {
             : Colors.transparent,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: accent ??
+          color:
+              accent ??
               (value >= 0
                   ? AppColors.outline.withValues(alpha: 0.55)
                   : AppColors.outline.withValues(alpha: 0.28)),

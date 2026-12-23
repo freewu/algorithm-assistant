@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_strings.dart';
 import '../../../theme/app_theme.dart';
+import '../../templates/code_highlighter.dart';
 
 /// 演示页统一外壳：AppBar + 居中滚动内容区。
 class DemoPageScaffold extends StatelessWidget {
@@ -98,7 +99,10 @@ class PlaybackBar extends StatelessWidget {
       children: [
         FilledButton.icon(
           onPressed: canPlay ? onPlayPause : null,
-          icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 18),
+          icon: Icon(
+            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+            size: 18,
+          ),
           label: Text(isPlaying ? S.pause : S.play),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.primary,
@@ -141,10 +145,7 @@ class PlaybackBar extends StatelessWidget {
               ),
             ),
           ),
-        _SpeedControl(
-          speed: speed,
-          onChanged: onSpeedChanged,
-        ),
+        _SpeedControl(speed: speed, onChanged: onSpeedChanged),
         ?extra,
       ],
     );
@@ -311,17 +312,17 @@ class PseudoCodeCard extends StatelessWidget {
     super.key,
     required this.lines,
     this.activeLine,
-    this.title = S.pseudoCode,
+    this.title,
   });
 
   final List<String> lines;
   final int? activeLine;
-  final String title;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
     return DemoCard(
-      title: title,
+      title: title ?? S.pseudoCode,
       icon: Icons.code_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -358,8 +359,10 @@ class PseudoCodeCard extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Text(
-                      lines[i],
+                    child: Text.rich(
+                      TextSpan(
+                        children: highlightCodeSpans(lines[i], 'pseudo'),
+                      ),
                       style: TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 12,
@@ -609,10 +612,7 @@ class LegendRow extends StatelessWidget {
               const SizedBox(width: 5),
               Text(
                 item.$2,
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
               ),
             ],
           ),
@@ -623,7 +623,11 @@ class LegendRow extends StatelessWidget {
 
 /// 底部说明卡片。
 class AlgorithmIntroCard extends StatelessWidget {
-  const AlgorithmIntroCard({super.key, required this.title, required this.text});
+  const AlgorithmIntroCard({
+    super.key,
+    required this.title,
+    required this.text,
+  });
 
   final String title;
   final String text;
@@ -677,12 +681,7 @@ class DemoEmptyHint extends StatelessWidget {
 
 /// 演示页说明条（步骤说明 / 提示信息）。
 class DemoNoteBox extends StatelessWidget {
-  const DemoNoteBox({
-    super.key,
-    required this.text,
-    this.accent,
-    this.icon,
-  });
+  const DemoNoteBox({super.key, required this.text, this.accent, this.icon});
 
   final String text;
   final Color? accent;

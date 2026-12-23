@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../core/step_player.dart';
 import '../widgets/demo_kit.dart';
 import 'pathfinding_models.dart';
+import '../../../l10n/app_strings.dart';
 
 enum _DragMode { none, draw, erase, start, end }
 
@@ -189,7 +190,8 @@ class _PathfindingPageState extends State<PathfindingPage>
     }
     final cur = _manualPath.last;
     final distance =
-        (cur % _cols - cell % _cols).abs() + (cur ~/ _cols - cell ~/ _cols).abs();
+        (cur % _cols - cell % _cols).abs() +
+        (cur ~/ _cols - cell ~/ _cols).abs();
     if (distance != 1) return;
     setState(() {
       _manualPath.add(cell);
@@ -329,15 +331,13 @@ class _PathfindingPageState extends State<PathfindingPage>
         final activeLine = _handMode ? 0 : frame.codeLine;
 
         return DemoPageScaffold(
-          title: spec.name,
+          title: S.content('demo.name.${spec.id}', spec.name),
           children: [
             DemoCard(
-              title: '可视化',
+              title: S.visualization,
               icon: Icons.route_rounded,
               trailing: Text(
-                _handMode
-                    ? '$_rows × $_cols · 手解'
-                    : '$_rows × $_cols',
+                _handMode ? '$_rows × $_cols · 手解' : '$_rows × $_cols',
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11.5,
@@ -405,7 +405,7 @@ class _PathfindingPageState extends State<PathfindingPage>
             ),
             const SizedBox(height: 12),
             DemoCard(
-              title: '控制',
+              title: S.controls,
               icon: Icons.tune_rounded,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -455,9 +455,7 @@ class _PathfindingPageState extends State<PathfindingPage>
                   ] else
                     PlaybackBar(
                       isPlaying: _player.isPlaying,
-                      canPlay: _framesReady
-                          ? _player.totalFrames > 1
-                          : true,
+                      canPlay: _framesReady ? _player.totalFrames > 1 : true,
                       canStepForward: _framesReady
                           ? _player.canStepForward
                           : true,
@@ -495,7 +493,7 @@ class _PathfindingPageState extends State<PathfindingPage>
             ComplexityCard(info: spec.complexity),
             const SizedBox(height: 12),
             AlgorithmIntroCard(
-              title: '关于 ${spec.name}',
+              title: S.aboutTitle(S.content('demo.name.${spec.id}', spec.name)),
               text: '${spec.tagline}。\n\n${spec.description}',
             ),
           ],
