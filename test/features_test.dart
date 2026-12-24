@@ -519,11 +519,12 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('demos-search-field')).hitTestable(),
-      findsNothing,
-    );
-    expect(countFinder.hitTestable(), findsNothing);
+    // 搜索框、分类下拉与数量固定在顶部，不随列表滚动移动
+    expect(search.hitTestable(), findsOneWidget);
+    expect(select.hitTestable(), findsOneWidget);
+    expect(countFinder.hitTestable(), findsOneWidget);
+    expect(tester.getRect(search).top, closeTo(searchRect.top, 0.01));
+    expect(tester.getRect(countFinder).right, closeTo(selectRect.right, 0.5));
     await tester.drag(find.byType(ListView), const Offset(0, 300));
     await tester.pumpAndSettle();
     expect(search.hitTestable(), findsOneWidget);

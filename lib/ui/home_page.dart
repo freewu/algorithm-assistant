@@ -508,89 +508,101 @@ class _DemosListPageState extends State<DemosListPage> {
           ),
           body: SafeArea(
             top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SearchCategoryBar(
-                  searchFieldKey: const ValueKey('demos-search-field'),
-                  categoryKey: const ValueKey('demos-category-select'),
-                  controller: _searchController,
-                  query: _query,
-                  hintText: S.demosSearchHint,
-                  onQueryChanged: (value) => setState(() => _query = value),
-                  selectedCategory: _category,
-                  onCategoryChanged: (category) {
-                    setState(() => _category = category);
-                  },
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+                  child: SearchCategoryBar(
+                    searchFieldKey: const ValueKey('demos-search-field'),
+                    categoryKey: const ValueKey('demos-category-select'),
+                    controller: _searchController,
+                    query: _query,
+                    hintText: S.demosSearchHint,
+                    onQueryChanged: (value) => setState(() => _query = value),
+                    selectedCategory: _category,
+                    onCategoryChanged: (category) {
+                      setState(() => _category = category);
+                    },
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    S.demosCount(visible.length),
-                    key: const ValueKey('demos-count'),
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10.5,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      S.demosCount(visible.length),
+                      key: const ValueKey('demos-count'),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10.5,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 10),
-                if (visible.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 48),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.inbox_outlined,
-                          size: 36,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          S.demosEmpty,
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12.5,
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
+                    children: [
+                      if (visible.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 48),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.inbox_outlined,
+                                size: 36,
+                                color: AppColors.textSecondary,
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                S.demosEmpty,
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
+                        )
+                      else ...[
+                        if (pinned.isNotEmpty) ...[
+                          _SectionHeader(
+                            icon: Icons.push_pin_rounded,
+                            title: S.demosPinned,
+                            trailing: S.pinnedCount(
+                              pinned.length,
+                              settings.pinnedLimit,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _DemoGrid(
+                            demos: pinned,
+                            settings: settings,
+                            onOpenDemo: widget.onOpenDemo,
+                            onTogglePin: _togglePin,
+                          ),
+                          const SizedBox(height: 18),
+                        ],
+                        if (others.isNotEmpty) ...[
+                          _SectionHeader(
+                            icon: Icons.grid_view_rounded,
+                            title: S.demosOthers,
+                          ),
+                          const SizedBox(height: 8),
+                          _DemoGrid(
+                            demos: others,
+                            settings: settings,
+                            onOpenDemo: widget.onOpenDemo,
+                            onTogglePin: _togglePin,
+                          ),
+                        ],
                       ],
-                    ),
-                  )
-                else ...[
-                  if (pinned.isNotEmpty) ...[
-                    _SectionHeader(
-                      icon: Icons.push_pin_rounded,
-                      title: S.demosPinned,
-                      trailing: S.pinnedCount(
-                        pinned.length,
-                        settings.pinnedLimit,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    _DemoGrid(
-                      demos: pinned,
-                      settings: settings,
-                      onOpenDemo: widget.onOpenDemo,
-                      onTogglePin: _togglePin,
-                    ),
-                    const SizedBox(height: 18),
-                  ],
-                  if (others.isNotEmpty) ...[
-                    _SectionHeader(
-                      icon: Icons.grid_view_rounded,
-                      title: S.demosOthers,
-                    ),
-                    const SizedBox(height: 8),
-                    _DemoGrid(
-                      demos: others,
-                      settings: settings,
-                      onOpenDemo: widget.onOpenDemo,
-                      onTogglePin: _togglePin,
-                    ),
-                  ],
-                ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
