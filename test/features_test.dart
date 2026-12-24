@@ -585,6 +585,9 @@ void main() {
     expect(searchRect.top, closeTo(selectRect.top, 0.01));
     expect(searchRect.bottom, closeTo(selectRect.bottom, 0.01));
     expect(searchRect.height, closeTo(44, 0.01));
+    final countFinder = find.byKey(const ValueKey('templates-count'));
+    expect(countFinder, findsOneWidget);
+    expect(tester.getRect(countFinder).right, closeTo(selectRect.right, 0.5));
     expect(tester.takeException(), isNull);
 
     await tester.drag(
@@ -592,11 +595,15 @@ void main() {
       const Offset(0, -300),
     );
     await tester.pumpAndSettle();
+    // 搜索框、分类下拉与数量固定在顶部，不随列表滚动移动
     expect(
-      find.byKey(const ValueKey('templates-search-field')),
+      find.byKey(const ValueKey('templates-search-field')).hitTestable(),
       findsOneWidget,
     );
+    expect(select.hitTestable(), findsOneWidget);
+    expect(countFinder.hitTestable(), findsOneWidget);
     expect(tester.getRect(search).top, closeTo(searchRect.top, 0.01));
+    expect(tester.getRect(countFinder).right, closeTo(selectRect.right, 0.5));
 
     await tester.enterText(search, 'Bubble');
     await tester.pumpAndSettle();

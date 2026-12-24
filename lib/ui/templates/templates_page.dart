@@ -155,7 +155,7 @@ class _TemplatesPageState extends State<TemplatesPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
+                      padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
                       child: SearchCategoryBar(
                         searchFieldKey: const ValueKey(
                           'templates-search-field',
@@ -174,6 +174,22 @@ class _TemplatesPageState extends State<TemplatesPage> {
                         },
                       ),
                     ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          S.templatesCount(visible.length),
+                          key: const ValueKey('templates-count'),
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10.5,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Expanded(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
@@ -203,24 +219,7 @@ class _TemplatesPageState extends State<TemplatesPage> {
                                   ],
                                 ),
                               )
-                            else ...[
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      S.templatesCount(visible.length),
-                                      style: TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 11.5,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
+                            else
                               Wrap(
                                 spacing: spacing,
                                 runSpacing: spacing,
@@ -245,7 +244,6 @@ class _TemplatesPageState extends State<TemplatesPage> {
                                     ),
                                 ],
                               ),
-                            ],
                           ],
                         ),
                       ),
