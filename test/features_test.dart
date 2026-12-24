@@ -14,6 +14,7 @@ import 'package:algorithm_assistant/ui/demos/structures/red_black_tree_page.dart
 import 'package:algorithm_assistant/ui/demos/structures/trie_page.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
 import 'package:algorithm_assistant/ui/templates/template_models.dart';
+import 'package:algorithm_assistant/ui/templates/templates_page.dart';
 import 'package:algorithm_assistant/ui/widgets/ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -913,5 +914,25 @@ void main() {
     await tester.pump();
     expect(find.text('请输入有效的整数键'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('模板页在 0 宽度首帧不抛出负宽度异常', (WidgetTester tester) async {
+    AppColors.apply(kDarkPalette);
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 0,
+            height: 844,
+            child: TemplatesPage(settings: settings, onOpenDemo: (_) {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    settings.dispose();
   });
 }

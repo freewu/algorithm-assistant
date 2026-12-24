@@ -144,6 +144,10 @@ class _TemplatesPageState extends State<TemplatesPage> {
             top: false,
             child: LayoutBuilder(
               builder: (context, constraints) {
+                // Android 首帧可能以 0 宽度布局，直接返回空占位，避免计算出负的卡片宽度。
+                if (constraints.maxWidth <= 28) {
+                  return const SizedBox.shrink();
+                }
                 final columns = _columnsFor(constraints.maxWidth - 28);
                 const spacing = 12.0;
                 final itemWidth = columns == 1
