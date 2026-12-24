@@ -16,7 +16,7 @@
 | `just analyze` | 静态检查 |
 | `just test` | 运行测试 |
 | `just check` | 静态检查 + 测试 |
-| `just dev [device]` | 本地开发运行（`just run [device]` 等价）；运行前同步依赖并清理过期增量编译缓存，确保最新提交被重新编译 |
+| `just dev [device]` | 本地开发运行（`just run [device]` 等价）；不传设备时默认编译运行当前系统平台桌面应用（Windows/macOS/Linux），传 Android/iOS 设备时自动使用 `lib/main_mobile.dart`；运行前同步依赖并清理过期增量编译缓存，确保最新提交被重新编译 |
 | `just clean-dev` | 仅清理 Dart 增量编译缓存（保留原生构建产物），强制重新编译最新代码 |
 | `just icons` | 从根目录 `logo.jpg` 重新生成全平台应用图标（需 Python 3 + Pillow） |
 | `just bump <x.y.z>` | 修改版本号（同步 `pubspec.yaml` 与 `kAppVersion`） |

@@ -29,14 +29,15 @@ check: analyze test
 _dev_cache:
     dart tool/prepare_dev_build.dart
 
-# 本地开发运行（可传设备，如：just dev chrome）
+# 本地开发运行：默认编译并运行当前系统平台应用（Windows/macOS/Linux），
+# 也可指定设备（如：just dev chrome / just dev emulator-5554），移动端自动使用 main_mobile.dart
 # 每次运行前同步依赖并清理过期增量编译缓存，确保最新提交一定会被重新编译
 dev device="": deps _dev_cache
-    flutter run {{device}}
+    dart tool/dev_run.dart {{device}}
 
-# 本地运行（与 dev 等价，可传设备，如：just run chrome）
+# 本地运行（与 dev 等价）
 run device="": deps _dev_cache
-    flutter run {{device}}
+    dart tool/dev_run.dart {{device}}
 
 # 清理全部 Dart 增量编译缓存（保留原生构建产物），用于强制重新编译最新代码
 clean-dev:
