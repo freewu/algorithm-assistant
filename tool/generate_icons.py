@@ -9,7 +9,7 @@ from __future__ import annotations
 import io
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "logo.jpg"
@@ -324,6 +324,55 @@ def _painter_quit(draw: ImageDraw.ImageDraw, u: float) -> None:
     draw.line((16 * u, 5 * u, 16 * u, 16 * u), fill=255, width=round(2.6 * u))
 
 
+_CJK_FONT_CANDIDATES = (
+    "C:/Windows/Fonts/msyhbd.ttc",
+    "C:/Windows/Fonts/msyh.ttc",
+    "C:/Windows/Fonts/simhei.ttf",
+    "/System/Library/Fonts/PingFang.ttc",
+    "/System/Library/Fonts/STHeiti Medium.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+)
+_LATIN_FONT_CANDIDATES = (
+    "C:/Windows/Fonts/segoeuib.ttf",
+    "C:/Windows/Fonts/arialbd.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+)
+
+
+def _painter_language_glyph(
+    glyph: str,
+    fallback: str,
+    candidates: tuple[str, ...],
+):
+    def paint(draw: ImageDraw.ImageDraw, u: float) -> None:
+        canvas = 256
+        font = None
+        for candidate in candidates:
+            path = Path(candidate)
+            if not path.exists():
+                continue
+            try:
+                font = ImageFont.truetype(str(path), round(21 * u))
+                break
+            except OSError:
+                continue
+        text = glyph
+        if font is None:
+            text = fallback
+            font = ImageFont.load_default(size=round(13 * u))
+        bbox = draw.textbbox((0, 0), text, font=font)
+        x = (canvas - (bbox[2] - bbox[0])) / 2 - bbox[0]
+        y = (canvas - (bbox[3] - bbox[1])) / 2 - bbox[1]
+        draw.text((x, y), text, fill=255, font=font)
+
+    return paint
+
+
 _mono_menu_icon("show", _painter_eye(False))
 _mono_menu_icon("hide", _painter_eye(True))
 _mono_menu_icon("appearance", _painter_appearance)
@@ -331,6 +380,26 @@ _mono_menu_icon("theme_system", _painter_theme_system)
 _mono_menu_icon("theme_light", _painter_theme_light)
 _mono_menu_icon("theme_dark", _painter_theme_dark)
 _mono_menu_icon("language", _painter_language)
+_mono_menu_icon(
+    "lang_zh_hans",
+    _painter_language_glyph("中", "CN", _CJK_FONT_CANDIDATES),
+)
+_mono_menu_icon(
+    "lang_zh_hant",
+    _painter_language_glyph("繁", "TW", _CJK_FONT_CANDIDATES),
+)
+_mono_menu_icon(
+    "lang_en",
+    _painter_language_glyph("A", "EN", _LATIN_FONT_CANDIDATES),
+)
+_mono_menu_icon(
+    "lang_ja",
+    _painter_language_glyph("あ", "JA", _CJK_FONT_CANDIDATES),
+)
+_mono_menu_icon(
+    "lang_es",
+    _painter_language_glyph("Ñ", "ES", _LATIN_FONT_CANDIDATES),
+)
 _mono_menu_icon("quit", _painter_quit)
 
 print("全部应用图标已生成。")

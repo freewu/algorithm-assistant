@@ -79,10 +79,16 @@ class AppTray {
     final submenus = <Menu>[];
     final items = <MenuItem>[];
 
-    void addItem(MenuItem? item) {
+    void place(Menu target, MenuItem? item, {String? icon}) {
       if (item == null) return;
       items.add(item);
-      menu.addItem(item);
+      target.addItem(item);
+      // Windows 的原生实现只有在菜单项挂到父菜单后才能设置图标，
+      // 因此必须先 addItem，再设置 icon。
+      if (icon != null) {
+        final image = _menuIcon(icon);
+        if (image != null) item.icon = image;
+      }
     }
 
     MenuItem? makeItem({
@@ -90,14 +96,9 @@ class AppTray {
       required VoidCallback onTap,
       MenuItemType type = MenuItemType.normal,
       bool checked = false,
-      String? icon,
     }) {
       final item = MenuItem.createWithLabelAndType(label, type);
       if (item == null) return null;
-      if (icon != null) {
-        final image = _menuIcon(icon);
-        if (image != null) item.icon = image;
-      }
       if (type == MenuItemType.checkbox) {
         item.state = checked ? MenuItemState.checked : MenuItemState.unchecked;
       }
@@ -108,14 +109,13 @@ class AppTray {
     }
 
     final visible = _window?.isVisible ?? true;
-    addItem(
+    place(
+      menu,
       makeItem(
         label: visible ? S.trayHideWindow : S.trayShowWindow,
-        icon: visible
-            ? 'assets/tray/menu_hide.png'
-            : 'assets/tray/menu_show.png',
         onTap: visible ? _hideWindow : _showWindow,
       ),
+      icon: visible ? 'assets/tray/menu_hide.png' : 'assets/tray/menu_show.png',
     );
     menu.addSeparator();
 
@@ -124,31 +124,31 @@ class AppTray {
     if (appearanceMenu != null) {
       submenus.add(appearanceMenu);
       for (final mode in AppThemeMode.values) {
-        final item = makeItem(
-          label: _themeModeLabel(mode),
-          type: MenuItemType.checkbox,
-          checked: settings.themeMode == mode,
+        place(
+          appearanceMenu,
+          makeItem(
+            label: _themeModeLabel(mode),
+            type: MenuItemType.checkbox,
+            checked: settings.themeMode == mode,
+            onTap: () => settings.setThemeMode(mode),
+          ),
           icon: switch (mode) {
             AppThemeMode.system => 'assets/tray/menu_theme_system.png',
             AppThemeMode.light => 'assets/tray/menu_theme_light.png',
             AppThemeMode.dark => 'assets/tray/menu_theme_dark.png',
           },
-          onTap: () => settings.setThemeMode(mode),
         );
-        if (item != null) {
-          items.add(item);
-          appearanceMenu.addItem(item);
-        }
       }
       final parent = makeItem(
         label: S.trayAppearance,
         type: MenuItemType.submenu,
-        icon: 'assets/tray/menu_appearance.png',
         onTap: () {},
       );
       if (parent != null) {
+        // Windows 下先以普通菜单项加入并设置图标，再挂载子菜单，
+        // 这样图标位图会在转成 popup 项时被保留。
+        place(menu, parent, icon: 'assets/tray/menu_appearance.png');
         parent.submenu = appearanceMenu;
-        addItem(parent);
       }
     }
 
@@ -157,37 +157,39 @@ class AppTray {
     if (languageMenu != null) {
       submenus.add(languageMenu);
       for (final language in AppLanguage.values) {
-        final item = makeItem(
-          label: '${language.nativeLabel} (${language.englishLabel})',
-          type: MenuItemType.checkbox,
-          checked: settings.language == language,
-          icon: 'assets/tray/menu_language.png',
-          onTap: () => settings.setLanguage(language),
+        place(
+          languageMenu,
+          makeItem(
+            label: '${language.nativeLabel} (${language.englishLabel})',
+            type: MenuItemType.checkbox,
+            checked: settings.language == language,
+            onTap: () => settings.setLanguage(language),
+          ),
+          icon: switch (language) {
+            AppLanguage.zhHans => 'assets/tray/menu_lang_zh_hans.png',
+            AppLanguage.zhHant => 'assets/tray/menu_lang_zh_hant.png',
+            AppLanguage.en => 'assets/tray/menu_lang_en.png',
+            AppLanguage.ja => 'assets/tray/menu_lang_ja.png',
+            AppLanguage.es => 'assets/tray/menu_lang_es.png',
+          },
         );
-        if (item != null) {
-          items.add(item);
-          languageMenu.addItem(item);
-        }
       }
       final parent = makeItem(
         label: S.trayLanguage,
         type: MenuItemType.submenu,
-        icon: 'assets/tray/menu_language.png',
         onTap: () {},
       );
       if (parent != null) {
+        place(menu, parent, icon: 'assets/tray/menu_language.png');
         parent.submenu = languageMenu;
-        addItem(parent);
       }
     }
 
     menu.addSeparator();
-    addItem(
-      makeItem(
-        label: S.trayQuit,
-        icon: 'assets/tray/menu_quit.png',
-        onTap: _quit,
-      ),
+    place(
+      menu,
+      makeItem(label: S.trayQuit, onTap: _quit),
+      icon: 'assets/tray/menu_quit.png',
     );
 
     _submenus
