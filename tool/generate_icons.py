@@ -199,11 +199,11 @@ for size in (192, 512):
     save_png(icon.convert("RGB"), f"web/icons/Icon-maskable-{size}.png")
 
 # ---------- 桌面托盘 ----------
-for name in ("tray_dark.png", "tray_light.png"):
-    save_png(
-        rounded_tile(64, border=3, radius_ratio=0.2),
-        f"assets/tray/{name}",
-    )
+# 托盘与顶部版本菜单项统一复用应用图标样式（圆角方形 logo，与各平台应用图标一致）。
+save_png(
+    rounded_tile(256, margin_ratio=0.045, radius_ratio=0.22),
+    "assets/tray/app_icon.png",
+)
 
 # ---------- 桌面托盘上下文菜单项图标 ----------
 def _mono_menu_icon(name: str, painter) -> None:

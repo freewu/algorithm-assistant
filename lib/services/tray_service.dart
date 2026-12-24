@@ -7,14 +7,16 @@ import 'package:window_manager/window_manager.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_strings.dart';
 import '../state/settings_controller.dart';
-import '../theme/app_theme.dart';
 import '../ui/widgets/ui_kit.dart';
 import 'app_exit.dart';
 import 'tray_host.dart';
 
-/// 桌面系统托盘：图标随明暗主题切换，菜单随语言与主题设置实时重建。
+/// 桌面系统托盘：图标统一使用应用图标，菜单随语言与主题设置实时重建。
 class AppTray implements AppTrayHost {
   AppTray(this.settings);
+
+  /// 托盘图标与顶部版本项共用的应用图标（由 `just icons` 从 logo.jpg 生成）。
+  static const String _appIconAsset = 'assets/tray/app_icon.png';
 
   final SettingsController settings;
 
@@ -22,6 +24,7 @@ class AppTray implements AppTrayHost {
   Window? _window;
   ListenerId? _windowListenerId;
   ListenerId? _trayListenerId;
+  Image? _trayIcon;
   final List<Menu> _submenus = <Menu>[];
   final List<MenuItem> _items = <MenuItem>[];
   final Map<String, Image> _menuIcons = <String, Image>{};
@@ -58,10 +61,9 @@ class AppTray implements AppTrayHost {
     if (!_initialized) return;
     final tray = _tray;
     if (tray == null) return;
-    final asset = AppColors.active.isDark
-        ? 'assets/tray/tray_dark.png'
-        : 'assets/tray/tray_light.png';
-    final icon = ImageAsset.fromAsset(asset);
+    // 托盘图标直接使用应用图标，不再按明暗主题切换。
+    _trayIcon ??= ImageAsset.fromAsset(_appIconAsset);
+    final icon = _trayIcon;
     if (icon != null) tray.icon = icon;
     final title = '${S.appTitle} v$kAppVersion';
     tray.setTooltip(title);
@@ -112,6 +114,16 @@ class AppTray implements AppTrayHost {
     }
 
     final visible = _window?.isVisible ?? true;
+    // 顶部版本信息：置顶展示应用名称与版本号，使用应用图标且不可点击。
+    final versionItem = makeItem(
+      label: '${S.appTitle} v$kAppVersion',
+      onTap: () {},
+    );
+    if (versionItem != null) {
+      versionItem.isEnabled = false;
+      place(menu, versionItem, icon: _appIconAsset);
+      menu.addSeparator();
+    }
     place(
       menu,
       makeItem(
@@ -284,6 +296,8 @@ class AppTray implements AppTrayHost {
     _window = null;
     _windowListenerId = null;
     _trayListenerId = null;
+    _trayIcon?.dispose();
+    _trayIcon = null;
     _submenus.clear();
     _items.clear();
     for (final image in _menuIcons.values) {
