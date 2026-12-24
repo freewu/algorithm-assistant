@@ -23905,4 +23905,355 @@ func kmpSearch(_ text: String, _ pattern: String) -> [Int] {
 ''',
     },
   ),
+  CodeTemplate(
+    id: 'bloom-filter',
+    title: '布隆过滤器',
+    english: 'Bloom Filter',
+    summary: '位数组 + 多个哈希函数，空间高效的概率集合',
+    category: DemoCategory.structure,
+    demoId: 'bloom-filter',
+    codes: <String, String>{
+      'go': r'''
+package main
+
+const (
+	bits   = 25
+	hashes = 3
+)
+
+type BloomFilter struct {
+	data [bits]bool
+}
+
+func (f *BloomFilter) probes(key int) [hashes]int {
+	h1 := ((key*7+11)%bits + bits) % bits
+	h2 := (((key*13+3)%(bits-1)+(bits-1))%(bits-1)) + 1
+	var out [hashes]int
+	for i := 0; i < hashes; i++ {
+		out[i] = (h1 + i*h2) % bits // 双重哈希取探测位
+	}
+	return out
+}
+
+func (f *BloomFilter) Insert(key int) {
+	for _, pos := range f.probes(key) {
+		f.data[pos] = true // 置 1，不能清 0
+	}
+}
+
+func (f *BloomFilter) Contains(key int) bool {
+	for _, pos := range f.probes(key) {
+		if !f.data[pos] {
+			return false // 只要有一位为 0，就一定不存在
+		}
+	}
+	return true // 可能存在（可能误判）
+}
+''',
+      'php': r'''
+<?php
+
+final class BloomFilter
+{
+    private const BITS = 25;
+    private const HASHES = 3;
+    private array $data = [];
+
+    public function __construct()
+    {
+        $this->data = array_fill(0, self::BITS, false);
+    }
+
+    private function probes(int $key): array
+    {
+        $h1 = (($key * 7 + 11) % self::BITS + self::BITS) % self::BITS;
+        $h2 = ((($key * 13 + 3) % (self::BITS - 1) + (self::BITS - 1)) % (self::BITS - 1)) + 1;
+        $out = [];
+        for ($i = 0; $i < self::HASHES; $i++) {
+            $out[] = ($h1 + $i * $h2) % self::BITS; // 双重哈希取探测位
+        }
+        return $out;
+    }
+
+    public function insert(int $key): void
+    {
+        foreach ($this->probes($key) as $pos) {
+            $this->data[$pos] = true; // 置 1，不能清 0
+        }
+    }
+
+    public function contains(int $key): bool
+    {
+        foreach ($this->probes($key) as $pos) {
+            if (!$this->data[$pos]) {
+                return false; // 只要有一位为 0，就一定不存在
+            }
+        }
+        return true; // 可能存在（可能误判）
+    }
+}
+''',
+      'javascript': r'''
+const BITS = 25;
+const HASHES = 3;
+
+class BloomFilter {
+  constructor() {
+    this.data = new Array(BITS).fill(false);
+  }
+
+  probes(key) {
+    const h1 = ((key * 7 + 11) % BITS + BITS) % BITS;
+    const h2 = (((key * 13 + 3) % (BITS - 1) + (BITS - 1)) % (BITS - 1)) + 1;
+    const out = [];
+    for (let i = 0; i < HASHES; i++) {
+      out.push((h1 + i * h2) % BITS); // 双重哈希取探测位
+    }
+    return out;
+  }
+
+  insert(key) {
+    for (const pos of this.probes(key)) {
+      this.data[pos] = true; // 置 1，不能清 0
+    }
+  }
+
+  contains(key) {
+    for (const pos of this.probes(key)) {
+      if (!this.data[pos]) return false; // 只要有一位为 0，就一定不存在
+    }
+    return true; // 可能存在（可能误判）
+  }
+}
+''',
+      'typescript': r'''
+const BITS = 25;
+const HASHES = 3;
+
+class BloomFilter {
+  private data: boolean[] = new Array<boolean>(BITS).fill(false);
+
+  private probes(key: number): number[] {
+    const h1 = ((key * 7 + 11) % BITS + BITS) % BITS;
+    const h2 = (((key * 13 + 3) % (BITS - 1) + (BITS - 1)) % (BITS - 1)) + 1;
+    const out: number[] = [];
+    for (let i = 0; i < HASHES; i++) {
+      out.push((h1 + i * h2) % BITS); // 双重哈希取探测位
+    }
+    return out;
+  }
+
+  insert(key: number): void {
+    for (const pos of this.probes(key)) {
+      this.data[pos] = true; // 置 1，不能清 0
+    }
+  }
+
+  contains(key: number): boolean {
+    for (const pos of this.probes(key)) {
+      if (!this.data[pos]) return false; // 只要有一位为 0，就一定不存在
+    }
+    return true; // 可能存在（可能误判）
+  }
+}
+''',
+      'ruby': r'''
+BITS = 25
+HASHES = 3
+
+class BloomFilter
+  def initialize
+    @data = Array.new(BITS, false)
+  end
+
+  def probes(key)
+    h1 = (key * 7 + 11) % BITS
+    h2 = (key * 13 + 3) % (BITS - 1) + 1
+    (0...HASHES).map { |i| (h1 + i * h2) % BITS } # 双重哈希取探测位
+  end
+
+  def insert(key)
+    probes(key).each { |pos| @data[pos] = true } # 置 1，不能清 0
+  end
+
+  def contains(key)
+    probes(key).all? { |pos| @data[pos] } # 只要有一位为 0 就一定不存在；全为 1 才可能存在
+  end
+end
+''',
+      'rust': r'''
+const BITS: usize = 25;
+const HASHES: usize = 3;
+
+struct BloomFilter {
+    data: [bool; BITS],
+}
+
+impl BloomFilter {
+    fn new() -> Self {
+        Self { data: [false; BITS] }
+    }
+
+    fn probes(&self, key: i64) -> [usize; HASHES] {
+        let h1 = (key * 7 + 11).rem_euclid(BITS as i64) as usize;
+        let h2 = ((key * 13 + 3).rem_euclid((BITS - 1) as i64) + 1) as usize;
+        let mut out = [0usize; HASHES];
+        for i in 0..HASHES {
+            out[i] = (h1 + i * h2) % BITS; // 双重哈希取探测位
+        }
+        out
+    }
+
+    fn insert(&mut self, key: i64) {
+        for pos in self.probes(key) {
+            self.data[pos] = true; // 置 1，不能清 0
+        }
+    }
+
+    fn contains(&self, key: i64) -> bool {
+        self.probes(key).iter().all(|&pos| self.data[pos]) // 全为 1：可能存在（可能误判）
+    }
+}
+''',
+      'kotlin': r'''
+const val BITS = 25
+const val HASHES = 3
+
+class BloomFilter {
+    private val data = BooleanArray(BITS)
+
+    private fun probes(key: Int): IntArray {
+        val h1 = Math.floorMod(key * 7 + 11, BITS)
+        val h2 = Math.floorMod(key * 13 + 3, BITS - 1) + 1
+        return IntArray(HASHES) { i -> (h1 + i * h2) % BITS } // 双重哈希取探测位
+    }
+
+    fun insert(key: Int) {
+        for (pos in probes(key)) {
+            data[pos] = true // 置 1，不能清 0
+        }
+    }
+
+    fun contains(key: Int): Boolean {
+        for (pos in probes(key)) {
+            if (!data[pos]) return false // 只要有一位为 0，就一定不存在
+        }
+        return true // 可能存在（可能误判）
+    }
+}
+''',
+      'swift': r'''
+let bits = 25
+let hashes = 3
+
+struct BloomFilter {
+    private var data = [Bool](repeating: false, count: bits)
+
+    private func probes(_ key: Int) -> [Int] {
+        let h1 = ((key * 7 + 11) % bits + bits) % bits
+        let h2 = (((key * 13 + 3) % (bits - 1) + (bits - 1)) % (bits - 1)) + 1
+        return (0..<hashes).map { i in (h1 + i * h2) % bits } // 双重哈希取探测位
+    }
+
+    mutating func insert(_ key: Int) {
+        for pos in probes(key) {
+            data[pos] = true // 置 1，不能清 0
+        }
+    }
+
+    func contains(_ key: Int) -> Bool {
+        for pos in probes(key) where !data[pos] {
+            return false // 只要有一位为 0，就一定不存在
+        }
+        return true // 可能存在（可能误判）
+    }
+}
+''',
+      'cpp': r'''
+#include <array>
+
+class BloomFilter {
+    static constexpr int bits = 25;
+    static constexpr int hashes = 3;
+    std::array<bool, bits> data_{};
+
+    std::array<int, hashes> probes(int key) const {
+        int h1 = ((key * 7 + 11) % bits + bits) % bits;
+        int h2 = (((key * 13 + 3) % (bits - 1) + (bits - 1)) % (bits - 1)) + 1;
+        std::array<int, hashes> out{};
+        for (int i = 0; i < hashes; ++i) {
+            out[i] = (h1 + i * h2) % bits; // 双重哈希取探测位
+        }
+        return out;
+    }
+
+public:
+    void insert(int key) {
+        for (int pos : probes(key)) data_[pos] = true; // 置 1，不能清 0
+    }
+
+    bool contains(int key) const {
+        for (int pos : probes(key)) {
+            if (!data_[pos]) return false; // 只要有一位为 0，就一定不存在
+        }
+        return true; // 可能存在（可能误判）
+    }
+};
+''',
+      'python': r'''
+BITS = 25
+HASHES = 3
+
+
+class BloomFilter:
+    def __init__(self):
+        self.data = [False] * BITS
+
+    def probes(self, key):
+        h1 = (7 * key + 11) % BITS
+        h2 = (13 * key + 3) % (BITS - 1) + 1
+        return [(h1 + i * h2) % BITS for i in range(HASHES)]  # 双重哈希取探测位
+
+    def insert(self, key):
+        for pos in self.probes(key):
+            self.data[pos] = True  # 置 1，不能清 0
+
+    def contains(self, key):
+        for pos in self.probes(key):
+            if not self.data[pos]:
+                return False  # 只要有一位为 0，就一定不存在
+        return True  # 可能存在（可能误判）
+''',
+      'java': r'''
+public class BloomFilter {
+    private static final int BITS = 25;
+    private static final int HASHES = 3;
+    private final boolean[] data = new boolean[BITS];
+
+    private int[] probes(int key) {
+        int h1 = Math.floorMod(key * 7 + 11, BITS);
+        int h2 = Math.floorMod(key * 13 + 3, BITS - 1) + 1;
+        int[] out = new int[HASHES];
+        for (int i = 0; i < HASHES; i++) {
+            out[i] = (h1 + i * h2) % BITS; // 双重哈希取探测位
+        }
+        return out;
+    }
+
+    public void insert(int key) {
+        for (int pos : probes(key)) {
+            data[pos] = true; // 置 1，不能清 0
+        }
+    }
+
+    public boolean contains(int key) {
+        for (int pos : probes(key)) {
+            if (!data[pos]) return false; // 只要有一位为 0，就一定不存在
+        }
+        return true; // 可能存在（可能误判）
+    }
+}
+''',
+    },
+  ),
 ];

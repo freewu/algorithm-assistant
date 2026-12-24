@@ -7,6 +7,7 @@ import 'package:algorithm_assistant/theme/app_theme.dart';
 import 'package:algorithm_assistant/ui/demos/algorithm_info.dart';
 import 'package:algorithm_assistant/ui/demos/demo_catalog.dart';
 import 'package:algorithm_assistant/ui/demos/structures/b_plus_tree_page.dart';
+import 'package:algorithm_assistant/ui/demos/structures/bloom_filter_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/b_tree_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/bst_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/red_black_tree_page.dart';
@@ -501,6 +502,9 @@ void main() {
     expect(searchRect.top, closeTo(selectRect.top, 0.01));
     expect(searchRect.bottom, closeTo(selectRect.bottom, 0.01));
     expect(searchRect.height, closeTo(44, 0.01));
+    final countFinder = find.byKey(const ValueKey('demos-count'));
+    expect(countFinder, findsOneWidget);
+    expect(tester.getRect(countFinder).right, closeTo(selectRect.right, 0.5));
     expect(
       find.ancestor(
         of: find.byIcon(Icons.expand_more_rounded),
@@ -515,7 +519,14 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('demos-search-field')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('demos-search-field')).hitTestable(),
+      findsNothing,
+    );
+    expect(countFinder.hitTestable(), findsNothing);
+    await tester.drag(find.byType(ListView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(search.hitTestable(), findsOneWidget);
     expect(tester.getRect(search).top, closeTo(searchRect.top, 0.01));
 
     await tester.tap(select);
@@ -869,6 +880,30 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
     expect(find.textContaining('在节点 48 中找到目标 48。'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('布隆过滤器支持查询并识别假阳性', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    AppColors.apply(kDarkPalette);
+
+    await tester.pumpWidget(const MaterialApp(home: BloomFilterPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('初始位数组已插入键 12、25、37、48'), findsOneWidget);
+    await tester.tap(find.widgetWithText(OutlinedButton, '查询'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('这是一次假阳性（误判）'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'abc');
+    await tester.tap(find.widgetWithText(OutlinedButton, '查询'));
+    await tester.pump();
+    expect(find.text('请输入有效的整数键'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

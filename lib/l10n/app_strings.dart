@@ -661,6 +661,10 @@ const Map<String, String> _enContent = <String, String>{
   'demo.tagline.red-black-tree':
       'Self-balancing BST kept balanced by recoloring and rotations',
   'demo.description.red-black-tree': 'Visualize insertion and search in a red-black tree: each new node starts red, then recoloring and left/right rotations restore a black root, no red-red parent-child pair, and equal black height on every path.',
+  'demo.name.bloom-filter': 'Bloom Filter',
+  'demo.tagline.bloom-filter':
+      'Bit array + multiple hashes; space-efficient probabilistic set',
+  'demo.description.bloom-filter': 'Use an m-bit array and k hash functions to test membership: a negative is always certain, while a positive may be a false positive; visualize insertion, queries and a false positive.',
   'demo.name.bitmask': 'Bitmask',
   'demo.tagline.bitmask': 'Bit operations, lowbit and popcount',
   'demo.description.bitmask': 'Represent sets or states with bits of an integer: setting, clearing, flipping, lowbit and counting set bits.',
@@ -1202,6 +1206,9 @@ const Map<String, String> _jaContent = <String, String>{
   'demo.name.red-black-tree': '赤黒木',
   'demo.tagline.red-black-tree': '再着色と回転で黒高を保つ自己平衡二分探索木',
   'demo.description.red-black-tree': '赤黒木の挿入と検索を可視化します。新しいノードは赤で挿入され、親をたどって再着色し、必要に応じて左回転・右回転を行うことで、根が黒・赤ノードの子は黒・すべての経路の黒高が同じという性質を保ちます。',
+  'demo.name.bloom-filter': 'ブルームフィルタ',
+  'demo.tagline.bloom-filter': 'ビット配列 + 複数ハッシュ、省メモリな確率的集合',
+  'demo.description.bloom-filter': 'm ビットの配列と k 個のハッシュ関数で要素の存在を判定します。存在しないことは確実ですが、存在する場合は偽陽性の可能性があります。挿入・検索・偽陽性の過程を可視化します。',
   'demo.name.bitmask': 'ビットマスク',
   'demo.tagline.bitmask': 'ビット演算・lowbit・popcount',
   'demo.description.bitmask':
@@ -1763,6 +1770,10 @@ const Map<String, String> _esContent = <String, String>{
   'demo.tagline.red-black-tree':
       'Árbol binario autoequilibrado con recoloreo y rotaciones',
   'demo.description.red-black-tree': 'Visualiza la inserción y búsqueda en un árbol rojo-negro: cada nodo nuevo nace rojo y luego el recoloreo y las rotaciones izquierda/derecha restauran la raíz negra, la ausencia de padre-hijo rojos y la misma altura negra en todos los caminos.',
+  'demo.name.bloom-filter': 'Filtro de Bloom',
+  'demo.tagline.bloom-filter':
+      'Arreglo de bits + varios hashes; conjunto probabilístico eficiente',
+  'demo.description.bloom-filter': 'Usa un arreglo de m bits y k funciones hash para comprobar pertenencia: una respuesta negativa es siempre segura y una positiva puede ser un falso positivo; visualiza inserción, consultas y un falso positivo.',
   'demo.name.bitmask': 'Máscara de bits',
   'demo.tagline.bitmask': 'Operaciones bit a bit, lowbit y popcount',
   'demo.description.bitmask': 'Representa conjuntos o estados con bits de un entero: activar, limpiar, invertir, lowbit y contar unos.',

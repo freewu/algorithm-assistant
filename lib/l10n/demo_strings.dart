@@ -8556,6 +8556,212 @@ const Map<String, DemoTranslation> kDemoExact = <String, DemoTranslation>{
         es: "Un árbol rojo-negro mantiene un equilibrio aproximado mediante restricciones de color en los nodos: la raíz es negra, los dos hijos de un nodo rojo son negros y toda ruta desde cualquier nodo hasta una hoja nula tiene el mismo número de nodos negros. Al insertar una nueva clave, primero se inserta como en un árbol binario de búsqueda y se colorea de rojo; después se repara de abajo hacia arriba mediante recoloreado y rotaciones a izquierda/derecha, garantizando que búsqueda, inserción y eliminación se mantengan en O(log n).",
         zhHant: "紅黑樹透過節點顏色約束維持近似平衡：根節點為黑色，紅節點的兩個孩子都是黑色，從任一節點到空葉子的每條路徑黑節點數量相同。插入新鍵時先按二元搜尋樹插入並染紅，再從下向上透過重著色與左旋／右旋修復，保證查找、插入、刪除都穩定在 O(log n)。",
       ),
+  "查询": DemoTranslation(en: "Query", ja: "検索", es: "Consulta", zhHant: "查詢"),
+  "误判": DemoTranslation(
+    en: "False positives",
+    ja: "偽陽性",
+    es: "Falsos positivos",
+    zhHant: "誤判",
+  ),
+  "仅假阳性，无假阴性": DemoTranslation(
+    en: "False positives only; no false negatives",
+    ja: "偽陽性のみ（偽陰性なし）",
+    es: "Solo falsos positivos; sin falsos negativos",
+    zhHant: "僅有偽陽性，無偽陰性",
+  ),
+  "m = 25 · k = 3 · 置位 ⟦0⟧ / 25": DemoTranslation(
+    en: "m = 25 · k = 3 · set ⟦0⟧ / 25",
+    ja: "m = 25 · k = 3 · セット済み ⟦0⟧ / 25",
+    es: "m = 25 · k = 3 · activados ⟦0⟧ / 25",
+    zhHant: "m = 25 · k = 3 · 已設位 ⟦0⟧ / 25",
+  ),
+  "当前键：⟦0⟧": DemoTranslation(
+    en: "Current key: ⟦0⟧",
+    ja: "現在のキー：⟦0⟧",
+    es: "Clave actual: ⟦0⟧",
+    zhHant: "目前鍵：⟦0⟧",
+  ),
+  "本次探测位置": DemoTranslation(
+    en: "Probe positions for this operation",
+    ja: "今回の探索位置",
+    es: "Posiciones de sondeo de esta operación",
+    zhHant: "本次探測位置",
+  ),
+  "输入键后点击插入或查询": DemoTranslation(
+    en: "Enter a key, then tap Insert or Query",
+    ja: "キーを入力して挿入または検索をタップ",
+    es: "Introduce una clave y pulsa Insertar o Consultar",
+    zhHant: "輸入鍵後點擊插入或查詢",
+  ),
+  "1 已置位": DemoTranslation(
+    en: "1 Set bit",
+    ja: "1 セット済み",
+    es: "1 Activado",
+    zhHant: "1 已設位",
+  ),
+  "0 未置位": DemoTranslation(
+    en: "0 Unset bit",
+    ja: "0 未セット",
+    es: "0 Sin activar",
+    zhHant: "0 未設位",
+  ),
+  "本次已探测": DemoTranslation(
+    en: "Probed in this run",
+    ja: "今回の探索済み",
+    es: "Sondeado en esta ronda",
+    zhHant: "本次已探測",
+  ),
+  "当前探测位": DemoTranslation(
+    en: "Current probe",
+    ja: "現在の探索位置",
+    es: "Sondeo actual",
+    zhHant: "目前探測位",
+  ),
+  "已置 1 位": DemoTranslation(
+    en: "Set bits",
+    ja: "1 のビット数",
+    es: "Bits a 1",
+    zhHant: "已設 1 位",
+  ),
+  "已插入键": DemoTranslation(
+    en: "Inserted keys",
+    ja: "挿入済みキー",
+    es: "Claves insertadas",
+    zhHant: "已插入鍵",
+  ),
+  "查询次数": DemoTranslation(
+    en: "Queries",
+    ja: "検索回数",
+    es: "Consultas",
+    zhHant: "查詢次數",
+  ),
+  "假阳性次数": DemoTranslation(
+    en: "False positives",
+    ja: "偽陽性回数",
+    es: "Falsos positivos",
+    zhHant: "假陽性次數",
+  ),
+  "初始位数组已插入键 12、25、37、48，共有 ⟦0⟧ 位被置 1。可以继续插入或查询，试试查询 70 观察假阳性。":
+      DemoTranslation(
+        en: "The bit array starts with keys 12, 25, 37 and 48 inserted, so ⟦0⟧ bits are set. Keep inserting or querying; try key 70 to observe a false positive.",
+        ja: "初期状態のビット配列にはキー 12、25、37、48 が挿入済みで、⟦0⟧ 個のビットが 1 です。挿入や検索を続けられます。キー 70 を検索して偽陽性を確認してみましょう。",
+        es: "El arreglo de bits comienza con las claves 12, 25, 37 y 48 insertadas, así que hay ⟦0⟧ bits activados. Puedes seguir insertando o consultando; prueba la clave 70 para observar un falso positivo.",
+        zhHant:
+            "初始位元陣列已插入鍵 12、25、37、48，共有 ⟦0⟧ 個位元被設為 1。可以繼續插入或查詢，試試查詢 70 觀察假陽性。",
+      ),
+  "准备插入键 ⟦0⟧：先计算 h1 = ⟦1⟧、h2 = ⟦2⟧，再用双重哈希得到 3 个探测位置。": DemoTranslation(
+    en: "Preparing to insert key ⟦0⟧: first compute h1 = ⟦1⟧ and h2 = ⟦2⟧, then use double hashing to get 3 probe positions.",
+    ja: "キー ⟦0⟧ の挿入準備：まず h1 = ⟦1⟧、h2 = ⟦2⟧ を計算し、二重ハッシュで 3 つの探索位置を求めます。",
+    es: "Preparando la inserción de la clave ⟦0⟧: primero calcula h1 = ⟦1⟧ y h2 = ⟦2⟧, luego usa doble hash para obtener 3 posiciones de sondeo.",
+    zhHant: "準備插入鍵 ⟦0⟧：先計算 h1 = ⟦1⟧、h2 = ⟦2⟧，再用雙重雜湊得到 3 個探測位置。",
+  ),
+  "第 ⟦0⟧ 个哈希：pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧，将 bit[⟦4⟧] 置为 1。":
+      DemoTranslation(
+        en: "Hash ⟦0⟧: pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧; set bit[⟦4⟧] to 1.",
+        ja: "⟦0⟧ 番目のハッシュ：pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧、bit[⟦4⟧] を 1 にします。",
+        es: "Hash ⟦0⟧: pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧; activa bit[⟦4⟧] a 1.",
+        zhHant:
+            "第 ⟦0⟧ 個雜湊：pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧，將 bit[⟦4⟧] 設為 1。",
+      ),
+  "第 ⟦0⟧ 个哈希：pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧，该位已经是 1，保持不变。":
+      DemoTranslation(
+        en: "Hash ⟦0⟧: pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧; this bit is already 1, so it stays unchanged.",
+        ja: "⟦0⟧ 番目のハッシュ：pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧、このビットはすでに 1 なのでそのままです。",
+        es: "Hash ⟦0⟧: pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧; este bit ya es 1 y se mantiene igual.",
+        zhHant: "第 ⟦0⟧ 個雜湊：pos = (⟦1⟧ + ⟦2⟧ × ⟦3⟧) mod 25 = ⟦4⟧，該位已經是 1，保持不變。",
+      ),
+  "插入键 ⟦0⟧ 完成：3 个探测位都已置为 1；布隆过滤器只记录位，不保存原始键。": DemoTranslation(
+    en: "Finished inserting key ⟦0⟧: all 3 probe bits are set to 1; a Bloom filter only stores bits, not the original keys.",
+    ja: "キー ⟦0⟧ の挿入完了：3 つの探索ビットはすべて 1 になりました。ブルームフィルタはビットだけを記録し、元のキーは保存しません。",
+    es: "Inserción de la clave ⟦0⟧ completada: los 3 bits de sondeo están a 1; el filtro de Bloom solo guarda bits, no las claves originales.",
+    zhHant: "插入鍵 ⟦0⟧ 完成：3 個探測位都已設為 1；布隆過濾器只記錄位元，不保存原始鍵。",
+  ),
+  "键 ⟦0⟧ 之前已插入：3 个探测位原本就都是 1，位数组没有变化；布隆过滤器不保存原始键。": DemoTranslation(
+    en: "Key ⟦0⟧ was already inserted: all 3 probe bits were already 1, so the bit array is unchanged; a Bloom filter does not store the original keys.",
+    ja: "キー ⟦0⟧ はすでに挿入済みです。3 つの探索ビットは元々すべて 1 だったため、ビット配列は変化しません。ブルームフィルタは元のキーを保存しません。",
+    es: "La clave ⟦0⟧ ya estaba insertada: los 3 bits de sondeo ya eran 1, así que el arreglo no cambia; el filtro de Bloom no guarda las claves originales.",
+    zhHant: "鍵 ⟦0⟧ 之前已插入：3 個探測位原本就都是 1，位元陣列沒有變化；布隆過濾器不保存原始鍵。",
+  ),
+  "准备查询键 ⟦0⟧：先计算 h1 = ⟦1⟧、h2 = ⟦2⟧，再依次检查 3 个探测位。": DemoTranslation(
+    en: "Preparing to query key ⟦0⟧: first compute h1 = ⟦1⟧ and h2 = ⟦2⟧, then check the 3 probe bits in order.",
+    ja: "キー ⟦0⟧ の検索準備：まず h1 = ⟦1⟧、h2 = ⟦2⟧ を計算し、3 つの探索ビットを順に確認します。",
+    es: "Preparando la consulta de la clave ⟦0⟧: primero calcula h1 = ⟦1⟧ y h2 = ⟦2⟧, luego revisa los 3 bits de sondeo en orden.",
+    zhHant: "準備查詢鍵 ⟦0⟧：先計算 h1 = ⟦1⟧、h2 = ⟦2⟧，再依次檢查 3 個探測位。",
+  ),
+  "第 ⟦0⟧ 个哈希落到 bit[⟦1⟧]：该位为 1，继续检查下一个探测位。": DemoTranslation(
+    en: "Hash ⟦0⟧ lands on bit[⟦1⟧]: it is 1, so continue to the next probe.",
+    ja: "⟦0⟧ 番目のハッシュは bit[⟦1⟧] に到達：ビットは 1 なので次の探索位置へ進みます。",
+    es: "El hash ⟦0⟧ cae en bit[⟦1⟧]: vale 1, así que continúa con el siguiente sondeo.",
+    zhHant: "第 ⟦0⟧ 個雜湊落到 bit[⟦1⟧]：該位為 1，繼續檢查下一個探測位。",
+  ),
+  "第 ⟦0⟧ 个哈希落到 bit[⟦1⟧]：该位为 0，因此键 ⟦2⟧ 一定不存在（提前结束）。": DemoTranslation(
+    en: "Hash ⟦0⟧ lands on bit[⟦1⟧]: it is 0, so key ⟦2⟧ definitely does not exist (stop early).",
+    ja: "⟦0⟧ 番目のハッシュは bit[⟦1⟧] に到達：ビットは 0 なので、キー ⟦2⟧ は確実に存在しません（早期終了）。",
+    es: "El hash ⟦0⟧ cae en bit[⟦1⟧]: vale 0, así que la clave ⟦2⟧ no existe con certeza (fin anticipado).",
+    zhHant: "第 ⟦0⟧ 個雜湊落到 bit[⟦1⟧]：該位為 0，因此鍵 ⟦2⟧ 一定不存在（提前結束）。",
+  ),
+  "3 个探测位都为 1，布隆过滤器返回「可能存在」；键 ⟦0⟧ 确实插入过，这是一次真阳性。": DemoTranslation(
+    en: "All 3 probe bits are 1, so the Bloom filter returns \"may exist\"; key ⟦0⟧ really was inserted, so this is a true positive.",
+    ja: "3 つの探索ビットはすべて 1 なので、ブルームフィルタは「存在する可能性あり」と返します。キー ⟦0⟧ は実際に挿入済みなので真陽性です。",
+    es: "Los 3 bits de sondeo son 1, así que el filtro de Bloom responde \"puede existir\"; la clave ⟦0⟧ sí se insertó, por lo que es un verdadero positivo.",
+    zhHant: "3 個探測位都為 1，布隆過濾器傳回「可能存在」；鍵 ⟦0⟧ 確實插入過，這是一次真陽性。",
+  ),
+  "3 个探测位都为 1，布隆过滤器返回「可能存在」；但键 ⟦0⟧ 从未插入，这是一次假阳性（误判）。": DemoTranslation(
+    en: "All 3 probe bits are 1, so the Bloom filter returns \"may exist\"; but key ⟦0⟧ was never inserted, so this is a false positive.",
+    ja: "3 つの探索ビットはすべて 1 なので、ブルームフィルタは「存在する可能性あり」と返します。しかしキー ⟦0⟧ は一度も挿入されていないため、偽陽性です。",
+    es: "Los 3 bits de sondeo son 1, así que el filtro de Bloom responde \"puede existir\"; pero la clave ⟦0⟧ nunca se insertó, por lo que es un falso positivo.",
+    zhHant: "3 個探測位都為 1，布隆過濾器傳回「可能存在」；但鍵 ⟦0⟧ 從未插入，這是一次假陽性（誤判）。",
+  ),
+  "  h1 = (7 * key + 11) mod m          // 第一个哈希值": DemoTranslation(
+    en: "  h1 = (7 * key + 11) mod m          // First hash value",
+    ja: "  h1 = (7 * key + 11) mod m          // 1 つ目のハッシュ値",
+    es: "  h1 = (7 * key + 11) mod m          // Primer valor hash",
+    zhHant: "  h1 = (7 * key + 11) mod m          // 第一個雜湊值",
+  ),
+  "  h2 = (13 * key + 3) mod (m - 1) + 1   // 第二个哈希值（步长 ≥ 1）": DemoTranslation(
+    en: "  h2 = (13 * key + 3) mod (m - 1) + 1   // Second hash value (stride ≥ 1)",
+    ja: "  h2 = (13 * key + 3) mod (m - 1) + 1   // 2 つ目のハッシュ値（ステップ ≥ 1）",
+    es: "  h2 = (13 * key + 3) mod (m - 1) + 1   // Segundo valor hash (paso ≥ 1)",
+    zhHant: "  h2 = (13 * key + 3) mod (m - 1) + 1   // 第二個雜湊值（步長 ≥ 1）",
+  ),
+  "    pos = (h1 + i * h2) mod m        // 双重哈希生成第 i 个探测位": DemoTranslation(
+    en: "    pos = (h1 + i * h2) mod m        // Double hashing yields the i-th probe",
+    ja: "    pos = (h1 + i * h2) mod m        // 二重ハッシュで i 番目の探索位置を生成",
+    es: "    pos = (h1 + i * h2) mod m        // El doble hash genera el i-ésimo sondeo",
+    zhHant: "    pos = (h1 + i * h2) mod m        // 雙重雜湊產生第 i 個探測位",
+  ),
+  "    bits[pos] = 1                    // 置位，位只能置 1 不能清 0": DemoTranslation(
+    en: "    bits[pos] = 1                    // Set the bit; bits can only go 1, never back to 0",
+    ja: "    bits[pos] = 1                    // ビットを 1 に設定（1 から 0 には戻せない）",
+    es: "    bits[pos] = 1                    // Activa el bit; solo puede pasar a 1, nunca volver a 0",
+    zhHant: "    bits[pos] = 1                    // 位元設為 1，只能設 1 不能清 0",
+  ),
+  "      return \"一定不存在\"           // 只要有一位为 0，就一定不存在": DemoTranslation(
+    en: "      return \"definitely absent\"       // If any bit is 0, the key definitely does not exist",
+    ja: "      return \"確実に存在しない\"         // 1 つでも 0 のビットがあれば確実に存在しない",
+    es: "      return \"no existe con certeza\"    // Si algún bit es 0, la clave con certeza no existe",
+    zhHant: "      return \"一定不存在\"           // 只要有一位為 0，就一定不存在",
+  ),
+  "  return \"可能存在（可能误判）\"": DemoTranslation(
+    en: "  return \"may exist (possible false positive)\"",
+    ja: "  return \"存在する可能性あり（偽陽性の可能性）\"",
+    es: "  return \"puede existir (posible falso positivo)\"",
+    zhHant: "  return \"可能存在（可能誤判）\"",
+  ),
+  "布隆过滤器用 m 位位数组与 k 个独立哈希函数表示集合：插入时把 k 个位置为 1，查询时只要有一位为 0 就说明元素一定不存在；若 k 位全为 1，则元素可能存在。它不会漏判（无假阴性），但可能把未插入的元素误判为存在（假阳性），误判率约为 (1 - e^(-kn/m))^k。位只能置 1 不能清 0，因此标准布隆过滤器不支持删除。":
+      DemoTranslation(
+        en: "A Bloom filter represents a set with an m-bit array and k independent hash functions: insertion sets k positions to 1, and during a query any 0 bit proves the element is absent; if all k bits are 1, the element may exist. It never misses an inserted element (no false negatives), but it may report an uninserted element as present (a false positive), with a false-positive rate of about (1 - e^(-kn/m))^k. Bits can only be set to 1 and never cleared, so a standard Bloom filter does not support deletion.",
+        ja: "ブルームフィルタは m ビットの配列と k 個の独立したハッシュ関数で集合を表します。挿入時は k 個の位置を 1 にし、検索時に 1 つでも 0 のビットがあれば要素は確実に存在しません。k 個すべてが 1 なら存在する可能性があります。挿入済みの要素を見逃すことはありません（偽陰性なし）が、未挿入の要素を存在すると誤判定する（偽陽性）ことがあり、偽陽性率は約 (1 - e^(-kn/m))^k です。ビットは 1 に設定するだけで 0 に戻せないため、標準的なブルームフィルタは削除に対応しません。",
+        es: "Un filtro de Bloom representa un conjunto con un arreglo de m bits y k funciones hash independientes: al insertar activa k posiciones a 1 y, al consultar, cualquier bit en 0 demuestra que el elemento no existe; si los k bits están a 1, el elemento puede existir. Nunca omite un elemento insertado (sin falsos negativos), pero puede informar como presente un elemento no insertado (falso positivo), con una tasa de falsos positivos aproximada de (1 - e^(-kn/m))^k. Los bits solo pueden pasar a 1 y nunca volver a 0, por lo que un filtro de Bloom estándar no admite eliminación.",
+        zhHant: "布隆過濾器用 m 位元陣列與 k 個獨立雜湊函數表示集合：插入時把 k 個位置為 1，查詢時只要有一位為 0 就說明元素一定不存在；若 k 位全為 1，則元素可能存在。它不會漏判（無偽陰性），但可能把未插入的元素誤判為存在（假陽性），誤判率約為 (1 - e^(-kn/m))^k。位元只能設為 1 不能清 0，因此標準布隆過濾器不支援刪除。",
+      ),
+  "布隆过滤器（Bloom Filter）是一种空间高效的概率数据结构，常用于缓存穿透防护、URL 去重和数据库查询前置过滤。它用 m = 25 个二进制位和 k = 3 个独立哈希函数：插入键 12、25、37、48 后，共有 8 个位被置为 1。查询键 70 时 3 个探测位恰好都是 1，但 70 从未插入，因此产生一次假阳性；而只要任意探测位为 0，就能确定键一定不存在。位只能置 1 不能清 0，所以标准布隆过滤器不支持删除。":
+      DemoTranslation(
+        en: "A Bloom filter is a space-efficient probabilistic data structure often used to protect against cache penetration, deduplicate URLs and pre-filter database queries. It uses m = 25 bits and k = 3 independent hash functions: after inserting keys 12, 25, 37 and 48, 8 bits are set to 1. Querying key 70 finds that all 3 probe bits happen to be 1 even though 70 was never inserted, producing a false positive; conversely, any 0 probe bit proves the key is definitely absent. Bits can only be set to 1 and never cleared, so a standard Bloom filter does not support deletion.",
+        ja: "ブルームフィルタ（Bloom Filter）は省メモリな確率的データ構造で、キャッシュペネトレーション対策、URL の重複除去、データベース検索の事前フィルタリングなどに使われます。m = 25 個のビットと k = 3 個の独立したハッシュ関数を使い、キー 12、25、37、48 を挿入すると 8 個のビットが 1 になります。キー 70 を検索すると 3 つの探索ビットが偶然すべて 1 になりますが、70 は一度も挿入されていないため偽陽性が発生します。逆に探索ビットのどれかが 0 なら、そのキーは確実に存在しません。ビットは 1 に設定するだけで 0 に戻せないため、標準的なブルームフィルタは削除に対応しません。",
+        es: "Un filtro de Bloom es una estructura de datos probabilística eficiente en espacio, muy usada para evitar la penetración de caché, deduplicar URL y prefiltrar consultas a bases de datos. Usa m = 25 bits y k = 3 funciones hash independientes: al insertar las claves 12, 25, 37 y 48, 8 bits quedan a 1. Al consultar la clave 70, los 3 bits de sondeo casualmente son 1 aunque 70 nunca se insertó, lo que produce un falso positivo; en cambio, cualquier bit de sondeo en 0 demuestra que la clave no existe con certeza. Los bits solo pueden pasar a 1 y nunca volver a 0, así que un filtro de Bloom estándar no admite eliminación.",
+        zhHant: "布隆過濾器（Bloom Filter）是一種空間高效的概率資料結構，常用於快取穿透防護、URL 去重和資料庫查詢前置過濾。它用 m = 25 個二進位位元與 k = 3 個獨立雜湊函數：插入鍵 12、25、37、48 後，共有 8 個位元被設為 1。查詢鍵 70 時 3 個探測位恰好都是 1，但 70 從未插入，因此產生一次假陽性；而只要任意探測位為 0，就能確定鍵一定不存在。位元只能設 1 不能清 0，所以標準布隆過濾器不支援刪除。",
+      ),
 };
 
 const Map<String, DemoTranslation> kDemoTemplates = <String, DemoTranslation>{

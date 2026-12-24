@@ -16,6 +16,7 @@ import 'sorting/sorting_page.dart';
 import 'structures/b_tree_page.dart';
 import 'structures/b_plus_tree_page.dart';
 import 'structures/binary_heap_page.dart';
+import 'structures/bloom_filter_page.dart';
 import 'structures/bst_page.dart';
 import 'structures/linked_list_page.dart';
 import 'structures/queue_page.dart';
@@ -376,6 +377,17 @@ final List<AlgorithmInfo> kDemos = <AlgorithmInfo>[
     icon: Icons.park_rounded,
     accent: DemoAccent.error,
     builder: (_) => const RedBlackTreePage(),
+  ),
+  AlgorithmInfo(
+    id: 'bloom-filter',
+    name: '布隆过滤器',
+    english: 'Bloom Filter',
+    tagline: '位数组 + 多个哈希函数，空间高效的概率集合',
+    description: '用 m 位位数组与 k 个哈希函数判断元素是否存在：不存在一定准确，存在可能存在假阳性，展示插入、查询与误判过程。',
+    category: DemoCategory.structure,
+    icon: Icons.blur_on_rounded,
+    accent: DemoAccent.warning,
+    builder: (_) => const BloomFilterPage(),
   ),
   // 递归与回溯
   AlgorithmInfo(
