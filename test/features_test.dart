@@ -4,6 +4,7 @@ import 'package:algorithm_assistant/l10n/app_strings.dart';
 import 'package:algorithm_assistant/services/settings_store.dart';
 import 'package:algorithm_assistant/state/settings_controller.dart';
 import 'package:algorithm_assistant/theme/app_theme.dart';
+import 'package:algorithm_assistant/ui/demos/algorithm_info.dart';
 import 'package:algorithm_assistant/ui/demos/demo_catalog.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
 import 'package:algorithm_assistant/ui/templates/template_models.dart';
@@ -461,6 +462,117 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(HighlightedCode), findsOneWidget);
     expect(find.byKey(const ValueKey('code-line-numbers')), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  testWidgets('演示页分类与搜索同行并可按分类筛选', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(
+      AlgorithmAssistantApp(
+        settings: settings,
+        initialLanguage: AppLanguage.en,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final search = find.byKey(const ValueKey('demos-search-field'));
+    final select = find.byKey(const ValueKey('demos-category-select'));
+    expect(search, findsOneWidget);
+    expect(select, findsOneWidget);
+    expect(
+      tester.getCenter(search).dy,
+      closeTo(tester.getCenter(select).dy, 1),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(select);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(DemoCategory.search.localizedLabel).last);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('demo-card-binary-search')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('demo-card-bubble-sort')), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(select);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.demosAll).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(search, 'Bubble');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('demo-card-bubble-sort')), findsOneWidget);
+    expect(find.byKey(const ValueKey('demo-card-binary-search')), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  testWidgets('模板页支持同行搜索与分类筛选', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(
+      AlgorithmAssistantApp(
+        settings: settings,
+        initialLanguage: AppLanguage.en,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.navTemplates));
+    await tester.pumpAndSettle();
+
+    final search = find.byKey(const ValueKey('templates-search-field'));
+    final select = find.byKey(const ValueKey('templates-category-select'));
+    expect(search, findsOneWidget);
+    expect(select, findsOneWidget);
+    expect(
+      tester.getCenter(search).dy,
+      closeTo(tester.getCenter(select).dy, 1),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(search, 'Bubble');
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('template-card-bubble-sort')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('template-card-selection-sort')),
+      findsNothing,
+    );
+
+    await tester.enterText(search, 'not-exist-template');
+    await tester.pumpAndSettle();
+    expect(find.text(S.templatesEmpty), findsOneWidget);
+
+    await tester.enterText(search, '');
+    await tester.pumpAndSettle();
+    await tester.tap(select);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(DemoCategory.search.localizedLabel).last);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('template-card-binary-search')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('template-card-bubble-sort')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
     settings.dispose();

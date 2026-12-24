@@ -24,7 +24,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(S.templatesTitle), findsOneWidget);
     expect(find.text(S.templatesSubtitle), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text(S.templatesSearchHint), findsOneWidget);
 
     await tester.tap(find.text(S.navSettings));
     await tester.pumpAndSettle();

@@ -6,6 +6,7 @@ import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
 import '../demos/algorithm_info.dart';
 import '../demos/demo_catalog.dart';
+import '../widgets/search_category_bar.dart';
 import '../widgets/ui_kit.dart';
 import 'code_highlighter.dart';
 import 'template_models.dart';
@@ -47,6 +48,15 @@ class _TemplatesPageState extends State<TemplatesPage> {
     appAppearanceRevision,
   ]);
   String? _openTemplateId;
+  final TextEditingController _searchController = TextEditingController();
+  DemoCategory? _category;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _openDemo(String demoId) {
     final demo = demoById[demoId];
@@ -86,6 +96,20 @@ class _TemplatesPageState extends State<TemplatesPage> {
                 : () => _openDemo(openTemplate.demoId!),
           );
         }
+
+        final query = _query.trim().toLowerCase();
+        final visible = kCodeTemplates
+            .where((template) {
+              if (_category != null && template.category != _category) {
+                return false;
+              }
+              if (query.isEmpty) return true;
+              return _templateTitle(template).toLowerCase().contains(query) ||
+                  _templateSummary(template).toLowerCase().contains(query) ||
+                  template.english.toLowerCase().contains(query) ||
+                  template.id.toLowerCase().contains(query);
+            })
+            .toList(growable: false);
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -132,47 +156,88 @@ class _TemplatesPageState extends State<TemplatesPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              S.templatesCount(kCodeTemplates.length),
-                              style: TextStyle(
+                      SearchCategoryBar(
+                        searchFieldKey: const ValueKey(
+                          'templates-search-field',
+                        ),
+                        categoryKey: const ValueKey(
+                          'templates-category-select',
+                        ),
+                        controller: _searchController,
+                        query: _query,
+                        hintText: S.templatesSearchHint,
+                        onQueryChanged: (value) =>
+                            setState(() => _query = value),
+                        selectedCategory: _category,
+                        onCategoryChanged: (category) {
+                          setState(() => _category = category);
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      if (visible.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 48),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.inbox_outlined,
+                                size: 36,
                                 color: AppColors.textSecondary,
-                                fontSize: 11.5,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
                               ),
-                            ),
+                              const SizedBox(height: 10),
+                              Text(
+                                S.templatesEmpty,
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: spacing,
-                        runSpacing: spacing,
-                        children: [
-                          for (final template in kCodeTemplates)
-                            SizedBox(
-                              key: ValueKey<String>(
-                                'template-card-${template.id}',
-                              ),
-                              width: itemWidth,
-                              child: _TemplateCard(
-                                template: template,
-                                onTap: () {
-                                  setState(() {
-                                    _openTemplateId = template.id;
-                                  });
-                                },
-                                onOpenDemo: template.demoId == null
-                                    ? null
-                                    : () => _openDemo(template.demoId!),
+                        )
+                      else ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                S.templatesCount(visible.length),
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11.5,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                               ),
                             ),
-                        ],
-                      ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: spacing,
+                          runSpacing: spacing,
+                          children: [
+                            for (final template in visible)
+                              SizedBox(
+                                key: ValueKey<String>(
+                                  'template-card-${template.id}',
+                                ),
+                                width: itemWidth,
+                                child: _TemplateCard(
+                                  template: template,
+                                  onTap: () {
+                                    setState(() {
+                                      _openTemplateId = template.id;
+                                    });
+                                  },
+                                  onOpenDemo: template.demoId == null
+                                      ? null
+                                      : () => _openDemo(template.demoId!),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 );

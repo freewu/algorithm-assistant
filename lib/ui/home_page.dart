@@ -8,6 +8,7 @@ import 'demos/algorithm_info.dart';
 import 'demos/demo_catalog.dart';
 import 'settings/settings_page.dart';
 import 'templates/templates_page.dart';
+import 'widgets/search_category_bar.dart';
 
 /// 应用首页：演示 / 模板 / 设置三个入口。
 ///
@@ -510,46 +511,15 @@ class _DemosListPageState extends State<DemosListPage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
               children: [
-                TextField(
+                SearchCategoryBar(
+                  searchFieldKey: const ValueKey('demos-search-field'),
+                  categoryKey: const ValueKey('demos-category-select'),
                   controller: _searchController,
-                  onChanged: (value) => setState(() => _query = value),
-                  style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
-                  decoration: InputDecoration(
-                    hintText: S.demosSearchHint,
-                    hintStyle: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12.5,
-                    ),
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      size: 18,
-                      color: AppColors.textSecondary,
-                    ),
-                    suffixIcon: _query.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: S.clear,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 36,
-                              minHeight: 36,
-                            ),
-                            icon: Icon(
-                              Icons.close_rounded,
-                              size: 17,
-                              color: AppColors.textSecondary,
-                            ),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _query = '');
-                            },
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _CategoryFilterBar(
-                  selected: _category,
-                  onSelect: (category) {
+                  query: _query,
+                  hintText: S.demosSearchHint,
+                  onQueryChanged: (value) => setState(() => _query = value),
+                  selectedCategory: _category,
+                  onCategoryChanged: (category) {
                     setState(() => _category = category);
                   },
                 ),
@@ -614,100 +584,6 @@ class _DemosListPageState extends State<DemosListPage> {
           ),
         );
       },
-    );
-  }
-}
-
-class _CategoryFilterBar extends StatelessWidget {
-  const _CategoryFilterBar({required this.selected, required this.onSelect});
-
-  final DemoCategory? selected;
-  final ValueChanged<DemoCategory?> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          _CategoryChip(
-            label: S.demosAll,
-            icon: Icons.apps_rounded,
-            selected: selected == null,
-            onTap: () => onSelect(null),
-          ),
-          for (final category in DemoCategory.values)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: _CategoryChip(
-                label: category.localizedLabel,
-                icon: category.icon,
-                selected: selected == category,
-                onTap: () => onSelect(category),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected
-          ? AppColors.primary.withValues(alpha: 0.16)
-          : AppColors.surface,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: selected
-                  ? AppColors.primary.withValues(alpha: 0.7)
-                  : AppColors.outline.withValues(alpha: 0.85),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: selected ? AppColors.primary : AppColors.textSecondary,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
