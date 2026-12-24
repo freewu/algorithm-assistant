@@ -21,42 +21,22 @@ jobs:
             os: windows-latest
             recipe: build-windows
             artifact: algorithm-assistant-windows
-            package: |
-              New-Item -ItemType Directory -Force -Path dist | Out-Null
-              Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath dist/algorithm-assistant-windows-x64.zip -Force
-            shell: pwsh
           - name: linux
             os: ubuntu-latest
             recipe: build-linux
             artifact: algorithm-assistant-linux
-            package: |
-              mkdir -p dist
-              tar -czf dist/algorithm-assistant-linux-x64.tar.gz -C build/linux/x64/release/bundle .
-            shell: bash
           - name: macos
             os: macos-latest
             recipe: build-macos
             artifact: algorithm-assistant-macos
-            package: |
-              mkdir -p dist
-              ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/algorithm_assistant.app dist/algorithm-assistant-macos.zip
-            shell: bash
           - name: ios
             os: macos-latest
             recipe: build-ios
             artifact: algorithm-assistant-ios
-            package: |
-              mkdir -p dist
-              ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app dist/algorithm-assistant-ios-unsigned.zip
-            shell: bash
           - name: android
             os: ubuntu-latest
             recipe: build-android
             artifact: algorithm-assistant-android
-            package: |
-              mkdir -p dist
-              cp build/app/outputs/flutter-apk/app-release.apk dist/algorithm-assistant-android.apk
-            shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -83,9 +63,36 @@ jobs:
       - name: Build with just
         run: just ${{ matrix.recipe }}
 
-      - name: Package artifact
-        shell: ${{ matrix.shell }}
-        run: ${{ matrix.package }}
+      - name: Package artifact (Windows)
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath dist/algorithm-assistant-windows-x64.zip -Force
+
+      - name: Package artifact (Unix)
+        if: matrix.name != 'windows'
+        shell: bash
+        run: |
+          mkdir -p dist
+          case "${{ matrix.name }}" in
+            linux)
+              tar -czf dist/algorithm-assistant-linux-x64.tar.gz -C build/linux/x64/release/bundle .
+              ;;
+            macos)
+              ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/algorithm_assistant.app dist/algorithm-assistant-macos.zip
+              ;;
+            ios)
+              ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app dist/algorithm-assistant-ios-unsigned.zip
+              ;;
+            android)
+              cp build/app/outputs/flutter-apk/app-release.apk dist/algorithm-assistant-android.apk
+              ;;
+            *)
+              echo "Unknown matrix: ${{ matrix.name }}" >&2
+              exit 1
+              ;;
+          esac
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
