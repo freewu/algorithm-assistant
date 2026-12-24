@@ -33,7 +33,6 @@ abstract class AppStrings {
   String get demosTitle;
   String get demosOffline;
   String get demosPinned;
-  String get demosOthers;
   String get demosAll;
   String get demosEmpty;
   String get demosSearchHint;
@@ -146,8 +145,6 @@ class _ZhHans extends AppStrings {
   String get demosOffline => '全部离线运行';
   @override
   String get demosPinned => '置顶演示';
-  @override
-  String get demosOthers => '全部演示';
   @override
   String get demosAll => '全部';
   @override
@@ -342,8 +339,6 @@ class _ZhHant extends AppStrings {
   String get demosOffline => '全部離線執行';
   @override
   String get demosPinned => '置頂演示';
-  @override
-  String get demosOthers => '全部演示';
   @override
   String get demosAll => '全部';
   @override
@@ -883,8 +878,6 @@ class _En extends AppStrings {
   String get demosOffline => 'Works fully offline';
   @override
   String get demosPinned => 'Pinned Demos';
-  @override
-  String get demosOthers => 'All Demos';
   @override
   String get demosAll => 'All';
   @override
@@ -1445,8 +1438,6 @@ class _Ja extends AppStrings {
   @override
   String get demosPinned => 'ピン留めデモ';
   @override
-  String get demosOthers => 'すべてのデモ';
-  @override
   String get demosAll => 'すべて';
   @override
   String get demosEmpty => '条件に合うデモがありません';
@@ -2000,8 +1991,6 @@ class _Es extends AppStrings {
   @override
   String get demosPinned => 'Demos fijadas';
   @override
-  String get demosOthers => 'Todas las demos';
-  @override
   String get demosAll => 'Todas';
   @override
   String get demosEmpty => 'No hay demos que coincidan';
@@ -2207,7 +2196,6 @@ abstract final class S {
   static String get demosTitle => _t.demosTitle;
   static String get demosOffline => _t.demosOffline;
   static String get demosPinned => _t.demosPinned;
-  static String get demosOthers => _t.demosOthers;
   static String get demosAll => _t.demosAll;
   static String get demosEmpty => _t.demosEmpty;
   static String get demosSearchHint => _t.demosSearchHint;

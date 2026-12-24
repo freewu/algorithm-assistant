@@ -586,19 +586,13 @@ class _DemosListPageState extends State<DemosListPage> {
                           ),
                           const SizedBox(height: 18),
                         ],
-                        if (others.isNotEmpty) ...[
-                          _SectionHeader(
-                            icon: Icons.grid_view_rounded,
-                            title: S.demosOthers,
-                          ),
-                          const SizedBox(height: 8),
+                        if (others.isNotEmpty)
                           _DemoGrid(
                             demos: others,
                             settings: settings,
                             onOpenDemo: widget.onOpenDemo,
                             onTogglePin: _togglePin,
                           ),
-                        ],
                       ],
                     ],
                   ),
