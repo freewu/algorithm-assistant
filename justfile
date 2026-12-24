@@ -33,6 +33,10 @@ dev device="":
 run device="":
     flutter run {{device}}
 
+# 本地预览项目官网（docs/，默认 http://127.0.0.1:8080，可传端口：just website 9000）
+website port="8080":
+    dart tool/serve_docs.dart {{port}}
+
 # 从根目录 logo.jpg 重新生成全平台应用图标（Android/iOS/macOS/Windows/Linux/Web/托盘）
 icons:
     bash tool/generate_icons.sh

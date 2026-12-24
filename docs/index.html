@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>算法助手 · 算法演示与代码模板</title>
+  <meta name="description" content="算法助手：93 个可交互算法演示与 93 份多语言代码模板，支持 11 种编程语言与 5 种界面语言，全平台离线运行。">
+  <meta name="theme-color" content="#0a0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="算法助手 · 算法演示与代码模板">
+  <meta property="og:description" content="93 个可交互算法演示、93 份多语言代码模板，覆盖 11 种编程语言与 5 种界面语言，全平台离线运行。">
+  <meta property="og:image" content="assets/img/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    (function () {
+      try {
+        var codes = ['zh-Hans', 'zh-Hant', 'en', 'ja', 'es'];
+        var params = new URLSearchParams(location.search);
+        var lang = params.get('lang');
+        if (lang === 'zh') lang = 'zh-Hans';
+        if (lang === 'zh-TW' || lang === 'zh-HK' || lang === 'zh-MO') lang = 'zh-Hant';
+        if (codes.indexOf(lang) >= 0) {
+          localStorage.setItem('aa-site-lang', lang);
+        } else {
+          var storedLang = localStorage.getItem('aa-site-lang');
+          if (codes.indexOf(storedLang) >= 0) {
+            lang = storedLang;
+          } else {
+            var nav = (navigator.language || 'zh-Hans').toLowerCase();
+            if (nav.indexOf('zh') === 0) {
+              lang = /tw|hk|mo|hant/.test(nav) ? 'zh-Hant' : 'zh-Hans';
+            } else if (nav.indexOf('ja') === 0) {
+              lang = 'ja';
+            } else if (nav.indexOf('es') === 0) {
+              lang = 'es';
+            } else if (nav.indexOf('en') === 0) {
+              lang = 'en';
+            } else {
+              lang = 'zh-Hans';
+            }
+          }
+        }
+        var theme = params.get('theme');
+        if (theme === 'light' || theme === 'dark') {
+          localStorage.setItem('aa-site-theme', theme);
+        } else {
+          var storedTheme = localStorage.getItem('aa-site-theme');
+          if (storedTheme === 'light' || storedTheme === 'dark') {
+            theme = storedTheme;
+          } else {
+            theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          }
+        }
+        document.documentElement.classList.add('js');
+        document.documentElement.lang = lang;
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        /* 保持默认深色 / 简体中文 */
+      }
+    })();
+  </script>
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/><path d="M5 15l.6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6L5 15z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 19h16"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-1.9c-3.12.68-3.78-1.5-3.78-1.5-.5-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.23 3.27.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.26-5.13 5.55.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.6 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3z"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.8 8.8 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5.5v13l11-6.5L7 5.5z"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7L3.5 12l5 5"/><path d="M15.5 7l5 5-5 5"/><path d="M13.5 4.5l-3 15"/></symbol>
+      <symbol id="i-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17v-17z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+      <symbol id="i-devices" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="13" height="10" rx="1.8"/><path d="M6.5 19h5"/><path d="M9 14.5V19"/><rect x="16" y="9" width="5.5" height="10.5" rx="1.5"/></symbol>
+      <symbol id="i-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-2.9 8-7 10-4.1-2-7-5.4-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/><path d="M4 12h5M13 12h7"/><circle cx="11" cy="12" r="2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.8a2 2 0 0 0-2-2H6.8a2 2 0 0 0-2 2v6.7a2 2 0 0 0 2 2h1.7"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-.8 5.2 3 3.1H6.8l3-3.1L9 4z"/><path d="M12 12.3V20"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-cat-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-5M10 19V9M15 19V5M20 19v-8"/></symbol>
+      <symbol id="i-cat-structure" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M12 7.2L6 16.8M12 7.2l6 9.6"/></symbol>
+      <symbol id="i-cat-recursion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h4v4H5zM15 15h4v4h-4zM9 7h3a3 3 0 0 1 3 3v5"/><path d="M12 12l3 3-3 3"/></symbol>
+      <symbol id="i-cat-dp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M9.5 4v16M14.5 4v16"/></symbol>
+      <symbol id="i-cat-graph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="19" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M6.8 10.5l3.4-3.5M13.8 6.9l3.5 3.6M17.1 13.5l-3.5 3.6M10.5 17l-3.4-3.5"/></symbol>
+      <symbol id="i-cat-string" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 12h9M5 17h11"/><path d="M19 10v4"/></symbol>
+      <symbol id="i-cat-geometry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18L12 4l8 14H4z"/><circle cx="12" cy="12.5" r="1.6"/></symbol>
+      <symbol id="i-cat-theory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17h5M10 20h4"/><path d="M8.5 14.5a5.5 5.5 0 1 1 7 0c-.8.7-1 1.4-1 2.5h-5c0-1.1-.2-1.8-1-2.5z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="算法助手">
+        <img class="brand-logo" src="assets/img/app-icon-192.png" width="34" height="34" alt="">
+        <span class="brand-text">
+          <strong data-i18n="brand.name">算法助手</strong>
+          <small data-i18n="brand.tagline">算法演示 · 代码模板 · 学习助手</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#features" data-i18n="nav.features">核心功能</a>
+        <a href="#demos" data-i18n="nav.demos">算法覆盖</a>
+        <a href="#screenshots" data-i18n="nav.screens">界面预览</a>
+        <a href="#download" data-i18n="nav.download">下载</a>
+      </nav>
+      <div class="header-actions">
+        <div class="lang-picker" id="langPicker">
+          <button class="icon-btn lang-btn" id="langButton" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+            <span id="langCurrent">简中</span>
+            <svg class="icon icon-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <ul class="lang-menu" id="langMenu" role="listbox" hidden>
+            <li role="option" data-lang="zh-Hans" aria-selected="true">
+              <button type="button"><span>简体中文</span><small>Chinese (Simplified)</small></button>
+            </li>
+            <li role="option" data-lang="zh-Hant" aria-selected="false">
+              <button type="button"><span>繁體中文</span><small>Chinese (Traditional)</small></button>
+            </li>
+            <li role="option" data-lang="en" aria-selected="false">
+              <button type="button"><span>English</span><small>English</small></button>
+            </li>
+            <li role="option" data-lang="ja" aria-selected="false">
+              <button type="button"><span>日本語</span><small>Japanese</small></button>
+            </li>
+            <li role="option" data-lang="es" aria-selected="false">
+              <button type="button"><span>Español</span><small>Spanish</small></button>
+            </li>
+          </ul>
+        </div>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅主题" data-i18n-aria="theme.toggle">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <a class="icon-btn github-link" href="https://github.com/freewu/algorithm-assistant" target="_blank" rel="noopener" aria-label="GitHub 仓库" data-i18n-aria="github">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="badge">
+            <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+            <span data-i18n="hero.badge">v1.0.0 · 全平台离线算法学习工具</span>
+          </span>
+          <h1>
+            <span data-i18n="hero.titleA">让每一个算法，</span>
+            <span class="grad" data-i18n="hero.titleB">都清晰可见。</span>
+          </h1>
+          <p class="hero-desc" data-i18n="hero.desc">算法助手是一款完全离线的算法学习工具：93 个可交互演示搭配分步动画、伪代码与复杂度说明，93 份代码模板覆盖 11 种编程语言，支持桌面、移动端与 Web。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/freewu/algorithm-assistant/releases/latest" target="_blank" rel="noopener">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              <span data-i18n="hero.cta.download">下载最新版本</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/freewu/algorithm-assistant" target="_blank" rel="noopener">
+              <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+              <span data-i18n="hero.cta.source">查看源码</span>
+            </a>
+          </div>
+          <ul class="hero-chips">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-offline"/></svg><span data-i18n="hero.chip.offline">完全离线</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="hero.chip.free">免费开源</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-devices"/></svg><span data-i18n="hero.chip.cross">全平台</span></li>
+          </ul>
+          <dl class="stats">
+            <div><dt>93</dt><dd data-i18n="stats.demos">算法演示</dd></div>
+            <div><dt>93</dt><dd data-i18n="stats.templates">代码模板</dd></div>
+            <div><dt>11</dt><dd data-i18n="stats.langs">编程语言</dd></div>
+            <div><dt>5</dt><dd data-i18n="stats.ui">界面语言</dd></div>
+          </dl>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="phone hero-phone">
+            <div class="phone-screen">
+              <img data-shot="home" src="assets/screenshots/zh-Hans/dark/home.webp" width="390" height="844" alt="移动端演示列表界面" data-i18n-alt="phone.alt">
+            </div>
+          </div>
+          <div class="float-card float-a">
+            <span class="float-icon accent-brand"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
+            <div><strong data-i18n="float1.title">分步演示</strong><small data-i18n="float1.sub">伪代码 · 复杂度</small></div>
+          </div>
+          <div class="float-card float-b">
+            <span class="float-icon accent-cyan"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span>
+            <div><strong data-i18n="float2.title">11 种语言</strong><small data-i18n="float2.sub">一键复制代码</small></div>
+          </div>
+          <div class="float-card float-c">
+            <span class="float-icon accent-violet"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg></span>
+            <div><strong data-i18n="float3.title">深浅主题</strong><small data-i18n="float3.sub">跟随系统</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow" data-i18n="features.eyebrow">核心功能</span>
+          <h2 data-i18n="features.title">为算法学习准备的每个细节</h2>
+          <p data-i18n="features.desc">从可视化演示到多语言模板，从界面语言到离线运行，算法助手把常用学习工具装进一个应用。</p>
+        </header>
+        <div class="feature-grid">
+          <article class="feature-card reveal accent-brand">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
+            <h3 data-i18n="f1.title">93 个分步算法演示</h3>
+            <p data-i18n="f1.desc">排序、查找、数据结构、递归与回溯、动态规划、图与路径、字符串、计算几何、算法理论，9 大分类共 93 个交互演示，可播放、单步前进后退，并同步高亮伪代码与复杂度。</p>
+            <div class="tag-row"><span data-i18n="f1.tag.1">分步动画</span><span data-i18n="f1.tag.2">伪代码</span><span data-i18n="f1.tag.3">复杂度</span></div>
+          </article>
+          <article class="feature-card reveal accent-cyan">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span>
+            <h3 data-i18n="f2.title">93 份模板，覆盖 11 种语言</h3>
+            <p data-i18n="f2.desc">C++、Python、Java、JavaScript、Go、PHP、TypeScript、Ruby、Rust、Kotlin、Swift 全覆盖；模板支持语法高亮、行号开关、一键复制，并可跳转到对应演示。</p>
+            <div class="tag-row"><span data-i18n="f2.tag.1">11 种语言</span><span data-i18n="f2.tag.2">语法高亮</span><span data-i18n="f2.tag.3">一键复制</span></div>
+          </article>
+          <article class="feature-card reveal accent-green">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></span>
+            <h3 data-i18n="f3.title">五种界面语言</h3>
+            <p data-i18n="f3.desc">简体中文、繁體中文、English、日本語、Español 即时切换；界面、演示说明与模板标题同步翻译，选择结果自动保存。</p>
+            <div class="tag-row"><span data-i18n="f3.tag.1">即时切换</span><span data-i18n="f3.tag.2">同步翻译</span><span data-i18n="f3.tag.3">自动保存</span></div>
+          </article>
+          <article class="feature-card reveal accent-violet">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg></span>
+            <h3 data-i18n="f4.title">深浅主题与桌面托盘</h3>
+            <p data-i18n="f4.desc">浅色、深色、跟随系统三档外观一触切换；桌面端提供系统托盘菜单，可快速显示或隐藏窗口、切换语言与主题。</p>
+            <div class="tag-row"><span data-i18n="f4.tag.1">浅色 / 深色</span><span data-i18n="f4.tag.2">跟随系统</span><span data-i18n="f4.tag.3">桌面托盘</span></div>
+          </article>
+          <article class="feature-card reveal accent-amber">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-offline"/></svg></span>
+            <h3 data-i18n="f5.title">全平台 · 完全离线</h3>
+            <p data-i18n="f5.desc">支持 Windows、Linux、macOS、Android、iOS 与 Web；全部计算与演示都在本地完成，不联网也能使用。</p>
+            <div class="tag-row"><span data-i18n="f5.tag.1">桌面三端</span><span data-i18n="f5.tag.2">Android / iOS / Web</span><span data-i18n="f5.tag.3">完全离线</span></div>
+          </article>
+          <article class="feature-card reveal accent-rose">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></span>
+            <h3 data-i18n="f6.title">贴心的学习细节</h3>
+            <p data-i18n="f6.desc">搜索与分类筛选、置顶常用演示（2–5 个）、自定义输入数据、可调播放速度与数据规模，还支持 ?demo= 深链直达。</p>
+            <div class="tag-row"><span data-i18n="f6.tag.1">搜索筛选</span><span data-i18n="f6.tag.2">置顶演示</span><span data-i18n="f6.tag.3">深链直达</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="demos">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow" data-i18n="demos.eyebrow">算法覆盖</span>
+          <h2 data-i18n="demos.title">9 大分类，93 个演示</h2>
+          <p data-i18n="demos.desc">每个演示都提供播放、单步、重置与自定义输入，并关联对应代码模板。</p>
+        </header>
+        <div class="category-grid">
+          <article class="category-card reveal accent-brand">
+            <span class="category-icon"><svg class="icon" aria-hidden="true"><use href="#i-cat-sort"/></svg></span>
+            <h3 data-i18n="cat.sort.name">排序</h3>
+            <span class="category-count" data-count="14" data-i18n="demos.count">14 个演示</span>
+          </article>
+          <article class="category-card reveal accent-cyan">
+            <span class="category-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+            <h3 data-i18n="cat.search.name">查找</h3>
+            <span class="category-count" data-count="2" data-i18n="demos.count">2 个演示</span>
+          </article>
+          <article class="category-card reveal accent-green">
+            <span class="category-icon"><svg class="icon" aria-hidden="true"><use href="#i-cat-structure"/></svg></span>
+            <h3 data-i18n="cat.structure.name">数据结构</h3>
+            <span class="category-count" data-count="18" data-i18n="demos.count">18 个演示</span>
+          </article>
+          <article class="category-card reveal accent-amber">
+            <span class="category-icon"><svg class="icon" aria-hidden="true"><use href="#i-cat-recursion"/></svg></span>
+            <h3 data-i18n="cat.recursion.name">递归与回溯</h3>
+            <span class="category-count" data-count="7" data-i18n="demos.count">7 个演示</span>
+          </article>
+          <article class="category-card reveal accent-violet">
+            <span class="category-icon"><svg class="icon" aria-hidden="true"><use href="#i-cat-dp"/></svg></span>
+            <h3 data-i18n="cat.dp.name">动态规划</h3>
+            <span class="category-count" data-count="16" data-i18n="demos.count">16 个演示</span>
+          </article>
+          <article class="category-card reveal accent-cyan">
+            <span class="category-icon"><svg class="icon" aria-hidden="true"><use href="#i-cat-graph"/></svg></span>
+            <h3 data-i18n="cat.graph.name">图与路径</h3>
+            <span class="category-count" data-count="21" data-i18n="demos.count">21 个演示</span>
+          </article>
+          <article class="category-card reveal accent-green">
+            <span class="category-icon"><svg class="icon" aria-hidden="true"><use href="#i-cat-string"/></svg></span>
+            <h3 data-i18n="cat.string.name">字符串</h3>
+            <span class="category-count" data-count="5" data-i18n="demos.count">5 个演示</span>
+          </article>
+          <article class="category-card reveal accent-rose">
+            <span class="category-icon"><svg class="icon" aria-hidden="true"><use href="#i-cat-geometry"/></svg></span>
+            <h3 data-i18n="cat.geometry.name">计算几何</h3>
+            <span class="category-count" data-count="2" data-i18n="demos.count">2 个演示</span>
+          </article>
+          <article class="category-card reveal accent-amber">
+            <span class="category-icon"><svg class="icon" aria-hidden="true"><use href="#i-cat-theory"/></svg></span>
+            <h3 data-i18n="cat.theory.name">算法理论</h3>
+            <span class="category-count" data-count="8" data-i18n="demos.count">8 个演示</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="templates">
+      <div class="container templates-grid">
+        <div class="templates-copy reveal">
+          <span class="eyebrow" data-i18n="templates.eyebrow">代码模板</span>
+          <h2 data-i18n="templates.title">一份算法，十一种语言</h2>
+          <p data-i18n="templates.desc">93 份常用算法模板，每份都提供 11 种编程语言实现；支持语法高亮、行号显示与一键复制。下面是快速排序的真实模板代码，切换标签看看不同语言。</p>
+          <ul class="check-list">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="templates.f1">语法高亮与行号</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="templates.f2">一键复制到剪贴板</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="templates.f3">与演示页面双向关联</span></li>
+          </ul>
+        </div>
+        <div class="code-card reveal">
+          <div class="code-top">
+            <div class="code-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="code-file" id="codeFile">quick_sort.py</span>
+            <button class="copy-btn" id="copyCode" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+              <span id="copyLabel" data-i18n="templates.copy">复制代码</span>
+            </button>
+          </div>
+          <div class="code-tabs" id="codeTabs" role="tablist" aria-label="Programming language">
+            <button type="button" role="tab" data-lang="cpp" aria-selected="false">C++</button>
+            <button type="button" role="tab" data-lang="python" aria-selected="true">Python</button>
+            <button type="button" role="tab" data-lang="java" aria-selected="false">Java</button>
+            <button type="button" role="tab" data-lang="javascript" aria-selected="false">JavaScript</button>
+            <button type="button" role="tab" data-lang="go" aria-selected="false">Go</button>
+            <button type="button" role="tab" data-lang="php" aria-selected="false">PHP</button>
+            <button type="button" role="tab" data-lang="typescript" aria-selected="false">TypeScript</button>
+            <button type="button" role="tab" data-lang="ruby" aria-selected="false">Ruby</button>
+            <button type="button" role="tab" data-lang="rust" aria-selected="false">Rust</button>
+            <button type="button" role="tab" data-lang="kotlin" aria-selected="false">Kotlin</button>
+            <button type="button" role="tab" data-lang="swift" aria-selected="false">Swift</button>
+          </div>
+          <pre class="code-body" tabindex="0"><code id="codeBlock"></code></pre>
+          <div class="code-foot">
+            <span data-i18n="templates.hint">点击标签切换语言</span>
+            <span class="code-meta">93 × 11</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="screenshots">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow" data-i18n="screens.eyebrow">界面预览</span>
+          <h2 data-i18n="screens.title">移动端布局，清晰易用</h2>
+          <p data-i18n="screens.desc">所有截图均来自移动端布局，并会随站点语言与深浅主题自动切换；点击图片可放大查看。</p>
+        </header>
+        <div class="shots-grid">
+          <figure class="shot-card reveal">
+            <button class="shot-button" type="button" data-lightbox data-shot="home" aria-label="放大查看截图" data-i18n-aria="screens.zoom">
+              <span class="shot-phone"><img data-shot="home" src="assets/screenshots/zh-Hans/dark/home.webp" width="390" height="844" loading="lazy" alt="演示列表"></span>
+            </button>
+            <figcaption>
+              <strong data-i18n="shot.home.title">演示列表</strong>
+              <span data-i18n="shot.home.desc">分类筛选、搜索与常用演示置顶</span>
+            </figcaption>
+          </figure>
+          <figure class="shot-card reveal">
+            <button class="shot-button" type="button" data-lightbox data-shot="demo" aria-label="放大查看截图" data-i18n-aria="screens.zoom">
+              <span class="shot-phone"><img data-shot="demo" src="assets/screenshots/zh-Hans/dark/demo.webp" width="390" height="844" loading="lazy" alt="快速排序演示"></span>
+            </button>
+            <figcaption>
+              <strong data-i18n="shot.demo.title">快速排序演示</strong>
+              <span data-i18n="shot.demo.desc">分步动画、伪代码与控制条</span>
+            </figcaption>
+          </figure>
+          <figure class="shot-card reveal">
+            <button class="shot-button" type="button" data-lightbox data-shot="templates" aria-label="放大查看截图" data-i18n-aria="screens.zoom">
+              <span class="shot-phone"><img data-shot="templates" src="assets/screenshots/zh-Hans/dark/templates.webp" width="390" height="844" loading="lazy" alt="代码模板"></span>
+            </button>
+            <figcaption>
+              <strong data-i18n="shot.templates.title">代码模板</strong>
+              <span data-i18n="shot.templates.desc">多语言模板与分类浏览</span>
+            </figcaption>
+          </figure>
+          <figure class="shot-card reveal">
+            <button class="shot-button" type="button" data-lightbox data-shot="settings" aria-label="放大查看截图" data-i18n-aria="screens.zoom">
+              <span class="shot-phone"><img data-shot="settings" src="assets/screenshots/zh-Hans/dark/settings.webp" width="390" height="844" loading="lazy" alt="设置"></span>
+            </button>
+            <figcaption>
+              <strong data-i18n="shot.settings.title">设置</strong>
+              <span data-i18n="shot.settings.desc">主题、语言与演示偏好</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="container">
+        <div class="download-panel reveal">
+          <div class="download-glow" aria-hidden="true"></div>
+          <span class="eyebrow" data-i18n="download.eyebrow">开始使用</span>
+          <h2 data-i18n="download.title">下载算法助手</h2>
+          <p data-i18n="download.desc">前往 GitHub Releases 获取 Windows、macOS、Linux、Android 与 iOS 最新构建；也可从源码自行编译 Web 版本。完全免费，MIT 开源。</p>
+          <div class="download-actions">
+            <a class="btn btn-primary" href="https://github.com/freewu/algorithm-assistant/releases/latest" target="_blank" rel="noopener">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              <span data-i18n="download.cta">前往 GitHub Releases</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/freewu/algorithm-assistant" target="_blank" rel="noopener">
+              <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+              <span data-i18n="download.repo">浏览源码仓库</span>
+            </a>
+          </div>
+          <div class="platform-list" aria-label="Supported platforms">
+            <span>Windows</span><span>macOS</span><span>Linux</span><span>Android</span><span>iOS</span><span>Web</span>
+          </div>
+          <p class="download-note" data-i18n="download.note">当前版本 v1.0.0 · MIT License · 全部功能离线可用</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="算法助手">
+          <img class="brand-logo" src="assets/img/app-icon-192.png" width="34" height="34" alt="">
+          <span class="brand-text"><strong data-i18n="brand.name">算法助手</strong></span>
+        </a>
+        <p data-i18n="footer.desc">离线算法学习工具：分步演示、多语言代码模板与五种界面语言。</p>
+        <span class="footer-note"><svg class="icon" aria-hidden="true"><use href="#i-offline"/></svg><span data-i18n="footer.note">全部计算与演示均在本地完成</span></span>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer.links">快速链接</h3>
+        <a href="#features" data-i18n="nav.features">核心功能</a>
+        <a href="#demos" data-i18n="nav.demos">算法覆盖</a>
+        <a href="#screenshots" data-i18n="nav.screens">界面预览</a>
+        <a href="#download" data-i18n="nav.download">下载</a>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer.resources">资源</h3>
+        <a href="https://github.com/freewu/algorithm-assistant" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/freewu/algorithm-assistant/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/freewu/algorithm-assistant/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 bluefrog · MIT License</span>
+      <span data-i18n="footer.built">使用 Flutter 构建</span>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭" data-i18n-aria="screens.close">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <img id="lightboxImg" alt="">
+  </div>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/quick-sort-codes.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
