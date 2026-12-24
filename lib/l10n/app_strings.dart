@@ -646,6 +646,9 @@ const Map<String, String> _enContent = <String, String>{
   'demo.tagline.skip-list':
       'Multi-level index list with average O(log n) search and insert',
   'demo.description.skip-list': 'Build multiple random index levels over a sorted linked list; watch searches, insertions and deletions jump down level by level.',
+  'demo.name.trie': 'Trie (Prefix Tree)',
+  'demo.tagline.trie': 'Prefix tree with O(L) insert and search',
+  'demo.description.trie': 'Build a character-by-character prefix tree that shares common prefixes, supporting insertion, search, prefix queries and word deletion.',
   'demo.name.bitmask': 'Bitmask',
   'demo.tagline.bitmask': 'Bit operations, lowbit and popcount',
   'demo.description.bitmask': 'Represent sets or states with bits of an integer: setting, clearing, flipping, lowbit and counting set bits.',
@@ -1174,6 +1177,10 @@ const Map<String, String> _jaContent = <String, String>{
   'demo.tagline.skip-list': '多層インデックス付き連結リスト、探索と挿入は平均 O(log n)',
   'demo.description.skip-list':
       '整列済み連結リストに複数のランダムなインデックス層を設け、最上位から層を下げながら探索・挿入・削除する様子を可視化します。',
+  'demo.name.trie': 'トライ木（Trie）',
+  'demo.tagline.trie': '共通接頭辞の木、挿入と検索はともに O(L)',
+  'demo.description.trie':
+      '文字ごとに接頭辞の木を構築し、共通の接頭辞を共有します。挿入・検索・接頭辞検索・単語の削除に対応します。',
   'demo.name.bitmask': 'ビットマスク',
   'demo.tagline.bitmask': 'ビット演算・lowbit・popcount',
   'demo.description.bitmask':
@@ -1720,6 +1727,9 @@ const Map<String, String> _esContent = <String, String>{
   'demo.tagline.skip-list':
       'Lista con índices multinivel; búsqueda e inserción O(log n) de media',
   'demo.description.skip-list': 'Construye varios niveles aleatorios de índices sobre una lista enlazada ordenada y muestra cómo búsqueda, inserción y borrado bajan de nivel.',
+  'demo.name.trie': 'Árbol de prefijos (Trie)',
+  'demo.tagline.trie': 'Árbol de prefijos con inserción y búsqueda O(L)',
+  'demo.description.trie': 'Construye un árbol de prefijos carácter por carácter que comparte prefijos comunes y admite inserción, búsqueda, consultas por prefijo y eliminación de palabras.',
   'demo.name.bitmask': 'Máscara de bits',
   'demo.tagline.bitmask': 'Operaciones bit a bit, lowbit y popcount',
   'demo.description.bitmask': 'Representa conjuntos o estados con bits de un entero: activar, limpiar, invertir, lowbit y contar unos.',

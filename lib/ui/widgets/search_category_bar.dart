@@ -53,7 +53,7 @@ class CategoryFilterSelect extends StatelessWidget {
       ),
       style: _textStyle,
       decoration: const InputDecoration(
-        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
       ),
       items: [
         DropdownMenuItem<int>(
@@ -119,58 +119,79 @@ class SearchCategoryBar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final selectWidth = constraints.maxWidth < 420 ? 126.0 : 160.0;
-        return Row(
-          children: [
-            Expanded(
-              child: TextField(
-                key: searchFieldKey,
-                controller: controller,
-                onChanged: onQueryChanged,
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
-                decoration: InputDecoration(
-                  hintText: hintText,
-                  hintMaxLines: 1,
-                  hintStyle: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12.5,
+        return SizedBox(
+          height: 44,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: TextField(
+                  key: searchFieldKey,
+                  controller: controller,
+                  onChanged: onQueryChanged,
+                  textAlignVertical: TextAlignVertical.center,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                    height: 1.2,
                   ),
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    size: 18,
-                    color: AppColors.textSecondary,
+                  decoration: InputDecoration(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 0,
+                    ),
+                    hintText: hintText,
+                    hintMaxLines: 1,
+                    hintStyle: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12.5,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                    prefixIconConstraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 44,
+                    ),
+                    suffixIcon: query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: S.clear,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 44,
+                            ),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 17,
+                              color: AppColors.textSecondary,
+                            ),
+                            onPressed: () {
+                              controller.clear();
+                              onQueryChanged('');
+                            },
+                          ),
+                    suffixIconConstraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 44,
+                    ),
                   ),
-                  suffixIcon: query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: S.clear,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 36,
-                            minHeight: 36,
-                          ),
-                          icon: Icon(
-                            Icons.close_rounded,
-                            size: 17,
-                            color: AppColors.textSecondary,
-                          ),
-                          onPressed: () {
-                            controller.clear();
-                            onQueryChanged('');
-                          },
-                        ),
                 ),
               ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(
-              width: selectWidth,
-              child: CategoryFilterSelect(
-                key: categoryKey,
-                selected: selectedCategory,
-                onSelect: onCategoryChanged,
+              const SizedBox(width: 10),
+              SizedBox(
+                width: selectWidth,
+                child: CategoryFilterSelect(
+                  key: categoryKey,
+                  selected: selectedCategory,
+                  onSelect: onCategoryChanged,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

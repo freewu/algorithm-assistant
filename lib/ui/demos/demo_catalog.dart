@@ -26,6 +26,7 @@ import 'structures/fenwick_tree_page.dart';
 import 'structures/hash_table_page.dart';
 import 'structures/segment_tree_page.dart';
 import 'structures/skip_list_page.dart';
+import 'structures/trie_page.dart';
 import 'structures/union_find_page.dart';
 import 'graph/bipartite_matching_page.dart';
 import 'graph/cycle_finding_page.dart';
@@ -327,6 +328,17 @@ final List<AlgorithmInfo> kDemos = <AlgorithmInfo>[
     icon: Icons.view_list_rounded,
     accent: DemoAccent.secondary,
     builder: (_) => const SkipListPage(),
+  ),
+  AlgorithmInfo(
+    id: 'trie',
+    name: '字典树（Trie）',
+    english: 'Trie (Prefix Tree)',
+    tagline: '公共前缀树，插入查找均为 O(L)',
+    description: '按字符逐层构建前缀树，共享公共前缀，支持插入、查找、前缀查询与删除单词。',
+    category: DemoCategory.structure,
+    icon: Icons.text_fields_rounded,
+    accent: DemoAccent.orange,
+    builder: (_) => const TriePage(),
   ),
   // 递归与回溯
   AlgorithmInfo(

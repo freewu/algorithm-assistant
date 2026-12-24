@@ -2410,4 +2410,692 @@ class SkipList {
 }''',
     },
   ),
+  CodeTemplate(
+    id: 'trie',
+    title: '字典树（Trie）',
+    english: 'Trie (Prefix Tree)',
+    summary: '公共前缀树，插入查找均为 O(L)',
+    category: DemoCategory.structure,
+    demoId: 'trie',
+    codes: const <String, String>{
+      'cpp': r'''#include <array>
+#include <string>
+using namespace std;
+
+// Node stores 26 children and a word-end flag.
+struct TrieNode {
+    bool isEnd = false;
+    array<TrieNode*, 26> next{};
+    TrieNode() { next.fill(nullptr); }
+};
+
+class Trie {
+    TrieNode* root;
+
+    TrieNode* walk(const string& text) const {
+        TrieNode* node = root;
+        for (char ch : text) {
+            int idx = ch - 'a';
+            if (idx < 0 || idx >= 26 || !node->next[idx]) return nullptr;
+            node = node->next[idx];
+        }
+        return node;
+    }
+
+    bool remove(TrieNode*& node, const string& word, int depth) {
+        if (!node) return false;
+        if (depth == (int)word.size()) {
+            if (!node->isEnd) return false;
+            node->isEnd = false;
+        } else {
+            int idx = word[depth] - 'a';
+            if (idx < 0 || idx >= 26 || !remove(node->next[idx], word, depth + 1)) {
+                return false;
+            }
+        }
+        bool empty = !node->isEnd;
+        for (TrieNode* child : node->next) {
+            if (child) empty = false;
+        }
+        if (empty && depth > 0) {
+            delete node;
+            node = nullptr;
+        }
+        return true;
+    }
+
+public:
+    Trie() : root(new TrieNode()) {}
+
+    void insert(const string& word) {
+        TrieNode* node = root;
+        for (char ch : word) {
+            int idx = ch - 'a';
+            if (!node->next[idx]) node->next[idx] = new TrieNode();
+            node = node->next[idx];
+        }
+        node->isEnd = true;
+    }
+
+    bool search(const string& word) const {
+        TrieNode* node = walk(word);
+        return node && node->isEnd;
+    }
+
+    bool startsWith(const string& prefix) const {
+        return walk(prefix) != nullptr;
+    }
+
+    bool erase(const string& word) {
+        return remove(root, word, 0);
+    }
+};''',
+      'python':
+          r'''# Node stores children keyed by character and a word-end flag.
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(ch, TrieNode())
+        node.is_end = True
+
+    def search(self, word):
+        node = self._walk(word)
+        return node is not None and node.is_end
+
+    def starts_with(self, prefix):
+        return self._walk(prefix) is not None
+
+    def delete(self, word):
+        def remove(node, depth):
+            if depth == len(word):
+                if not node.is_end:
+                    return False
+                node.is_end = False
+            else:
+                ch = word[depth]
+                child = node.children.get(ch)
+                if child is None or not remove(child, depth + 1):
+                    return False
+                if not child.children and not child.is_end:
+                    del node.children[ch]
+            return True
+
+        return remove(self.root, 0)
+
+    def _walk(self, text):
+        node = self.root
+        for ch in text:
+            node = node.children.get(ch)
+            if node is None:
+                return None
+        return node''',
+      'java': r'''import java.util.HashMap;
+import java.util.Map;
+
+// Node stores children by character and marks the end of a word.
+class TrieNode {
+    Map<Character, TrieNode> children = new HashMap<>();
+    boolean isEnd = false;
+}
+
+public class Trie {
+    private final TrieNode root = new TrieNode();
+
+    public void insert(String word) {
+        TrieNode node = root;
+        for (char ch : word.toCharArray()) {
+            node = node.children.computeIfAbsent(ch, k -> new TrieNode());
+        }
+        node.isEnd = true;
+    }
+
+    public boolean search(String word) {
+        TrieNode node = walk(word);
+        return node != null && node.isEnd;
+    }
+
+    public boolean startsWith(String prefix) {
+        return walk(prefix) != null;
+    }
+
+    public boolean delete(String word) {
+        return remove(root, word, 0);
+    }
+
+    private TrieNode walk(String text) {
+        TrieNode node = root;
+        for (char ch : text.toCharArray()) {
+            node = node.children.get(ch);
+            if (node == null) return null;
+        }
+        return node;
+    }
+
+    private boolean remove(TrieNode node, String word, int depth) {
+        if (depth == word.length()) {
+            if (!node.isEnd) return false;
+            node.isEnd = false;
+        } else {
+            char ch = word.charAt(depth);
+            TrieNode child = node.children.get(ch);
+            if (child == null || !remove(child, word, depth + 1)) {
+                return false;
+            }
+            if (child.children.isEmpty() && !child.isEnd) {
+                node.children.remove(ch);
+            }
+        }
+        return true;
+    }
+}''',
+      'javascript':
+          r'''// Node stores children by character and marks the end of a word.
+class TrieNode {
+  constructor() {
+    this.children = new Map();
+    this.isEnd = false;
+  }
+}
+
+class Trie {
+  constructor() {
+    this.root = new TrieNode();
+  }
+
+  insert(word) {
+    let node = this.root;
+    for (const ch of word) {
+      if (!node.children.has(ch)) {
+        node.children.set(ch, new TrieNode());
+      }
+      node = node.children.get(ch);
+    }
+    node.isEnd = true;
+  }
+
+  search(word) {
+    const node = this.walk(word);
+    return node !== null && node.isEnd;
+  }
+
+  startsWith(prefix) {
+    return this.walk(prefix) !== null;
+  }
+
+  delete(word) {
+    const remove = (node, depth) => {
+      if (depth === word.length) {
+        if (!node.isEnd) return false;
+        node.isEnd = false;
+      } else {
+        const ch = word[depth];
+        const child = node.children.get(ch);
+        if (!child || !remove(child, depth + 1)) return false;
+        if (child.children.size === 0 && !child.isEnd) {
+          node.children.delete(ch);
+        }
+      }
+      return true;
+    };
+    return remove(this.root, 0);
+  }
+
+  walk(text) {
+    let node = this.root;
+    for (const ch of text) {
+      node = node.children.get(ch);
+      if (!node) return null;
+    }
+    return node;
+  }
+}''',
+      'go': r'''package main
+
+// Node stores children keyed by character and a word-end flag.
+type TrieNode struct {
+	children map[rune]*TrieNode
+	isEnd    bool
+}
+
+type Trie struct {
+	root *TrieNode
+}
+
+func NewTrie() *Trie {
+	return &Trie{root: &TrieNode{children: map[rune]*TrieNode{}}}
+}
+
+func (t *Trie) Insert(word string) {
+	node := t.root
+	for _, ch := range word {
+		if node.children[ch] == nil {
+			node.children[ch] = &TrieNode{children: map[rune]*TrieNode{}}
+		}
+		node = node.children[ch]
+	}
+	node.isEnd = true
+}
+
+func (t *Trie) walk(text string) *TrieNode {
+	node := t.root
+	for _, ch := range text {
+		node = node.children[ch]
+		if node == nil {
+			return nil
+		}
+	}
+	return node
+}
+
+func (t *Trie) Search(word string) bool {
+	node := t.walk(word)
+	return node != nil && node.isEnd
+}
+
+func (t *Trie) StartsWith(prefix string) bool {
+	return t.walk(prefix) != nil
+}
+
+func (t *Trie) Delete(word string) bool {
+	runes := []rune(word)
+	var remove func(*TrieNode, int) bool
+	remove = func(node *TrieNode, depth int) bool {
+		if depth == len(runes) {
+			if !node.isEnd {
+				return false
+			}
+			node.isEnd = false
+		} else {
+			ch := runes[depth]
+			child := node.children[ch]
+			if child == nil || !remove(child, depth+1) {
+				return false
+			}
+			if len(child.children) == 0 && !child.isEnd {
+				delete(node.children, ch)
+			}
+		}
+		return true
+	}
+	return remove(t.root, 0)
+}''',
+      'php': r'''<?php
+// Node keeps children indexed by character and a word-end flag.
+class TrieNode {
+    public array $children = [];
+    public bool $isEnd = false;
+}
+
+class Trie {
+    private TrieNode $root;
+
+    public function __construct() {
+        $this->root = new TrieNode();
+    }
+
+    public function insert(string $word): void {
+        $node = $this->root;
+        for ($i = 0; $i < strlen($word); $i++) {
+            $ch = $word[$i];
+            if (!isset($node->children[$ch])) {
+                $node->children[$ch] = new TrieNode();
+            }
+            $node = $node->children[$ch];
+        }
+        $node->isEnd = true;
+    }
+
+    public function search(string $word): bool {
+        $node = $this->walk($word);
+        return $node !== null && $node->isEnd;
+    }
+
+    public function startsWith(string $prefix): bool {
+        return $this->walk($prefix) !== null;
+    }
+
+    public function delete(string $word): bool {
+        $remove = function (?TrieNode $node, int $depth) use (&$remove, $word): bool {
+            if ($node === null) return false;
+            if ($depth === strlen($word)) {
+                if (!$node->isEnd) return false;
+                $node->isEnd = false;
+            } else {
+                $ch = $word[$depth];
+                if (!isset($node->children[$ch]) || !$remove($node->children[$ch], $depth + 1)) {
+                    return false;
+                }
+                if (empty($node->children[$ch]->children) && !$node->children[$ch]->isEnd) {
+                    unset($node->children[$ch]);
+                }
+            }
+            return true;
+        };
+        return $remove($this->root, 0);
+    }
+
+    private function walk(string $text): ?TrieNode {
+        $node = $this->root;
+        for ($i = 0; $i < strlen($text); $i++) {
+            $ch = $text[$i];
+            if (!isset($node->children[$ch])) return null;
+            $node = $node->children[$ch];
+        }
+        return $node;
+    }
+}''',
+      'typescript':
+          r'''// Node stores children by character and marks the end of a word.
+class TrieNode {
+  children = new Map<string, TrieNode>();
+  isEnd = false;
+}
+
+class Trie {
+  private root = new TrieNode();
+
+  insert(word: string): void {
+    let node = this.root;
+    for (const ch of word) {
+      let child = node.children.get(ch);
+      if (!child) {
+        child = new TrieNode();
+        node.children.set(ch, child);
+      }
+      node = child;
+    }
+    node.isEnd = true;
+  }
+
+  search(word: string): boolean {
+    const node = this.walk(word);
+    return node !== null && node.isEnd;
+  }
+
+  startsWith(prefix: string): boolean {
+    return this.walk(prefix) !== null;
+  }
+
+  delete(word: string): boolean {
+    const remove = (node: TrieNode, depth: number): boolean => {
+      if (depth === word.length) {
+        if (!node.isEnd) return false;
+        node.isEnd = false;
+      } else {
+        const ch = word[depth];
+        const child = node.children.get(ch);
+        if (!child || !remove(child, depth + 1)) return false;
+        if (child.children.size === 0 && !child.isEnd) {
+          node.children.delete(ch);
+        }
+      }
+      return true;
+    };
+    return remove(this.root, 0);
+  }
+
+  private walk(text: string): TrieNode | null {
+    let node: TrieNode | null = this.root;
+    for (const ch of text) {
+      if (!node) return null;
+      node = node.children.get(ch) ?? null;
+    }
+    return node;
+  }
+}''',
+      'ruby': r'''# Node stores children keyed by character and a word-end flag.
+class TrieNode
+  attr_reader :children
+  attr_accessor :is_end
+
+  def initialize
+    @children = {}
+    @is_end = false
+  end
+end
+
+class Trie
+  def initialize
+    @root = TrieNode.new
+  end
+
+  def insert(word)
+    node = @root
+    word.each_char do |ch|
+      node.children[ch] ||= TrieNode.new
+      node = node.children[ch]
+    end
+    node.is_end = true
+  end
+
+  def search(word)
+    node = walk(word)
+    !node.nil? && node.is_end
+  end
+
+  def starts_with(prefix)
+    !walk(prefix).nil?
+  end
+
+  def delete(word)
+    remove(@root, word, 0)
+  end
+
+  private
+
+  def walk(text)
+    node = @root
+    text.each_char do |ch|
+      node = node.children[ch]
+      return nil if node.nil?
+    end
+    node
+  end
+
+  def remove(node, word, depth)
+    if depth == word.length
+      return false unless node.is_end
+      node.is_end = false
+    else
+      ch = word[depth]
+      child = node.children[ch]
+      return false if child.nil? || !remove(child, word, depth + 1)
+      node.children.delete(ch) if child.children.empty? && !child.is_end
+    end
+    true
+  end
+end''',
+      'rust': r'''use std::collections::HashMap;
+
+// Node stores children keyed by character and a word-end flag.
+#[derive(Default)]
+struct TrieNode {
+    children: HashMap<char, TrieNode>,
+    is_end: bool,
+}
+
+struct Trie {
+    root: TrieNode,
+}
+
+impl Trie {
+    fn new() -> Self {
+        Trie { root: TrieNode::default() }
+    }
+
+    fn insert(&mut self, word: &str) {
+        let mut node = &mut self.root;
+        for ch in word.chars() {
+            node = node.children.entry(ch).or_insert_with(TrieNode::default);
+        }
+        node.is_end = true;
+    }
+
+    fn search(&self, word: &str) -> bool {
+        self.walk(word).map_or(false, |node| node.is_end)
+    }
+
+    fn starts_with(&self, prefix: &str) -> bool {
+        self.walk(prefix).is_some()
+    }
+
+    fn delete(&mut self, word: &str) -> bool {
+        let chars: Vec<char> = word.chars().collect();
+        Self::remove(&mut self.root, &chars, 0)
+    }
+
+    fn walk(&self, text: &str) -> Option<&TrieNode> {
+        let mut node = &self.root;
+        for ch in text.chars() {
+            node = node.children.get(&ch)?;
+        }
+        Some(node)
+    }
+
+    fn remove(node: &mut TrieNode, chars: &[char], depth: usize) -> bool {
+        if depth == chars.len() {
+            if !node.is_end {
+                return false;
+            }
+            node.is_end = false;
+        } else {
+            let ch = chars[depth];
+            let Some(child) = node.children.get_mut(&ch) else {
+                return false;
+            };
+            if !Self::remove(child, chars, depth + 1) {
+                return false;
+            }
+            if child.children.is_empty() && !child.is_end {
+                node.children.remove(&ch);
+            }
+        }
+        true
+    }
+}''',
+      'kotlin':
+          r'''// Node stores children by character and marks the end of a word.
+class TrieNode {
+    val children = HashMap<Char, TrieNode>()
+    var isEnd = false
+}
+
+class Trie {
+    private val root = TrieNode()
+
+    fun insert(word: String) {
+        var node = root
+        for (ch in word) {
+            node = node.children.getOrPut(ch) { TrieNode() }
+        }
+        node.isEnd = true
+    }
+
+    fun search(word: String): Boolean {
+        val node = walk(word)
+        return node != null && node.isEnd
+    }
+
+    fun startsWith(prefix: String): Boolean = walk(prefix) != null
+
+    fun delete(word: String): Boolean = remove(root, word, 0)
+
+    private fun walk(text: String): TrieNode? {
+        var node: TrieNode? = root
+        for (ch in text) {
+            node = node?.children?.get(ch)
+            if (node == null) return null
+        }
+        return node
+    }
+
+    private fun remove(node: TrieNode, word: String, depth: Int): Boolean {
+        if (depth == word.length) {
+            if (!node.isEnd) return false
+            node.isEnd = false
+        } else {
+            val ch = word[depth]
+            val child = node.children[ch] ?: return false
+            if (!remove(child, word, depth + 1)) return false
+            if (child.children.isEmpty() && !child.isEnd) {
+                node.children.remove(ch)
+            }
+        }
+        return true
+    }
+}''',
+      'swift':
+          r'''// Node stores children by character and marks the end of a word.
+class TrieNode {
+    var children: [Character: TrieNode] = [:]
+    var isEnd = false
+}
+
+class Trie {
+    private let root = TrieNode()
+
+    func insert(_ word: String) {
+        var node = root
+        for ch in word {
+            if let next = node.children[ch] {
+                node = next
+            } else {
+                let next = TrieNode()
+                node.children[ch] = next
+                node = next
+            }
+        }
+        node.isEnd = true
+    }
+
+    func search(_ word: String) -> Bool {
+        guard let node = walk(word) else { return false }
+        return node.isEnd
+    }
+
+    func startsWith(_ prefix: String) -> Bool {
+        return walk(prefix) != nil
+    }
+
+    func delete(_ word: String) -> Bool {
+        return remove(root, Array(word), 0)
+    }
+
+    private func walk(_ text: String) -> TrieNode? {
+        var node: TrieNode? = root
+        for ch in text {
+            node = node?.children[ch]
+            if node == nil { return nil }
+        }
+        return node
+    }
+
+    private func remove(_ node: TrieNode, _ chars: [Character], _ depth: Int) -> Bool {
+        if depth == chars.count {
+            if !node.isEnd { return false }
+            node.isEnd = false
+        } else {
+            let ch = chars[depth]
+            guard let child = node.children[ch], remove(child, chars, depth + 1) else {
+                return false
+            }
+            if child.children.isEmpty && !child.isEnd {
+                node.children.removeValue(forKey: ch)
+            }
+        }
+        return true
+    }
+}''',
+    },
+  ),
 ];

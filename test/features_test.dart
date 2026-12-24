@@ -7,6 +7,7 @@ import 'package:algorithm_assistant/theme/app_theme.dart';
 import 'package:algorithm_assistant/ui/demos/algorithm_info.dart';
 import 'package:algorithm_assistant/ui/demos/demo_catalog.dart';
 import 'package:algorithm_assistant/ui/demos/structures/bst_page.dart';
+import 'package:algorithm_assistant/ui/demos/structures/trie_page.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
 import 'package:algorithm_assistant/ui/templates/template_models.dart';
 import 'package:algorithm_assistant/ui/widgets/ui_kit.dart';
@@ -491,7 +492,21 @@ void main() {
       tester.getCenter(search).dy,
       closeTo(tester.getCenter(select).dy, 1),
     );
+    final searchRect = tester.getRect(search);
+    final selectRect = tester.getRect(select);
+    expect(searchRect.height, closeTo(selectRect.height, 0.01));
+    expect(searchRect.top, closeTo(selectRect.top, 0.01));
+    expect(searchRect.bottom, closeTo(selectRect.bottom, 0.01));
+    expect(searchRect.height, closeTo(44, 0.01));
     expect(tester.takeException(), isNull);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('demos-search-field')), findsOneWidget);
+    expect(
+      tester.getRect(search).top,
+      closeTo(searchRect.top, 0.01),
+    );
 
     await tester.tap(select);
     await tester.pumpAndSettle();
@@ -542,7 +557,24 @@ void main() {
       tester.getCenter(search).dy,
       closeTo(tester.getCenter(select).dy, 1),
     );
+    final searchRect = tester.getRect(search);
+    final selectRect = tester.getRect(select);
+    expect(searchRect.height, closeTo(selectRect.height, 0.01));
+    expect(searchRect.top, closeTo(selectRect.top, 0.01));
+    expect(searchRect.bottom, closeTo(selectRect.bottom, 0.01));
+    expect(searchRect.height, closeTo(44, 0.01));
     expect(tester.takeException(), isNull);
+
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('templates-search-field')), findsOneWidget);
+    expect(
+      tester.getRect(search).top,
+      closeTo(searchRect.top, 0.01),
+    );
 
     await tester.enterText(search, 'Bubble');
     await tester.pumpAndSettle();
@@ -624,6 +656,56 @@ void main() {
     expect(leftLeft.dx, lessThan(left.dx));
     expect(centerOf('35').dy, greaterThan(centerOf('40').dy));
     expect(centerOf('35').dx, lessThan(centerOf('40').dx));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('字典树支持插入、查找、前缀查询与删除单词', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    AppColors.apply(kDarkPalette);
+
+    await tester.pumpWidget(const MaterialApp(home: TriePage()));
+    await tester.pumpAndSettle();
+
+    final field = find.byType(TextField).first;
+    final insert = find.widgetWithText(FilledButton, '插入');
+    final search = find.widgetWithText(OutlinedButton, '查找');
+    final prefix = find.widgetWithText(OutlinedButton, '前缀');
+    final delete = find.widgetWithText(OutlinedButton, '删除');
+    expect(find.text('e'), findsNothing);
+
+    await tester.enterText(field, 'care');
+    await tester.tap(insert);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(
+      find.descendant(of: find.byType(Stack), matching: find.text('e')),
+      findsOneWidget,
+    );
+
+    await tester.enterText(field, 'care');
+    await tester.tap(search);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('查找成功'), findsOneWidget);
+
+    await tester.enterText(field, 'ca');
+    await tester.tap(prefix);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('前缀 "ca" 存在'), findsOneWidget);
+
+    await tester.enterText(field, 'car');
+    await tester.tap(delete);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('单词 car 删除完成'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

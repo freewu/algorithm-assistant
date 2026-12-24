@@ -151,12 +151,12 @@ class _TemplatesPageState extends State<TemplatesPage> {
                     : ((constraints.maxWidth - 28 - spacing * (columns - 1)) /
                               columns)
                           .floorToDouble();
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 28),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SearchCategoryBar(
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
+                      child: SearchCategoryBar(
                         searchFieldKey: const ValueKey(
                           'templates-search-field',
                         ),
@@ -173,73 +173,84 @@ class _TemplatesPageState extends State<TemplatesPage> {
                           setState(() => _category = category);
                         },
                       ),
-                      const SizedBox(height: 12),
-                      if (visible.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 48),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.inbox_outlined,
-                                size: 36,
-                                color: AppColors.textSecondary,
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                S.templatesEmpty,
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      else ...[
-                        Row(
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(
-                              child: Text(
-                                S.templatesCount(visible.length),
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 11.5,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
+                            if (visible.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 48,
+                                ),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      Icons.inbox_outlined,
+                                      size: 36,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      S.templatesEmpty,
+                                      style: TextStyle(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
                                   ],
                                 ),
+                              )
+                            else ...[
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      S.templatesCount(visible.length),
+                                      style: TextStyle(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 11.5,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: spacing,
+                                runSpacing: spacing,
+                                children: [
+                                  for (final template in visible)
+                                    SizedBox(
+                                      key: ValueKey<String>(
+                                        'template-card-${template.id}',
+                                      ),
+                                      width: itemWidth,
+                                      child: _TemplateCard(
+                                        template: template,
+                                        onTap: () {
+                                          setState(() {
+                                            _openTemplateId = template.id;
+                                          });
+                                        },
+                                        onOpenDemo: template.demoId == null
+                                            ? null
+                                            : () => _openDemo(template.demoId!),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: spacing,
-                          runSpacing: spacing,
-                          children: [
-                            for (final template in visible)
-                              SizedBox(
-                                key: ValueKey<String>(
-                                  'template-card-${template.id}',
-                                ),
-                                width: itemWidth,
-                                child: _TemplateCard(
-                                  template: template,
-                                  onTap: () {
-                                    setState(() {
-                                      _openTemplateId = template.id;
-                                    });
-                                  },
-                                  onOpenDemo: template.demoId == null
-                                      ? null
-                                      : () => _openDemo(template.demoId!),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
