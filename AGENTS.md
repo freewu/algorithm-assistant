@@ -22,6 +22,7 @@
 | `just push "<message>"` | 提交并推送当前开发成果 |
 | `just release <x.y.z> "<版本汇总>"` | 校验、推送主分支、打标签并触发发布流程 |
 | `just build-web / build-windows / build-linux / build-macos / build-ios / build-android` | 构建对应平台 |
+| `just apk [device]` | 打包 Release APK 并安装到已连接设备 |
 | `just clean` | 清理构建产物 |
 
 ## 强制规则一：每次开发完成必须提交并推送

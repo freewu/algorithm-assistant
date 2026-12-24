@@ -79,6 +79,11 @@ build-ios: deps
 build-android: deps
     flutter build apk --release
 
+# 打包 Release APK 并安装到已连接设备（可传设备，如：just apk emulator-5554）
+apk device="": deps
+    flutter build apk --release
+    flutter install --use-application-binary=build/app/outputs/flutter-apk/app-release.apk {{if device == "" { "" } else { "-d " + device }}}
+
 # 清理构建产物
 clean:
     flutter clean
