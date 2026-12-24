@@ -25,15 +25,15 @@
 | `just apk [device]` | 打包 Release APK 并安装到已连接设备 |
 | `just clean` | 清理构建产物 |
 
-## 强制规则一：每次开发完成必须提交并推送
+## 强制规则一：每次开发完成必须 git commit 并 push 到远程
 
 每次完成开发任务后必须执行：
 
 1. 运行 `just check`，确保 `flutter analyze` 无问题且测试全部通过。
-2. 使用 `just push "<简明提交说明>"`（或等价的 `git add -A && git commit -m ... && git push`）提交并推送到远程 `origin`。
+2. 提交并推送本次开发成果到远程 `origin`：使用 `just push "<简明提交说明>"` 或等价的 `git add -A && git commit -m "..." && git push`；**每次开发完成都必须 git commit 并 push，不能只留在本地**。
 3. 确认工作区干净、远端分支已同步；如果因认证、网络或冲突无法推送，必须明确报告阻塞原因，不能静默跳过。
 
-## 强制规则二：收到修改版本号指令时的发布流程
+## 强制规则二：收到修改版本号指令时必须 git tag、创建 GitHub Release 并触发五平台编译
 
 每次收到“修改版本号”的指令时，按以下顺序执行：
 
@@ -43,19 +43,20 @@
 2. 汇总本版本完成的开发内容，作为 GitHub Release 说明文字。
 3. 运行 `just check` 确认校验通过。
 4. 使用 `just push "chore(release): v<x.y.z>"` 提交并推送版本修改。
-5. 执行 `just release <x.y.z> "<本版本开发内容汇总>"`：
+5. 执行 `just release <x.y.z> "<本版本开发内容汇总>"`，必须执行 git tag 并推送标签：
    - 对当前提交创建带版本汇总说明的附注标签 `v<x.y.z>`；
-   - 推送标签到远程，触发 GitHub Actions 发布流程。
-6. 核对 GitHub Actions 与 Release：
+   - 将标签推送到远程，触发 GitHub Actions 发布流程。
+6. 核对 GitHub Actions 与 GitHub Release：
    - Workflow：`.github/workflows/release.yml`，在 push `v*` 标签时触发；
-   - 自动构建并上传 Win / Linux / macOS / iOS / Android 五个平台产物；
+   - 版本内容汇总写入 GitHub Release 说明；
+   - 触发 GitHub Actions 自动打包编译 **Windows / Linux / macOS / iOS / Android** 五个平台的可独立执行文件或安装包；
    - 自动创建 GitHub Release，Release 标题为标签名，说明正文使用标签附注中的版本内容汇总；
    - 产物清单：
-     - Windows：`algorithm-assistant-windows-x64.zip`（绿色免安装目录包）
-     - Linux：`algorithm-assistant-linux-x64.tar.gz`（可执行 bundle）
-     - macOS：`algorithm-assistant-macos.zip`（`.app` 应用包）
-     - iOS：`algorithm-assistant-ios-unsigned.zip`（未签名 `Runner.app`；签名 IPA 需额外配置 Apple 证书）
-     - Android：`algorithm-assistant-android.apk`（Release APK）
+     - Windows：`algorithm-assistant-windows-x64.zip`（可独立运行的绿色免安装目录包）
+     - Linux：`algorithm-assistant-linux-x64.tar.gz`（可独立运行的可执行 bundle）
+     - macOS：`algorithm-assistant-macos.zip`（可独立运行的 `.app` 应用包）
+     - iOS：`algorithm-assistant-ios-unsigned.zip`（未签名 `Runner.app` 应用包；签名 IPA 需额外配置 Apple 证书）
+     - Android：`algorithm-assistant-android.apk`（Release APK 安装包）
 
 ## 现有功能约定（改动时保持一致）
 
