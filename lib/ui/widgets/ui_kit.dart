@@ -7,7 +7,7 @@ import '../../theme/app_theme.dart';
 const String kRepositoryUrl = 'https://github.com/freewu/algorithm-assistant';
 
 /// 应用版本号，与 pubspec.yaml 的 version 保持一致。
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '1.1.0';
 
 /// 设置页分组卡片：图标 + 标题 + 内容。
 class SettingsCard extends StatelessWidget {
