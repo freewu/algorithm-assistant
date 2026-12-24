@@ -44,7 +44,7 @@ icons:
 # 修改版本号：同步 pubspec.yaml 与 lib/ui/widgets/ui_kit.dart 的 kAppVersion
 # 用法：just bump 1.1.0（自动递增 build）或 just bump 1.1.0+2
 bump version:
-    dart run tool/bump_version.dart {{version}}
+    dart tool/bump_version.dart {{version}}
 
 # 提交并推送当前开发成果：just push "feat: ..."
 push message:
