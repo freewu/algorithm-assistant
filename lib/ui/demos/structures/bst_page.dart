@@ -140,14 +140,14 @@ class _BstPageState extends State<BstPage> with AppAppearanceAware {
     if (node == null) return BstNode(value);
     if (value < node.value) {
       return BstNode(
-        value,
+        node.value,
         left: _insertNode(node.left, value),
         right: node.right,
       );
     }
     if (value > node.value) {
       return BstNode(
-        value,
+        node.value,
         left: node.left,
         right: _insertNode(node.right, value),
       );

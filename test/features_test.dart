@@ -6,6 +6,7 @@ import 'package:algorithm_assistant/state/settings_controller.dart';
 import 'package:algorithm_assistant/theme/app_theme.dart';
 import 'package:algorithm_assistant/ui/demos/algorithm_info.dart';
 import 'package:algorithm_assistant/ui/demos/demo_catalog.dart';
+import 'package:algorithm_assistant/ui/demos/structures/bst_page.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
 import 'package:algorithm_assistant/ui/templates/template_models.dart';
 import 'package:algorithm_assistant/ui/widgets/ui_kit.dart';
@@ -576,5 +577,53 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     settings.dispose();
+  });
+
+  testWidgets('二叉搜索树插入新值后保留已有节点并重新布局', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    AppColors.apply(kDarkPalette);
+
+    await tester.pumpWidget(const MaterialApp(home: BstPage()));
+    await tester.pumpAndSettle();
+
+    final field = find.byType(TextField).first;
+    final insert = find.widgetWithText(FilledButton, '插入');
+    for (final value in ['50', '30', '70', '20', '40', '35', '45']) {
+      await tester.enterText(field, value);
+      await tester.tap(insert);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump(const Duration(seconds: 4));
+    }
+    await tester.enterText(field, '');
+    await tester.pump();
+
+    for (final value in ['50', '30', '70', '20', '40', '35', '45']) {
+      expect(
+        find.descendant(of: find.byType(Stack), matching: find.text(value)),
+        findsOneWidget,
+        reason: '插入后节点 $value 应保留在树中',
+      );
+    }
+
+    Offset centerOf(String value) => tester.getCenter(
+      find.descendant(of: find.byType(Stack), matching: find.text(value)),
+    );
+    final root = centerOf('50');
+    final left = centerOf('30');
+    final right = centerOf('70');
+    final leftLeft = centerOf('20');
+    expect(left.dy, greaterThan(root.dy));
+    expect(right.dy, greaterThan(root.dy));
+    expect(left.dx, lessThan(root.dx));
+    expect(right.dx, greaterThan(root.dx));
+    expect(leftLeft.dy, greaterThan(left.dy));
+    expect(leftLeft.dx, lessThan(left.dx));
+    expect(centerOf('35').dy, greaterThan(centerOf('40').dy));
+    expect(centerOf('35').dx, lessThan(centerOf('40').dx));
+    expect(tester.takeException(), isNull);
   });
 }
