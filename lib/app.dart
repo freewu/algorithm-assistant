@@ -3,8 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'l10n/app_language.dart';
 import 'l10n/app_strings.dart';
+import 'services/tray_host.dart';
 import 'state/app_appearance.dart';
-import 'services/tray_service.dart';
 import 'state/settings_controller.dart';
 import 'theme/app_theme.dart';
 import 'ui/home_page.dart';
@@ -17,6 +17,7 @@ class AlgorithmAssistantApp extends StatefulWidget {
     this.initialTab = 0,
     this.initialDemo,
     this.initialLanguage,
+    this.trayHost,
   });
 
   final SettingsController? settings;
@@ -29,6 +30,9 @@ class AlgorithmAssistantApp extends StatefulWidget {
 
   /// 深链参数 `?lang=en`，启动时覆盖已保存的语言。
   final AppLanguage? initialLanguage;
+
+  /// 桌面托盘宿主；为空时使用空实现（移动端与测试）。
+  final AppTrayHost? trayHost;
 
   @override
   State<AlgorithmAssistantApp> createState() => _AlgorithmAssistantAppState();
@@ -43,7 +47,7 @@ class _AlgorithmAssistantAppState extends State<AlgorithmAssistantApp>
   AppThemeMode? _appliedThemeMode;
   AppLanguage? _appliedLanguage;
   bool _appearanceChangePending = false;
-  late final AppTray _tray;
+  late final AppTrayHost _tray = widget.trayHost ?? const NoopTrayHost();
 
   @override
   void initState() {
@@ -55,7 +59,7 @@ class _AlgorithmAssistantAppState extends State<AlgorithmAssistantApp>
       _settings.language = widget.initialLanguage!;
     }
     _syncGlobals();
-    _tray = AppTray(_settings)..init();
+    _tray.init();
     _settings.load();
   }
 

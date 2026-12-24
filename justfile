@@ -73,15 +73,15 @@ build-macos: deps
 
 # 构建 iOS（未签名；正式签名需在 CI 配置证书）
 build-ios: deps
-    flutter build ios --release --no-codesign
+    flutter build ios --release --no-codesign --target lib/main_mobile.dart
 
 # 构建 Android APK
 build-android: deps
-    flutter build apk --release
+    flutter build apk --release --target lib/main_mobile.dart
 
 # 打包 Release APK 并安装到已连接设备（可传设备，如：just apk emulator-5554）
 apk device="": deps
-    flutter build apk --release
+    flutter build apk --release --target lib/main_mobile.dart
     flutter install --use-application-binary=build/app/outputs/flutter-apk/app-release.apk {{if device == "" { "" } else { "-d " + device }}}
 
 # 清理构建产物

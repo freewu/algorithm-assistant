@@ -1,25 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-import 'app.dart';
-import 'l10n/app_language.dart';
-import 'state/settings_controller.dart';
+import 'app_bootstrap.dart';
+import 'services/tray_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  final query = Uri.base.queryParameters;
-  final page = query['page'];
-  runApp(
-    AlgorithmAssistantApp(
-      initialTab: switch (page) {
-        'templates' => 1,
-        'settings' => 2,
-        _ => 0,
-      },
-      initialDemo: query['demo'],
-      initialLanguage: AppLanguage.fromCode(query['lang']),
-      settings: SettingsController(
-        themeMode: AppThemeMode.fromCode(query['theme']) ?? AppThemeMode.system,
-      ),
-    ),
-  );
+  // 桌面与 Web 入口；桌面端注入托盘宿主，Web 会自动跳过。
+  runAlgorithmAssistant(trayHostFactory: AppTray.new);
 }

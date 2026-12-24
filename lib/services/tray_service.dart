@@ -10,9 +10,10 @@ import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../ui/widgets/ui_kit.dart';
 import 'app_exit.dart';
+import 'tray_host.dart';
 
 /// 桌面系统托盘：图标随明暗主题切换，菜单随语言与主题设置实时重建。
-class AppTray {
+class AppTray implements AppTrayHost {
   AppTray(this.settings);
 
   final SettingsController settings;
@@ -34,6 +35,7 @@ class AppTray {
           defaultTargetPlatform == TargetPlatform.linux ||
           defaultTargetPlatform == TargetPlatform.macOS);
 
+  @override
   void init() {
     if (!supported || _initialized) return;
     _initialized = true;
@@ -51,6 +53,7 @@ class AppTray {
   }
 
   /// 根据当前语言与配色刷新图标、提示文字与上下文菜单。
+  @override
   void sync() {
     if (!_initialized) return;
     final tray = _tray;
@@ -256,6 +259,7 @@ class AppTray {
     });
   }
 
+  @override
   void dispose() {
     if (!_initialized) return;
     _initialized = false;

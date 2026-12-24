@@ -46,4 +46,6 @@ kotlin {
 
 flutter {
     source = "../.."
+    // 移动端入口不引入桌面托盘插件，避免其 FFI 绑定进入 Android AOT 编译。
+    target = "lib/main_mobile.dart"
 }
