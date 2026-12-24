@@ -25,13 +25,22 @@ test: deps
 # 完整校验（静态检查 + 测试）
 check: analyze test
 
+# 运行前自检增量编译缓存：最新源码比缓存新时清理过期缓存，避免最新提交没有被编译
+_dev_cache:
+    dart tool/prepare_dev_build.dart
+
 # 本地开发运行（可传设备，如：just dev chrome）
-dev device="":
+# 每次运行前同步依赖并清理过期增量编译缓存，确保最新提交一定会被重新编译
+dev device="": deps _dev_cache
     flutter run {{device}}
 
 # 本地运行（与 dev 等价，可传设备，如：just run chrome）
-run device="":
+run device="": deps _dev_cache
     flutter run {{device}}
+
+# 清理全部 Dart 增量编译缓存（保留原生构建产物），用于强制重新编译最新代码
+clean-dev:
+    dart tool/prepare_dev_build.dart --all
 
 # 本地预览项目官网（docs/，默认 http://127.0.0.1:8080，可传端口：just website 9000）
 website port="8080":
