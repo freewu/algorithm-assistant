@@ -6,6 +6,8 @@ import 'package:algorithm_assistant/state/settings_controller.dart';
 import 'package:algorithm_assistant/theme/app_theme.dart';
 import 'package:algorithm_assistant/ui/demos/algorithm_info.dart';
 import 'package:algorithm_assistant/ui/demos/demo_catalog.dart';
+import 'package:algorithm_assistant/ui/demos/structures/b_plus_tree_page.dart';
+import 'package:algorithm_assistant/ui/demos/structures/b_tree_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/bst_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/trie_page.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
@@ -503,10 +505,7 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('demos-search-field')), findsOneWidget);
-    expect(
-      tester.getRect(search).top,
-      closeTo(searchRect.top, 0.01),
-    );
+    expect(tester.getRect(search).top, closeTo(searchRect.top, 0.01));
 
     await tester.tap(select);
     await tester.pumpAndSettle();
@@ -570,11 +569,11 @@ void main() {
       const Offset(0, -300),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('templates-search-field')), findsOneWidget);
     expect(
-      tester.getRect(search).top,
-      closeTo(searchRect.top, 0.01),
+      find.byKey(const ValueKey('templates-search-field')),
+      findsOneWidget,
     );
+    expect(tester.getRect(search).top, closeTo(searchRect.top, 0.01));
 
     await tester.enterText(search, 'Bubble');
     await tester.pumpAndSettle();
@@ -706,6 +705,114 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(seconds: 4));
     expect(find.textContaining('单词 car 删除完成'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('B 树支持插入、分裂与查找', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    AppColors.apply(kDarkPalette);
+
+    await tester.pumpWidget(const MaterialApp(home: BTreePage()));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('初始 B 树由键 10, 20, 30, 40, 50, 60, 70'),
+      findsOneWidget,
+    );
+    final field = find.byType(TextField).first;
+    final insert = find.widgetWithText(FilledButton, '插入');
+    final search = find.widgetWithText(OutlinedButton, '查找');
+
+    await tester.enterText(field, '25');
+    await tester.tap(insert);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('把 25 按序插入叶子节点，得到 [25, 30]。'), findsOneWidget);
+
+    await tester.enterText(field, '80');
+    await tester.tap(insert);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('把 80 按序插入叶子节点，得到 [70, 80]。'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Stack), matching: find.text('60')),
+      findsOneWidget,
+    );
+
+    await tester.enterText(field, '40');
+    await tester.tap(search);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('在节点 [20, 40, 60] 中找到目标 40。'), findsOneWidget);
+
+    await tester.enterText(field, '99');
+    await tester.tap(search);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('到达叶子节点 [70, 80]，树中不存在 99。'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('B+ 树支持插入分裂、查找与范围查询', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    AppColors.apply(kDarkPalette);
+
+    await tester.pumpWidget(const MaterialApp(home: BPlusTreePage()));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('初始 B+ 树由键 10, 20, 30, 40, 50, 60, 70'),
+      findsOneWidget,
+    );
+    final field = find.byType(TextField).first;
+    final insert = find.widgetWithText(FilledButton, '插入');
+    final search = find.widgetWithText(OutlinedButton, '查找');
+    final range = find.widgetWithText(OutlinedButton, '范围查询');
+
+    await tester.enterText(field, '65');
+    await tester.tap(insert);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(
+      find.textContaining(
+        '叶子节点键数超过 3：拆分为 [50, 60] 与 [65, 70]，提升右半首键 65 到父节点，插入完成。',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(field, '65');
+    await tester.tap(search);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('在叶子节点 [65, 70] 中找到键 65。'), findsOneWidget);
+
+    await tester.tap(range);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(
+      find.textContaining('范围查询 [20, 60] 完成：共找到 5 个键：20, 30, 40, 50, 60。'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextField).at(1), '70');
+    await tester.enterText(find.byType(TextField).at(2), '10');
+    await tester.tap(range);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('范围起点不能大于终点'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -13,6 +13,8 @@ import 'search/search_models.dart';
 import 'search/search_page.dart';
 import 'sorting/sorting_models.dart';
 import 'sorting/sorting_page.dart';
+import 'structures/b_tree_page.dart';
+import 'structures/b_plus_tree_page.dart';
 import 'structures/binary_heap_page.dart';
 import 'structures/bst_page.dart';
 import 'structures/linked_list_page.dart';
@@ -339,6 +341,29 @@ final List<AlgorithmInfo> kDemos = <AlgorithmInfo>[
     icon: Icons.text_fields_rounded,
     accent: DemoAccent.orange,
     builder: (_) => const TriePage(),
+  ),
+  AlgorithmInfo(
+    id: 'b-tree',
+    name: 'B 树',
+    english: 'B-Tree',
+    tagline: '多路平衡搜索树，节点满时分裂提升中位数',
+    description:
+        '展示阶为 4 的 B 树（2-3-4 树）的插入与查找：节点最多保存 3 个键，遇到满子节点先分裂并提升中位数，保证所有叶子位于同一层。',
+    category: DemoCategory.structure,
+    icon: Icons.account_tree_rounded,
+    accent: DemoAccent.tertiary,
+    builder: (_) => const BTreePage(),
+  ),
+  AlgorithmInfo(
+    id: 'b-plus-tree',
+    name: 'B+ 树',
+    english: 'B+ Tree',
+    tagline: '内部节点只存分隔键，叶子链表支持范围查询',
+    description: '展示阶为 4 的 B+ 树的插入、查找与范围查询：所有键都在同一层叶子节点中，内部节点只保存导航用的分隔键，叶子之间用 next 指针按序相连。',
+    category: DemoCategory.structure,
+    icon: Icons.hub_rounded,
+    accent: DemoAccent.violet,
+    builder: (_) => const BPlusTreePage(),
   ),
   // 递归与回溯
   AlgorithmInfo(

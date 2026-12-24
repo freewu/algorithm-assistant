@@ -3098,4 +3098,2180 @@ class Trie {
 }''',
     },
   ),
+  CodeTemplate(
+    id: 'b-tree',
+    title: 'B 树',
+    english: 'B-Tree',
+    summary: '多路平衡搜索树，节点满时分裂提升中位数',
+    category: DemoCategory.structure,
+    demoId: 'b-tree',
+    codes: const <String, String>{
+      'cpp': r'''#include <iostream>
+#include <vector>
+using namespace std;
+
+// Order-4 B-tree: each node holds at most 3 keys and 4 children.
+struct Node {
+    vector<int> keys;
+    vector<Node*> children;
+    bool leaf = true;
+};
+
+class BTree {
+    static const int MAX_KEYS = 3;
+    Node* root = new Node();
+
+    int lowerBound(const vector<int>& keys, int value) {
+        int lo = 0, hi = (int)keys.size();
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (keys[mid] < value) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    void splitChild(Node* parent, int index) {
+        Node* child = parent->children[index];
+        int mid = (int)child->keys.size() / 2;
+        int promoted = child->keys[mid];
+        Node* right = new Node();
+        right->leaf = child->leaf;
+        right->keys.assign(child->keys.begin() + mid + 1, child->keys.end());
+        if (!child->leaf) {
+            right->children.assign(child->children.begin() + mid + 1, child->children.end());
+            child->children.resize(mid + 1);
+        }
+        child->keys.resize(mid);
+        parent->keys.insert(parent->keys.begin() + index, promoted);
+        parent->children.insert(parent->children.begin() + index + 1, right);
+    }
+
+public:
+    void insert(int value) {
+        if ((int)root->keys.size() == MAX_KEYS) {
+            Node* newRoot = new Node();
+            newRoot->leaf = false;
+            newRoot->children.push_back(root);
+            splitChild(newRoot, 0);
+            root = newRoot;
+        }
+        Node* cur = root;
+        while (!cur->leaf) {
+            int i = lowerBound(cur->keys, value);
+            if (i < (int)cur->keys.size() && cur->keys[i] == value) return;
+            if ((int)cur->children[i]->keys.size() == MAX_KEYS) {
+                splitChild(cur, i);
+                i = lowerBound(cur->keys, value);
+                if (i < (int)cur->keys.size() && cur->keys[i] == value) return;
+            }
+            cur = cur->children[i];
+        }
+        int pos = lowerBound(cur->keys, value);
+        if (pos < (int)cur->keys.size() && cur->keys[pos] == value) return;
+        cur->keys.insert(cur->keys.begin() + pos, value);
+    }
+
+    bool search(int value) const {
+        Node* cur = root;
+        while (cur) {
+            int i = lowerBound(cur->keys, value);
+            if (i < (int)cur->keys.size() && cur->keys[i] == value) return true;
+            if (cur->leaf) return false;
+            cur = cur->children[i];
+        }
+        return false;
+    }
+};''',
+      'python':
+          r'''# Order-4 B-tree: each node stores at most 3 keys and 4 children.
+class Node:
+    def __init__(self, leaf=True):
+        self.leaf = leaf
+        self.keys = []
+        self.children = []
+
+
+class BTree:
+    MAX_KEYS = 3
+
+    def __init__(self):
+        self.root = Node()
+
+    @staticmethod
+    def lower_bound(keys, value):
+        lo, hi = 0, len(keys)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if keys[mid] < value:
+                lo = mid + 1
+            else:
+                hi = mid
+        return lo
+
+    def split_child(self, parent, index):
+        child = parent.children[index]
+        mid = len(child.keys) // 2
+        promoted = child.keys[mid]
+        right = Node(child.leaf)
+        right.keys = child.keys[mid + 1:]
+        if not child.leaf:
+            right.children = child.children[mid + 1:]
+            child.children = child.children[:mid + 1]
+        child.keys = child.keys[:mid]
+        parent.keys.insert(index, promoted)
+        parent.children.insert(index + 1, right)
+
+    def insert(self, value):
+        if len(self.root.keys) == self.MAX_KEYS:
+            new_root = Node(leaf=False)
+            new_root.children.append(self.root)
+            self.split_child(new_root, 0)
+            self.root = new_root
+        cur = self.root
+        while not cur.leaf:
+            i = self.lower_bound(cur.keys, value)
+            if i < len(cur.keys) and cur.keys[i] == value:
+                return False
+            if len(cur.children[i].keys) == self.MAX_KEYS:
+                self.split_child(cur, i)
+                i = self.lower_bound(cur.keys, value)
+                if i < len(cur.keys) and cur.keys[i] == value:
+                    return False
+            cur = cur.children[i]
+        pos = self.lower_bound(cur.keys, value)
+        if pos < len(cur.keys) and cur.keys[pos] == value:
+            return False
+        cur.keys.insert(pos, value)
+        return True
+
+    def search(self, value):
+        cur = self.root
+        while cur is not None:
+            i = self.lower_bound(cur.keys, value)
+            if i < len(cur.keys) and cur.keys[i] == value:
+                return True
+            if cur.leaf:
+                return False
+            cur = cur.children[i]
+        return False''',
+      'java': r'''import java.util.ArrayList;
+import java.util.List;
+
+// Order-4 B-tree: each node stores at most 3 keys and 4 children.
+class BTreeNode {
+    List<Integer> keys = new ArrayList<>();
+    List<BTreeNode> children = new ArrayList<>();
+    boolean leaf;
+
+    BTreeNode(boolean leaf) {
+        this.leaf = leaf;
+    }
+}
+
+public class BTree {
+    private static final int MAX_KEYS = 3;
+    private BTreeNode root = new BTreeNode(true);
+
+    private int lowerBound(List<Integer> keys, int value) {
+        int lo = 0;
+        int hi = keys.size();
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (keys.get(mid) < value) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    private void splitChild(BTreeNode parent, int index) {
+        BTreeNode child = parent.children.get(index);
+        int mid = child.keys.size() / 2;
+        int promoted = child.keys.get(mid);
+        BTreeNode right = new BTreeNode(child.leaf);
+        right.keys.addAll(child.keys.subList(mid + 1, child.keys.size()));
+        if (!child.leaf) {
+            right.children.addAll(child.children.subList(mid + 1, child.children.size()));
+            child.children = new ArrayList<>(child.children.subList(0, mid + 1));
+        }
+        child.keys = new ArrayList<>(child.keys.subList(0, mid));
+        parent.keys.add(index, promoted);
+        parent.children.add(index + 1, right);
+    }
+
+    public boolean insert(int value) {
+        if (root.keys.size() == MAX_KEYS) {
+            BTreeNode newRoot = new BTreeNode(false);
+            newRoot.children.add(root);
+            splitChild(newRoot, 0);
+            root = newRoot;
+        }
+        BTreeNode cur = root;
+        while (!cur.leaf) {
+            int i = lowerBound(cur.keys, value);
+            if (i < cur.keys.size() && cur.keys.get(i) == value) return false;
+            if (cur.children.get(i).keys.size() == MAX_KEYS) {
+                splitChild(cur, i);
+                i = lowerBound(cur.keys, value);
+                if (i < cur.keys.size() && cur.keys.get(i) == value) return false;
+            }
+            cur = cur.children.get(i);
+        }
+        int pos = lowerBound(cur.keys, value);
+        if (pos < cur.keys.size() && cur.keys.get(pos) == value) return false;
+        cur.keys.add(pos, value);
+        return true;
+    }
+
+    public boolean search(int value) {
+        BTreeNode cur = root;
+        while (cur != null) {
+            int i = lowerBound(cur.keys, value);
+            if (i < cur.keys.size() && cur.keys.get(i) == value) return true;
+            if (cur.leaf) return false;
+            cur = cur.children.get(i);
+        }
+        return false;
+    }
+}''',
+      'javascript':
+          r'''// Order-4 B-tree: each node stores at most 3 keys and 4 children.
+class BTreeNode {
+  constructor(leaf = true) {
+    this.leaf = leaf;
+    this.keys = [];
+    this.children = [];
+  }
+}
+
+class BTree {
+  constructor() {
+    this.maxKeys = 3;
+    this.root = new BTreeNode();
+  }
+
+  lowerBound(keys, value) {
+    let lo = 0;
+    let hi = keys.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (keys[mid] < value) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  splitChild(parent, index) {
+    const child = parent.children[index];
+    const mid = child.keys.length >> 1;
+    const promoted = child.keys[mid];
+    const right = new BTreeNode(child.leaf);
+    right.keys = child.keys.slice(mid + 1);
+    if (!child.leaf) {
+      right.children = child.children.slice(mid + 1);
+      child.children = child.children.slice(0, mid + 1);
+    }
+    child.keys = child.keys.slice(0, mid);
+    parent.keys.splice(index, 0, promoted);
+    parent.children.splice(index + 1, 0, right);
+  }
+
+  insert(value) {
+    if (this.root.keys.length === this.maxKeys) {
+      const newRoot = new BTreeNode(false);
+      newRoot.children.push(this.root);
+      this.splitChild(newRoot, 0);
+      this.root = newRoot;
+    }
+    let cur = this.root;
+    while (!cur.leaf) {
+      let i = this.lowerBound(cur.keys, value);
+      if (i < cur.keys.length && cur.keys[i] === value) return false;
+      if (cur.children[i].keys.length === this.maxKeys) {
+        this.splitChild(cur, i);
+        i = this.lowerBound(cur.keys, value);
+        if (i < cur.keys.length && cur.keys[i] === value) return false;
+      }
+      cur = cur.children[i];
+    }
+    const pos = this.lowerBound(cur.keys, value);
+    if (pos < cur.keys.length && cur.keys[pos] === value) return false;
+    cur.keys.splice(pos, 0, value);
+    return true;
+  }
+
+  search(value) {
+    let cur = this.root;
+    while (cur) {
+      const i = this.lowerBound(cur.keys, value);
+      if (i < cur.keys.length && cur.keys[i] === value) return true;
+      if (cur.leaf) return false;
+      cur = cur.children[i];
+    }
+    return false;
+  }
+}''',
+      'go': r'''package btree
+
+// Node is an order-4 B-tree node: at most 3 keys and 4 children.
+type node struct {
+	keys     []int
+	children []*node
+	leaf     bool
+}
+
+type btree struct {
+	root *node
+}
+
+func newBTree() *btree {
+	return &btree{root: &node{leaf: true}}
+}
+
+func lowerBound(keys []int, value int) int {
+	lo, hi := 0, len(keys)
+	for lo < hi {
+		mid := (lo + hi) / 2
+		if keys[mid] < value {
+			lo = mid + 1
+		} else {
+			hi = mid
+		}
+	}
+	return lo
+}
+
+func splitChild(parent *node, index int) {
+	child := parent.children[index]
+	mid := len(child.keys) / 2
+	promoted := child.keys[mid]
+	right := &node{leaf: child.leaf}
+	right.keys = append([]int{}, child.keys[mid+1:]...)
+	if !child.leaf {
+		right.children = append([]*node{}, child.children[mid+1:]...)
+		child.children = append([]*node{}, child.children[:mid+1]...)
+	}
+	child.keys = append([]int{}, child.keys[:mid]...)
+	parent.keys = append(parent.keys, 0)
+	copy(parent.keys[index+1:], parent.keys[index:])
+	parent.keys[index] = promoted
+	parent.children = append(parent.children, nil)
+	copy(parent.children[index+2:], parent.children[index+1:])
+	parent.children[index+1] = right
+}
+
+func (t *btree) insert(value int) bool {
+	if len(t.root.keys) == 3 {
+		newRoot := &node{leaf: false, children: []*node{t.root}}
+		splitChild(newRoot, 0)
+		t.root = newRoot
+	}
+	cur := t.root
+	for !cur.leaf {
+		i := lowerBound(cur.keys, value)
+		if i < len(cur.keys) && cur.keys[i] == value {
+			return false
+		}
+		if len(cur.children[i].keys) == 3 {
+			splitChild(cur, i)
+			i = lowerBound(cur.keys, value)
+			if i < len(cur.keys) && cur.keys[i] == value {
+				return false
+			}
+		}
+		cur = cur.children[i]
+	}
+	pos := lowerBound(cur.keys, value)
+	if pos < len(cur.keys) && cur.keys[pos] == value {
+		return false
+	}
+	cur.keys = append(cur.keys, 0)
+	copy(cur.keys[pos+1:], cur.keys[pos:])
+	cur.keys[pos] = value
+	return true
+}
+
+func (t *btree) search(value int) bool {
+	cur := t.root
+	for cur != nil {
+		i := lowerBound(cur.keys, value)
+		if i < len(cur.keys) && cur.keys[i] == value {
+			return true
+		}
+		if cur.leaf {
+			return false
+		}
+		cur = cur.children[i]
+	}
+	return false
+}''',
+      'php': r'''<?php
+// Order-4 B-tree node with up to 3 keys and 4 children.
+class BTreeNode {
+    public array $keys = [];
+    public array $children = [];
+    public bool $leaf = true;
+
+    public function __construct(bool $leaf = true) {
+        $this->leaf = $leaf;
+    }
+}
+
+class BTree {
+    private const MAX_KEYS = 3;
+    private BTreeNode $root;
+
+    public function __construct() {
+        $this->root = new BTreeNode();
+    }
+
+    private function lowerBound(array $keys, int $value): int {
+        $lo = 0;
+        $hi = count($keys);
+        while ($lo < $hi) {
+            $mid = intdiv($lo + $hi, 2);
+            if ($keys[$mid] < $value) { $lo = $mid + 1; } else { $hi = $mid; }
+        }
+        return $lo;
+    }
+
+    private function splitChild(BTreeNode $parent, int $index): void {
+        $child = $parent->children[$index];
+        $mid = intdiv(count($child->keys), 2);
+        $promoted = $child->keys[$mid];
+        $right = new BTreeNode($child->leaf);
+        $right->keys = array_slice($child->keys, $mid + 1);
+        if (!$child->leaf) {
+            $right->children = array_slice($child->children, $mid + 1);
+            $child->children = array_slice($child->children, 0, $mid + 1);
+        }
+        $child->keys = array_slice($child->keys, 0, $mid);
+        array_splice($parent->keys, $index, 0, [$promoted]);
+        array_splice($parent->children, $index + 1, 0, [$right]);
+    }
+
+    public function insert(int $value): bool {
+        if (count($this->root->keys) === self::MAX_KEYS) {
+            $newRoot = new BTreeNode(false);
+            $newRoot->children[] = $this->root;
+            $this->splitChild($newRoot, 0);
+            $this->root = $newRoot;
+        }
+        $cur = $this->root;
+        while (!$cur->leaf) {
+            $i = $this->lowerBound($cur->keys, $value);
+            if ($i < count($cur->keys) && $cur->keys[$i] === $value) return false;
+            if (count($cur->children[$i]->keys) === self::MAX_KEYS) {
+                $this->splitChild($cur, $i);
+                $i = $this->lowerBound($cur->keys, $value);
+                if ($i < count($cur->keys) && $cur->keys[$i] === $value) return false;
+            }
+            $cur = $cur->children[$i];
+        }
+        $pos = $this->lowerBound($cur->keys, $value);
+        if ($pos < count($cur->keys) && $cur->keys[$pos] === $value) return false;
+        array_splice($cur->keys, $pos, 0, [$value]);
+        return true;
+    }
+
+    public function search(int $value): bool {
+        $cur = $this->root;
+        while ($cur !== null) {
+            $i = $this->lowerBound($cur->keys, $value);
+            if ($i < count($cur->keys) && $cur->keys[$i] === $value) return true;
+            if ($cur->leaf) return false;
+            $cur = $cur->children[$i];
+        }
+        return false;
+    }
+}''',
+      'typescript': r'''export type BTreeKey = number;
+
+class BTreeNode {
+  keys: BTreeKey[] = [];
+  children: BTreeNode[] = [];
+  constructor(public leaf: boolean = true) {}
+}
+
+export class BTree {
+  private static readonly MAX_KEYS = 3;
+  private root = new BTreeNode();
+
+  private lowerBound(keys: BTreeKey[], value: BTreeKey): number {
+    let lo = 0;
+    let hi = keys.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (keys[mid] < value) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  private splitChild(parent: BTreeNode, index: number): void {
+    const child = parent.children[index];
+    const mid = child.keys.length >> 1;
+    const promoted = child.keys[mid];
+    const right = new BTreeNode(child.leaf);
+    right.keys = child.keys.slice(mid + 1);
+    if (!child.leaf) {
+      right.children = child.children.slice(mid + 1);
+      child.children = child.children.slice(0, mid + 1);
+    }
+    child.keys = child.keys.slice(0, mid);
+    parent.keys.splice(index, 0, promoted);
+    parent.children.splice(index + 1, 0, right);
+  }
+
+  insert(value: BTreeKey): boolean {
+    if (this.root.keys.length === BTree.MAX_KEYS) {
+      const newRoot = new BTreeNode(false);
+      newRoot.children.push(this.root);
+      this.splitChild(newRoot, 0);
+      this.root = newRoot;
+    }
+    let cur = this.root;
+    while (!cur.leaf) {
+      let i = this.lowerBound(cur.keys, value);
+      if (i < cur.keys.length && cur.keys[i] === value) return false;
+      if (cur.children[i].keys.length === BTree.MAX_KEYS) {
+        this.splitChild(cur, i);
+        i = this.lowerBound(cur.keys, value);
+        if (i < cur.keys.length && cur.keys[i] === value) return false;
+      }
+      cur = cur.children[i];
+    }
+    const pos = this.lowerBound(cur.keys, value);
+    if (pos < cur.keys.length && cur.keys[pos] === value) return false;
+    cur.keys.splice(pos, 0, value);
+    return true;
+  }
+
+  search(value: BTreeKey): boolean {
+    let cur: BTreeNode | null = this.root;
+    while (cur !== null) {
+      const i = this.lowerBound(cur.keys, value);
+      if (i < cur.keys.length && cur.keys[i] === value) return true;
+      if (cur.leaf) return false;
+      cur = cur.children[i];
+    }
+    return false;
+  }
+}''',
+      'ruby': r'''# Order-4 B-tree node: at most 3 keys and 4 children.
+class BTreeNode
+  attr_accessor :keys, :children, :leaf
+
+  def initialize(leaf = true)
+    @leaf = leaf
+    @keys = []
+    @children = []
+  end
+end
+
+class BTree
+  MAX_KEYS = 3
+
+  def initialize
+    @root = BTreeNode.new
+  end
+
+  def lower_bound(keys, value)
+    lo = 0
+    hi = keys.length
+    while lo < hi
+      mid = (lo + hi) / 2
+      if keys[mid] < value
+        lo = mid + 1
+      else
+        hi = mid
+      end
+    end
+    lo
+  end
+
+  def split_child(parent, index)
+    child = parent.children[index]
+    mid = child.keys.length / 2
+    promoted = child.keys[mid]
+    right = BTreeNode.new(child.leaf)
+    right.keys = child.keys[mid + 1..] || []
+    unless child.leaf
+      right.children = child.children[mid + 1..] || []
+      child.children = child.children[0, mid + 1]
+    end
+    child.keys = child.keys[0, mid]
+    parent.keys.insert(index, promoted)
+    parent.children.insert(index + 1, right)
+  end
+
+  def insert(value)
+    if @root.keys.length == MAX_KEYS
+      new_root = BTreeNode.new(false)
+      new_root.children << @root
+      split_child(new_root, 0)
+      @root = new_root
+    end
+    cur = @root
+    until cur.leaf
+      i = lower_bound(cur.keys, value)
+      return false if i < cur.keys.length && cur.keys[i] == value
+      if cur.children[i].keys.length == MAX_KEYS
+        split_child(cur, i)
+        i = lower_bound(cur.keys, value)
+        return false if i < cur.keys.length && cur.keys[i] == value
+      end
+      cur = cur.children[i]
+    end
+    pos = lower_bound(cur.keys, value)
+    return false if pos < cur.keys.length && cur.keys[pos] == value
+    cur.keys.insert(pos, value)
+    true
+  end
+
+  def search(value)
+    cur = @root
+    while cur
+      i = lower_bound(cur.keys, value)
+      return true if i < cur.keys.length && cur.keys[i] == value
+      return false if cur.leaf
+      cur = cur.children[i]
+    end
+    false
+  end
+end''',
+      'rust': r'''fn lower_bound(keys: &[i32], value: i32) -> usize {
+    let mut lo = 0;
+    let mut hi = keys.len();
+    while lo < hi {
+        let mid = (lo + hi) / 2;
+        if keys[mid] < value {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    lo
+}
+
+struct Node {
+    keys: Vec<i32>,
+    children: Vec<Box<Node>>,
+    leaf: bool,
+}
+
+impl Node {
+    fn new(leaf: bool) -> Self {
+        Node { keys: Vec::new(), children: Vec::new(), leaf }
+    }
+}
+
+struct BTree {
+    root: Box<Node>,
+}
+
+impl BTree {
+    fn new() -> Self {
+        BTree { root: Box::new(Node::new(true)) }
+    }
+
+    fn split_child(keys: &mut Vec<i32>, children: &mut Vec<Box<Node>>, index: usize) {
+        let child = &mut children[index];
+        let mid = child.keys.len() / 2;
+        let promoted = child.keys.remove(mid);
+        let right_keys = child.keys.split_off(mid);
+        let right_children = if child.leaf {
+            Vec::new()
+        } else {
+            child.children.split_off(mid + 1)
+        };
+        let right = Node { keys: right_keys, children: right_children, leaf: child.leaf };
+        keys.insert(index, promoted);
+        children.insert(index + 1, Box::new(right));
+    }
+
+    fn insert(&mut self, value: i32) -> bool {
+        if self.root.keys.len() == 3 {
+            let old = std::mem::replace(&mut self.root, Box::new(Node::new(false)));
+            let mut children = vec![old];
+            let mut keys = Vec::new();
+            BTree::split_child(&mut keys, &mut children, 0);
+            self.root = Box::new(Node { keys, children, leaf: false });
+        }
+        let mut cur = &mut self.root;
+        while !cur.leaf {
+            let mut i = lower_bound(&cur.keys, value);
+            if i < cur.keys.len() && cur.keys[i] == value {
+                return false;
+            }
+            if cur.children[i].keys.len() == 3 {
+                let Node { keys, children, .. } = cur.as_mut();
+                BTree::split_child(keys, children, i);
+                i = lower_bound(keys, value);
+                if i < keys.len() && keys[i] == value {
+                    return false;
+                }
+            }
+            cur = cur.children[i].as_mut();
+        }
+        let pos = lower_bound(&cur.keys, value);
+        if pos < cur.keys.len() && cur.keys[pos] == value {
+            return false;
+        }
+        cur.keys.insert(pos, value);
+        true
+    }
+
+    fn search(&self, value: i32) -> bool {
+        let mut cur = Some(&self.root);
+        while let Some(node) = cur {
+            let i = lower_bound(&node.keys, value);
+            if i < node.keys.len() && node.keys[i] == value {
+                return true;
+            }
+            if node.leaf {
+                return false;
+            }
+            cur = Some(&node.children[i]);
+        }
+        false
+    }
+}''',
+      'kotlin': r'''class BTreeNode(val leaf: Boolean = true) {
+    val keys = mutableListOf<Int>()
+    val children = mutableListOf<BTreeNode>()
+}
+
+class BTree {
+    private var root = BTreeNode()
+    private val maxKeys = 3
+
+    private fun lowerBound(keys: List<Int>, value: Int): Int {
+        var lo = 0
+        var hi = keys.size
+        while (lo < hi) {
+            val mid = (lo + hi) / 2
+            if (keys[mid] < value) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
+
+    private fun splitChild(parent: BTreeNode, index: Int) {
+        val child = parent.children[index]
+        val mid = child.keys.size / 2
+        val promoted = child.keys[mid]
+        val right = BTreeNode(child.leaf)
+        right.keys.addAll(child.keys.subList(mid + 1, child.keys.size))
+        if (!child.leaf) {
+            right.children.addAll(child.children.subList(mid + 1, child.children.size))
+            while (child.children.size > mid + 1) child.children.removeAt(child.children.size - 1)
+        }
+        while (child.keys.size > mid) child.keys.removeAt(child.keys.size - 1)
+        parent.keys.add(index, promoted)
+        parent.children.add(index + 1, right)
+    }
+
+    fun insert(value: Int): Boolean {
+        if (root.keys.size == maxKeys) {
+            val newRoot = BTreeNode(false)
+            newRoot.children.add(root)
+            splitChild(newRoot, 0)
+            root = newRoot
+        }
+        var cur = root
+        while (!cur.leaf) {
+            var i = lowerBound(cur.keys, value)
+            if (i < cur.keys.size && cur.keys[i] == value) return false
+            if (cur.children[i].keys.size == maxKeys) {
+                splitChild(cur, i)
+                i = lowerBound(cur.keys, value)
+                if (i < cur.keys.size && cur.keys[i] == value) return false
+            }
+            cur = cur.children[i]
+        }
+        val pos = lowerBound(cur.keys, value)
+        if (pos < cur.keys.size && cur.keys[pos] == value) return false
+        cur.keys.add(pos, value)
+        return true
+    }
+
+    fun search(value: Int): Boolean {
+        var cur: BTreeNode? = root
+        while (cur != null) {
+            val i = lowerBound(cur.keys, value)
+            if (i < cur.keys.size && cur.keys[i] == value) return true
+            if (cur.leaf) return false
+            cur = cur.children[i]
+        }
+        return false
+    }
+}''',
+      'swift': r'''class BTreeNode {
+    var keys: [Int] = []
+    var children: [BTreeNode] = []
+    let leaf: Bool
+
+    init(leaf: Bool = true) {
+        self.leaf = leaf
+    }
+}
+
+class BTree {
+    private let maxKeys = 3
+    private var root = BTreeNode()
+
+    private func lowerBound(_ keys: [Int], _ value: Int) -> Int {
+        var lo = 0
+        var hi = keys.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if keys[mid] < value { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
+    private func splitChild(_ parent: BTreeNode, _ index: Int) {
+        let child = parent.children[index]
+        let mid = child.keys.count / 2
+        let promoted = child.keys[mid]
+        let right = BTreeNode(leaf: child.leaf)
+        right.keys = Array(child.keys[(mid + 1)...])
+        if !child.leaf {
+            right.children = Array(child.children[(mid + 1)...])
+            child.children = Array(child.children[0...mid])
+        }
+        child.keys = Array(child.keys[0..<mid])
+        parent.keys.insert(promoted, at: index)
+        parent.children.insert(right, at: index + 1)
+    }
+
+    @discardableResult
+    func insert(_ value: Int) -> Bool {
+        if root.keys.count == maxKeys {
+            let newRoot = BTreeNode(leaf: false)
+            newRoot.children.append(root)
+            splitChild(newRoot, 0)
+            root = newRoot
+        }
+        var cur = root
+        while !cur.leaf {
+            var i = lowerBound(cur.keys, value)
+            if i < cur.keys.count && cur.keys[i] == value { return false }
+            if cur.children[i].keys.count == maxKeys {
+                splitChild(cur, i)
+                i = lowerBound(cur.keys, value)
+                if i < cur.keys.count && cur.keys[i] == value { return false }
+            }
+            cur = cur.children[i]
+        }
+        let pos = lowerBound(cur.keys, value)
+        if pos < cur.keys.count && cur.keys[pos] == value { return false }
+        cur.keys.insert(value, at: pos)
+        return true
+    }
+
+    func search(_ value: Int) -> Bool {
+        var cur: BTreeNode? = root
+        while let node = cur {
+            let i = lowerBound(node.keys, value)
+            if i < node.keys.count && node.keys[i] == value { return true }
+            if node.leaf { return false }
+            cur = node.children[i]
+        }
+        return false
+    }
+}''',
+    },
+  ),
+  CodeTemplate(
+    id: 'b-plus-tree',
+    title: 'B+ 树',
+    english: 'B+ Tree',
+    summary: '内部节点只存分隔键，叶子链表支持范围查询',
+    category: DemoCategory.structure,
+    demoId: 'b-plus-tree',
+    codes: const <String, String>{
+      'cpp': r'''#include <vector>
+using namespace std;
+
+// Order-4 B+ tree: internal nodes route, leaves hold keys and next links.
+struct Node {
+    vector<int> keys;
+    vector<Node*> children;
+    Node* next = nullptr;
+    bool leaf = true;
+};
+
+class BPlusTree {
+    static const int MAX_KEYS = 3;
+    Node* root = new Node();
+
+    static int lowerBound(const vector<int>& keys, int value) {
+        int lo = 0, hi = (int)keys.size();
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (keys[mid] < value) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    static int upperBound(const vector<int>& keys, int value) {
+        int lo = 0, hi = (int)keys.size();
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (keys[mid] <= value) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    static Node* splitLeaf(Node* leaf) {
+        int mid = (int)leaf->keys.size() / 2;
+        Node* right = new Node();
+        right->keys.assign(leaf->keys.begin() + mid, leaf->keys.end());
+        leaf->keys.resize(mid);
+        right->next = leaf->next;
+        leaf->next = right;
+        return right;
+    }
+
+    static Node* splitInternal(Node* node, int& promoted) {
+        int mid = (int)node->keys.size() / 2;
+        promoted = node->keys[mid];
+        Node* right = new Node();
+        right->leaf = false;
+        right->keys.assign(node->keys.begin() + mid + 1, node->keys.end());
+        right->children.assign(node->children.begin() + mid + 1, node->children.end());
+        node->keys.resize(mid);
+        node->children.resize(mid + 1);
+        return right;
+    }
+
+public:
+    bool insert(int value) {
+        vector<pair<Node*, int>> path;
+        Node* cur = root;
+        while (!cur->leaf) {
+            int i = upperBound(cur->keys, value);
+            path.push_back({cur, i});
+            cur = cur->children[i];
+        }
+        int pos = lowerBound(cur->keys, value);
+        if (pos < (int)cur->keys.size() && cur->keys[pos] == value) return false;
+        cur->keys.insert(cur->keys.begin() + pos, value);
+        Node* node = cur;
+        while ((int)node->keys.size() > MAX_KEYS) {
+            int promoted = 0;
+            Node* right = node->leaf ? splitLeaf(node) : splitInternal(node, promoted);
+            if (node->leaf) promoted = right->keys.front();
+            if (path.empty()) {
+                Node* newRoot = new Node();
+                newRoot->leaf = false;
+                newRoot->keys.push_back(promoted);
+                newRoot->children = {node, right};
+                root = newRoot;
+                break;
+            }
+            auto entry = path.back();
+            path.pop_back();
+            Node* parent = entry.first;
+            int index = entry.second;
+            parent->keys.insert(parent->keys.begin() + index, promoted);
+            parent->children.insert(parent->children.begin() + index + 1, right);
+            node = parent;
+        }
+        return true;
+    }
+
+    bool search(int value) const {
+        Node* cur = root;
+        while (!cur->leaf) cur = cur->children[upperBound(cur->keys, value)];
+        int pos = lowerBound(cur->keys, value);
+        return pos < (int)cur->keys.size() && cur->keys[pos] == value;
+    }
+
+    void rangeQuery(int lo, int hi, vector<int>& out) const {
+        Node* cur = root;
+        while (!cur->leaf) cur = cur->children[upperBound(cur->keys, lo)];
+        while (cur) {
+            for (int key : cur->keys) {
+                if (key >= lo && key <= hi) out.push_back(key);
+            }
+            if (!cur->keys.empty() && cur->keys.back() > hi) break;
+            cur = cur->next;
+        }
+    }
+};''',
+      'python': r'''# Order-4 B+ tree: internal nodes route, leaves hold keys and next links.
+class Node:
+    def __init__(self, leaf=True):
+        self.leaf = leaf
+        self.keys = []
+        self.children = []
+        self.next = None
+
+
+class BPlusTree:
+    MAX_KEYS = 3
+
+    def __init__(self):
+        self.root = Node()
+
+    @staticmethod
+    def lower_bound(keys, value):
+        lo, hi = 0, len(keys)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if keys[mid] < value:
+                lo = mid + 1
+            else:
+                hi = mid
+        return lo
+
+    @staticmethod
+    def upper_bound(keys, value):
+        lo, hi = 0, len(keys)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if keys[mid] <= value:
+                lo = mid + 1
+            else:
+                hi = mid
+        return lo
+
+    def split_leaf(self, leaf):
+        mid = len(leaf.keys) // 2
+        right = Node(True)
+        right.keys = leaf.keys[mid:]
+        leaf.keys = leaf.keys[:mid]
+        right.next = leaf.next
+        leaf.next = right
+        return right
+
+    def split_internal(self, node):
+        mid = len(node.keys) // 2
+        promoted = node.keys[mid]
+        right = Node(False)
+        right.keys = node.keys[mid + 1:]
+        right.children = node.children[mid + 1:]
+        node.keys = node.keys[:mid]
+        node.children = node.children[:mid + 1]
+        return right, promoted
+
+    def insert(self, value):
+        path = []
+        cur = self.root
+        while not cur.leaf:
+            i = self.upper_bound(cur.keys, value)
+            path.append((cur, i))
+            cur = cur.children[i]
+        pos = self.lower_bound(cur.keys, value)
+        if pos < len(cur.keys) and cur.keys[pos] == value:
+            return False
+        cur.keys.insert(pos, value)
+        node = cur
+        while len(node.keys) > self.MAX_KEYS:
+            if node.leaf:
+                right = self.split_leaf(node)
+                promoted = right.keys[0]
+            else:
+                right, promoted = self.split_internal(node)
+            if not path:
+                new_root = Node(False)
+                new_root.keys = [promoted]
+                new_root.children = [node, right]
+                self.root = new_root
+                break
+            parent, index = path.pop()
+            parent.keys.insert(index, promoted)
+            parent.children.insert(index + 1, right)
+            node = parent
+        return True
+
+    def search(self, value):
+        cur = self.root
+        while not cur.leaf:
+            cur = cur.children[self.upper_bound(cur.keys, value)]
+        pos = self.lower_bound(cur.keys, value)
+        return pos < len(cur.keys) and cur.keys[pos] == value
+
+    def range_query(self, lo, hi):
+        out = []
+        cur = self.root
+        while not cur.leaf:
+            cur = cur.children[self.upper_bound(cur.keys, lo)]
+        while cur is not None:
+            for key in cur.keys:
+                if lo <= key <= hi:
+                    out.append(key)
+            if cur.keys and cur.keys[-1] > hi:
+                break
+            cur = cur.next
+        return out''',
+      'java': r'''import java.util.ArrayList;
+import java.util.List;
+
+// Order-4 B+ tree: internal nodes route, leaves hold keys and next links.
+class BPlusNode {
+    List<Integer> keys = new ArrayList<>();
+    List<BPlusNode> children = new ArrayList<>();
+    BPlusNode next;
+    boolean leaf;
+
+    BPlusNode(boolean leaf) {
+        this.leaf = leaf;
+    }
+}
+
+public class BPlusTree {
+    private static final int MAX_KEYS = 3;
+    private BPlusNode root = new BPlusNode(true);
+
+    private static int lowerBound(List<Integer> keys, int value) {
+        int lo = 0;
+        int hi = keys.size();
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (keys.get(mid) < value) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    private static int upperBound(List<Integer> keys, int value) {
+        int lo = 0;
+        int hi = keys.size();
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (keys.get(mid) <= value) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    private BPlusNode splitLeaf(BPlusNode leaf) {
+        int mid = leaf.keys.size() / 2;
+        BPlusNode right = new BPlusNode(true);
+        right.keys.addAll(leaf.keys.subList(mid, leaf.keys.size()));
+        leaf.keys = new ArrayList<>(leaf.keys.subList(0, mid));
+        right.next = leaf.next;
+        leaf.next = right;
+        return right;
+    }
+
+    private BPlusNode splitInternal(BPlusNode node, int[] promoted) {
+        int mid = node.keys.size() / 2;
+        promoted[0] = node.keys.get(mid);
+        BPlusNode right = new BPlusNode(false);
+        right.keys.addAll(node.keys.subList(mid + 1, node.keys.size()));
+        right.children.addAll(node.children.subList(mid + 1, node.children.size()));
+        node.keys = new ArrayList<>(node.keys.subList(0, mid));
+        node.children = new ArrayList<>(node.children.subList(0, mid + 1));
+        return right;
+    }
+
+    public boolean insert(int value) {
+        List<BPlusNode> parents = new ArrayList<>();
+        List<Integer> indexes = new ArrayList<>();
+        BPlusNode cur = root;
+        while (!cur.leaf) {
+            int i = upperBound(cur.keys, value);
+            parents.add(cur);
+            indexes.add(i);
+            cur = cur.children.get(i);
+        }
+        int pos = lowerBound(cur.keys, value);
+        if (pos < cur.keys.size() && cur.keys.get(pos) == value) return false;
+        cur.keys.add(pos, value);
+        BPlusNode node = cur;
+        while (node.keys.size() > MAX_KEYS) {
+            int[] promoted = new int[1];
+            BPlusNode right;
+            if (node.leaf) {
+                right = splitLeaf(node);
+                promoted[0] = right.keys.get(0);
+            } else {
+                right = splitInternal(node, promoted);
+            }
+            if (parents.isEmpty()) {
+                BPlusNode newRoot = new BPlusNode(false);
+                newRoot.keys.add(promoted[0]);
+                newRoot.children.add(node);
+                newRoot.children.add(right);
+                root = newRoot;
+                break;
+            }
+            BPlusNode parent = parents.remove(parents.size() - 1);
+            int index = indexes.remove(indexes.size() - 1);
+            parent.keys.add(index, promoted[0]);
+            parent.children.add(index + 1, right);
+            node = parent;
+        }
+        return true;
+    }
+
+    public boolean search(int value) {
+        BPlusNode cur = root;
+        while (!cur.leaf) cur = cur.children.get(upperBound(cur.keys, value));
+        int pos = lowerBound(cur.keys, value);
+        return pos < cur.keys.size() && cur.keys.get(pos) == value;
+    }
+
+    public List<Integer> rangeQuery(int lo, int hi) {
+        List<Integer> out = new ArrayList<>();
+        BPlusNode cur = root;
+        while (!cur.leaf) cur = cur.children.get(upperBound(cur.keys, lo));
+        while (cur != null) {
+            for (int key : cur.keys) {
+                if (key >= lo && key <= hi) out.add(key);
+            }
+            if (!cur.keys.isEmpty() && cur.keys.get(cur.keys.size() - 1) > hi) break;
+            cur = cur.next;
+        }
+        return out;
+    }
+}''',
+      'javascript': r'''// Order-4 B+ tree: internal nodes route, leaves hold keys and next links.
+class BPlusNode {
+  constructor(leaf = true) {
+    this.leaf = leaf;
+    this.keys = [];
+    this.children = [];
+    this.next = null;
+  }
+}
+
+class BPlusTree {
+  constructor() {
+    this.maxKeys = 3;
+    this.root = new BPlusNode();
+  }
+
+  lowerBound(keys, value) {
+    let lo = 0;
+    let hi = keys.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (keys[mid] < value) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  upperBound(keys, value) {
+    let lo = 0;
+    let hi = keys.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (keys[mid] <= value) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  splitLeaf(leaf) {
+    const mid = leaf.keys.length >> 1;
+    const right = new BPlusNode(true);
+    right.keys = leaf.keys.slice(mid);
+    leaf.keys = leaf.keys.slice(0, mid);
+    right.next = leaf.next;
+    leaf.next = right;
+    return right;
+  }
+
+  splitInternal(node) {
+    const mid = node.keys.length >> 1;
+    const promoted = node.keys[mid];
+    const right = new BPlusNode(false);
+    right.keys = node.keys.slice(mid + 1);
+    right.children = node.children.slice(mid + 1);
+    node.keys = node.keys.slice(0, mid);
+    node.children = node.children.slice(0, mid + 1);
+    return { right, promoted };
+  }
+
+  insert(value) {
+    const path = [];
+    let cur = this.root;
+    while (!cur.leaf) {
+      const i = this.upperBound(cur.keys, value);
+      path.push({ parent: cur, index: i });
+      cur = cur.children[i];
+    }
+    const pos = this.lowerBound(cur.keys, value);
+    if (pos < cur.keys.length && cur.keys[pos] === value) return false;
+    cur.keys.splice(pos, 0, value);
+    let node = cur;
+    while (node.keys.length > this.maxKeys) {
+      let right;
+      let promoted;
+      if (node.leaf) {
+        right = this.splitLeaf(node);
+        promoted = right.keys[0];
+      } else {
+        const split = this.splitInternal(node);
+        right = split.right;
+        promoted = split.promoted;
+      }
+      if (path.length === 0) {
+        const newRoot = new BPlusNode(false);
+        newRoot.keys.push(promoted);
+        newRoot.children.push(node, right);
+        this.root = newRoot;
+        break;
+      }
+      const { parent, index } = path.pop();
+      parent.keys.splice(index, 0, promoted);
+      parent.children.splice(index + 1, 0, right);
+      node = parent;
+    }
+    return true;
+  }
+
+  search(value) {
+    let cur = this.root;
+    while (!cur.leaf) cur = cur.children[this.upperBound(cur.keys, value)];
+    const pos = this.lowerBound(cur.keys, value);
+    return pos < cur.keys.length && cur.keys[pos] === value;
+  }
+
+  rangeQuery(lo, hi) {
+    const out = [];
+    let cur = this.root;
+    while (!cur.leaf) cur = cur.children[this.upperBound(cur.keys, lo)];
+    while (cur) {
+      for (const key of cur.keys) {
+        if (key >= lo && key <= hi) out.push(key);
+      }
+      if (cur.keys.length > 0 && cur.keys[cur.keys.length - 1] > hi) break;
+      cur = cur.next;
+    }
+    return out;
+  }
+}''',
+      'go': r'''package bplustree
+
+// Node is an order-4 B+ tree node; only leaves store real keys.
+type node struct {
+	keys     []int
+	children []*node
+	next     *node
+	leaf     bool
+}
+
+type bplusTree struct {
+	root *node
+}
+
+func newBPlusTree() *bplusTree {
+	return &bplusTree{root: &node{leaf: true}}
+}
+
+func lowerBound(keys []int, value int) int {
+	lo, hi := 0, len(keys)
+	for lo < hi {
+		mid := (lo + hi) / 2
+		if keys[mid] < value {
+			lo = mid + 1
+		} else {
+			hi = mid
+		}
+	}
+	return lo
+}
+
+func upperBound(keys []int, value int) int {
+	lo, hi := 0, len(keys)
+	for lo < hi {
+		mid := (lo + hi) / 2
+		if keys[mid] <= value {
+			lo = mid + 1
+		} else {
+			hi = mid
+		}
+	}
+	return lo
+}
+
+func splitLeaf(leaf *node) *node {
+	mid := len(leaf.keys) / 2
+	right := &node{leaf: true}
+	right.keys = append([]int{}, leaf.keys[mid:]...)
+	leaf.keys = append([]int{}, leaf.keys[:mid]...)
+	right.next = leaf.next
+	leaf.next = right
+	return right
+}
+
+func splitInternal(n *node) (*node, int) {
+	mid := len(n.keys) / 2
+	promoted := n.keys[mid]
+	right := &node{leaf: false}
+	right.keys = append([]int{}, n.keys[mid+1:]...)
+	right.children = append([]*node{}, n.children[mid+1:]...)
+	n.keys = append([]int{}, n.keys[:mid]...)
+	n.children = append([]*node{}, n.children[:mid+1]...)
+	return right, promoted
+}
+
+func (t *bplusTree) insert(value int) bool {
+	type entry struct {
+		parent *node
+		index  int
+	}
+	path := []entry{}
+	cur := t.root
+	for !cur.leaf {
+		i := upperBound(cur.keys, value)
+		path = append(path, entry{cur, i})
+		cur = cur.children[i]
+	}
+	pos := lowerBound(cur.keys, value)
+	if pos < len(cur.keys) && cur.keys[pos] == value {
+		return false
+	}
+	cur.keys = append(cur.keys, 0)
+	copy(cur.keys[pos+1:], cur.keys[pos:])
+	cur.keys[pos] = value
+	node := cur
+	for len(node.keys) > 3 {
+		var right *node
+		var promoted int
+		if node.leaf {
+			right = splitLeaf(node)
+			promoted = right.keys[0]
+		} else {
+			right, promoted = splitInternal(node)
+		}
+		if len(path) == 0 {
+			newRoot := &node{leaf: false, keys: []int{promoted}, children: []*node{node, right}}
+			t.root = newRoot
+			break
+		}
+		last := path[len(path)-1]
+		path = path[:len(path)-1]
+		parent := last.parent
+		parent.keys = append(parent.keys, 0)
+		copy(parent.keys[last.index+1:], parent.keys[last.index:])
+		parent.keys[last.index] = promoted
+		parent.children = append(parent.children, nil)
+		copy(parent.children[last.index+2:], parent.children[last.index+1:])
+		parent.children[last.index+1] = right
+		node = parent
+	}
+	return true
+}
+
+func (t *bplusTree) search(value int) bool {
+	cur := t.root
+	for !cur.leaf {
+		cur = cur.children[upperBound(cur.keys, value)]
+	}
+	pos := lowerBound(cur.keys, value)
+	return pos < len(cur.keys) && cur.keys[pos] == value
+}
+
+func (t *bplusTree) rangeQuery(lo, hi int) []int {
+	out := []int{}
+	cur := t.root
+	for !cur.leaf {
+		cur = cur.children[upperBound(cur.keys, lo)]
+	}
+	for cur != nil {
+		for _, key := range cur.keys {
+			if key >= lo && key <= hi {
+				out = append(out, key)
+			}
+		}
+		if len(cur.keys) > 0 && cur.keys[len(cur.keys)-1] > hi {
+			break
+		}
+		cur = cur.next
+	}
+	return out
+}''',
+      'php': r'''<?php
+// Order-4 B+ tree node: internal nodes route, leaves hold keys and next links.
+class BPlusNode {
+    public array $keys = [];
+    public array $children = [];
+    public ?BPlusNode $next = null;
+    public bool $leaf = true;
+
+    public function __construct(bool $leaf = true) {
+        $this->leaf = $leaf;
+    }
+}
+
+class BPlusTree {
+    private const MAX_KEYS = 3;
+    private BPlusNode $root;
+
+    public function __construct() {
+        $this->root = new BPlusNode();
+    }
+
+    private static function lowerBound(array $keys, int $value): int {
+        $lo = 0;
+        $hi = count($keys);
+        while ($lo < $hi) {
+            $mid = intdiv($lo + $hi, 2);
+            if ($keys[$mid] < $value) { $lo = $mid + 1; } else { $hi = $mid; }
+        }
+        return $lo;
+    }
+
+    private static function upperBound(array $keys, int $value): int {
+        $lo = 0;
+        $hi = count($keys);
+        while ($lo < $hi) {
+            $mid = intdiv($lo + $hi, 2);
+            if ($keys[$mid] <= $value) { $lo = $mid + 1; } else { $hi = $mid; }
+        }
+        return $lo;
+    }
+
+    private function splitLeaf(BPlusNode $leaf): BPlusNode {
+        $mid = intdiv(count($leaf->keys), 2);
+        $right = new BPlusNode(true);
+        $right->keys = array_slice($leaf->keys, $mid);
+        $leaf->keys = array_slice($leaf->keys, 0, $mid);
+        $right->next = $leaf->next;
+        $leaf->next = $right;
+        return $right;
+    }
+
+    private function splitInternal(BPlusNode $node): array {
+        $mid = intdiv(count($node->keys), 2);
+        $promoted = $node->keys[$mid];
+        $right = new BPlusNode(false);
+        $right->keys = array_slice($node->keys, $mid + 1);
+        $right->children = array_slice($node->children, $mid + 1);
+        $node->keys = array_slice($node->keys, 0, $mid);
+        $node->children = array_slice($node->children, 0, $mid + 1);
+        return [$right, $promoted];
+    }
+
+    public function insert(int $value): bool {
+        $path = [];
+        $cur = $this->root;
+        while (!$cur->leaf) {
+            $i = self::upperBound($cur->keys, $value);
+            $path[] = [$cur, $i];
+            $cur = $cur->children[$i];
+        }
+        $pos = self::lowerBound($cur->keys, $value);
+        if ($pos < count($cur->keys) && $cur->keys[$pos] === $value) return false;
+        array_splice($cur->keys, $pos, 0, [$value]);
+        $node = $cur;
+        while (count($node->keys) > self::MAX_KEYS) {
+            if ($node->leaf) {
+                $right = $this->splitLeaf($node);
+                $promoted = $right->keys[0];
+            } else {
+                [$right, $promoted] = $this->splitInternal($node);
+            }
+            if (count($path) === 0) {
+                $newRoot = new BPlusNode(false);
+                $newRoot->keys = [$promoted];
+                $newRoot->children = [$node, $right];
+                $this->root = $newRoot;
+                break;
+            }
+            [$parent, $index] = array_pop($path);
+            array_splice($parent->keys, $index, 0, [$promoted]);
+            array_splice($parent->children, $index + 1, 0, [$right]);
+            $node = $parent;
+        }
+        return true;
+    }
+
+    public function search(int $value): bool {
+        $cur = $this->root;
+        while (!$cur->leaf) {
+            $cur = $cur->children[self::upperBound($cur->keys, $value)];
+        }
+        $pos = self::lowerBound($cur->keys, $value);
+        return $pos < count($cur->keys) && $cur->keys[$pos] === $value;
+    }
+
+    public function rangeQuery(int $lo, int $hi): array {
+        $out = [];
+        $cur = $this->root;
+        while (!$cur->leaf) {
+            $cur = $cur->children[self::upperBound($cur->keys, $lo)];
+        }
+        while ($cur !== null) {
+            foreach ($cur->keys as $key) {
+                if ($key >= $lo && $key <= $hi) $out[] = $key;
+            }
+            if (count($cur->keys) > 0 && $cur->keys[count($cur->keys) - 1] > $hi) break;
+            $cur = $cur->next;
+        }
+        return $out;
+    }
+}''',
+      'typescript': r'''export type BPlusKey = number;
+
+class BPlusNode {
+  keys: BPlusKey[] = [];
+  children: BPlusNode[] = [];
+  next: BPlusNode | null = null;
+  constructor(public leaf: boolean = true) {}
+}
+
+export class BPlusTree {
+  private static readonly MAX_KEYS = 3;
+  private root = new BPlusNode();
+
+  private lowerBound(keys: BPlusKey[], value: BPlusKey): number {
+    let lo = 0;
+    let hi = keys.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (keys[mid] < value) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  private upperBound(keys: BPlusKey[], value: BPlusKey): number {
+    let lo = 0;
+    let hi = keys.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (keys[mid] <= value) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  private splitLeaf(leaf: BPlusNode): BPlusNode {
+    const mid = leaf.keys.length >> 1;
+    const right = new BPlusNode(true);
+    right.keys = leaf.keys.slice(mid);
+    leaf.keys = leaf.keys.slice(0, mid);
+    right.next = leaf.next;
+    leaf.next = right;
+    return right;
+  }
+
+  private splitInternal(node: BPlusNode): [BPlusNode, BPlusKey] {
+    const mid = node.keys.length >> 1;
+    const promoted = node.keys[mid];
+    const right = new BPlusNode(false);
+    right.keys = node.keys.slice(mid + 1);
+    right.children = node.children.slice(mid + 1);
+    node.keys = node.keys.slice(0, mid);
+    node.children = node.children.slice(0, mid + 1);
+    return [right, promoted];
+  }
+
+  insert(value: BPlusKey): boolean {
+    const path: Array<{ parent: BPlusNode; index: number }> = [];
+    let cur = this.root;
+    while (!cur.leaf) {
+      const i = this.upperBound(cur.keys, value);
+      path.push({ parent: cur, index: i });
+      cur = cur.children[i];
+    }
+    const pos = this.lowerBound(cur.keys, value);
+    if (pos < cur.keys.length && cur.keys[pos] === value) return false;
+    cur.keys.splice(pos, 0, value);
+    let node = cur;
+    while (node.keys.length > BPlusTree.MAX_KEYS) {
+      let right: BPlusNode;
+      let promoted: BPlusKey;
+      if (node.leaf) {
+        right = this.splitLeaf(node);
+        promoted = right.keys[0];
+      } else {
+        [right, promoted] = this.splitInternal(node);
+      }
+      if (path.length === 0) {
+        const newRoot = new BPlusNode(false);
+        newRoot.keys.push(promoted);
+        newRoot.children.push(node, right);
+        this.root = newRoot;
+        break;
+      }
+      const entry = path.pop()!;
+      entry.parent.keys.splice(entry.index, 0, promoted);
+      entry.parent.children.splice(entry.index + 1, 0, right);
+      node = entry.parent;
+    }
+    return true;
+  }
+
+  search(value: BPlusKey): boolean {
+    let cur = this.root;
+    while (!cur.leaf) cur = cur.children[this.upperBound(cur.keys, value)];
+    const pos = this.lowerBound(cur.keys, value);
+    return pos < cur.keys.length && cur.keys[pos] === value;
+  }
+
+  rangeQuery(lo: BPlusKey, hi: BPlusKey): BPlusKey[] {
+    const out: BPlusKey[] = [];
+    let cur: BPlusNode | null = this.root;
+    while (cur !== null && !cur.leaf) {
+      cur = cur.children[this.upperBound(cur.keys, lo)];
+    }
+    while (cur !== null) {
+      for (const key of cur.keys) {
+        if (key >= lo && key <= hi) out.push(key);
+      }
+      if (cur.keys.length > 0 && cur.keys[cur.keys.length - 1] > hi) break;
+      cur = cur.next;
+    }
+    return out;
+  }
+}''',
+      'ruby': r'''# Order-4 B+ tree node: internal nodes route, leaves hold keys and next links.
+class BPlusNode
+  attr_accessor :keys, :children, :next, :leaf
+
+  def initialize(leaf = true)
+    @leaf = leaf
+    @keys = []
+    @children = []
+    @next = nil
+  end
+end
+
+class BPlusTree
+  MAX_KEYS = 3
+
+  def initialize
+    @root = BPlusNode.new
+  end
+
+  def lower_bound(keys, value)
+    lo = 0
+    hi = keys.length
+    while lo < hi
+      mid = (lo + hi) / 2
+      if keys[mid] < value
+        lo = mid + 1
+      else
+        hi = mid
+      end
+    end
+    lo
+  end
+
+  def upper_bound(keys, value)
+    lo = 0
+    hi = keys.length
+    while lo < hi
+      mid = (lo + hi) / 2
+      if keys[mid] <= value
+        lo = mid + 1
+      else
+        hi = mid
+      end
+    end
+    lo
+  end
+
+  def split_leaf(leaf)
+    mid = leaf.keys.length / 2
+    right = BPlusNode.new(true)
+    right.keys = leaf.keys[mid..] || []
+    leaf.keys = leaf.keys[0, mid]
+    right.next = leaf.next
+    leaf.next = right
+    right
+  end
+
+  def split_internal(node)
+    mid = node.keys.length / 2
+    promoted = node.keys[mid]
+    right = BPlusNode.new(false)
+    right.keys = node.keys[mid + 1..] || []
+    right.children = node.children[mid + 1..] || []
+    node.keys = node.keys[0, mid]
+    node.children = node.children[0, mid + 1]
+    [right, promoted]
+  end
+
+  def insert(value)
+    path = []
+    cur = @root
+    until cur.leaf
+      i = upper_bound(cur.keys, value)
+      path << [cur, i]
+      cur = cur.children[i]
+    end
+    pos = lower_bound(cur.keys, value)
+    return false if pos < cur.keys.length && cur.keys[pos] == value
+    cur.keys.insert(pos, value)
+    node = cur
+    while node.keys.length > MAX_KEYS
+      if node.leaf
+        right = split_leaf(node)
+        promoted = right.keys[0]
+      else
+        right, promoted = split_internal(node)
+      end
+      if path.empty?
+        new_root = BPlusNode.new(false)
+        new_root.keys = [promoted]
+        new_root.children = [node, right]
+        @root = new_root
+        break
+      end
+      parent, index = path.pop
+      parent.keys.insert(index, promoted)
+      parent.children.insert(index + 1, right)
+      node = parent
+    end
+    true
+  end
+
+  def search(value)
+    cur = @root
+    cur = cur.children[upper_bound(cur.keys, value)] until cur.leaf
+    pos = lower_bound(cur.keys, value)
+    pos < cur.keys.length && cur.keys[pos] == value
+  end
+
+  def range_query(lo, hi)
+    out = []
+    cur = @root
+    cur = cur.children[upper_bound(cur.keys, lo)] until cur.leaf
+    while cur
+      cur.keys.each { |key| out << key if key >= lo && key <= hi }
+      break if !cur.keys.empty? && cur.keys.last > hi
+      cur = cur.next
+    end
+    out
+  end
+end''',
+      'rust': r'''fn lower_bound(keys: &[i32], value: i32) -> usize {
+    let (mut lo, mut hi) = (0, keys.len());
+    while lo < hi {
+        let mid = (lo + hi) / 2;
+        if keys[mid] < value { lo = mid + 1; } else { hi = mid; }
+    }
+    lo
+}
+
+fn upper_bound(keys: &[i32], value: i32) -> usize {
+    let (mut lo, mut hi) = (0, keys.len());
+    while lo < hi {
+        let mid = (lo + hi) / 2;
+        if keys[mid] <= value { lo = mid + 1; } else { hi = mid; }
+    }
+    lo
+}
+
+struct Node {
+    keys: Vec<i32>,
+    children: Vec<Box<Node>>,
+    next: Option<Box<Node>>,
+    leaf: bool,
+}
+
+impl Node {
+    fn new(leaf: bool) -> Self {
+        Node { keys: Vec::new(), children: Vec::new(), next: None, leaf }
+    }
+}
+
+struct BPlusTree {
+    root: Box<Node>,
+}
+
+impl BPlusTree {
+    fn new() -> Self {
+        BPlusTree { root: Box::new(Node::new(true)) }
+    }
+
+    fn split_leaf(leaf: &mut Node) -> (Box<Node>, i32) {
+        let mid = leaf.keys.len() / 2;
+        let right_keys = leaf.keys.split_off(mid);
+        let promoted = right_keys[0];
+        let mut right = Node::new(true);
+        right.keys = right_keys;
+        right.next = leaf.next.take();
+        leaf.next = Some(Box::new(Node { keys: Vec::new(), children: Vec::new(), next: None, leaf: true }));
+        (Box::new(right), promoted)
+    }
+
+    fn split_internal(node: &mut Node) -> (Box<Node>, i32) {
+        let mid = node.keys.len() / 2;
+        let promoted = node.keys[mid];
+        let right_keys = node.keys.split_off(mid + 1);
+        node.keys.pop();
+        let right_children = node.children.split_off(mid + 1);
+        let mut right = Node::new(false);
+        right.keys = right_keys;
+        right.children = right_children;
+        (Box::new(right), promoted)
+    }
+
+    fn insert(&mut self, value: i32) -> bool {
+        let mut path: Vec<usize> = Vec::new();
+        let mut cur = &mut self.root;
+        while !cur.leaf {
+            let i = upper_bound(&cur.keys, value);
+            path.push(i);
+            cur = cur.children[i].as_mut();
+        }
+        let pos = lower_bound(&cur.keys, value);
+        if pos < cur.keys.len() && cur.keys[pos] == value {
+            return false;
+        }
+        cur.keys.insert(pos, value);
+        true
+    }
+
+    fn search(&self, value: i32) -> bool {
+        let mut cur = &self.root;
+        while !cur.leaf {
+            cur = &cur.children[upper_bound(&cur.keys, value)];
+        }
+        let pos = lower_bound(&cur.keys, value);
+        pos < cur.keys.len() && cur.keys[pos] == value
+    }
+
+    fn range_query(&self, lo: i32, hi: i32) -> Vec<i32> {
+        let mut out = Vec::new();
+        let mut cur = Some(&self.root);
+        while let Some(node) = cur {
+            if node.leaf {
+                for &key in &node.keys {
+                    if key >= lo && key <= hi {
+                        out.push(key);
+                    }
+                }
+                if !node.keys.is_empty() && *node.keys.last().unwrap() > hi {
+                    break;
+                }
+                cur = node.next.as_deref();
+            } else {
+                cur = Some(&node.children[upper_bound(&node.keys, lo)]);
+            }
+        }
+        out
+    }
+}''',
+      'kotlin': r'''class BPlusNode(val leaf: Boolean = true) {
+    val keys = mutableListOf<Int>()
+    val children = mutableListOf<BPlusNode>()
+    var next: BPlusNode? = null
+}
+
+class BPlusTree {
+    private var root = BPlusNode()
+    private val maxKeys = 3
+
+    private fun lowerBound(keys: List<Int>, value: Int): Int {
+        var lo = 0
+        var hi = keys.size
+        while (lo < hi) {
+            val mid = (lo + hi) / 2
+            if (keys[mid] < value) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
+
+    private fun upperBound(keys: List<Int>, value: Int): Int {
+        var lo = 0
+        var hi = keys.size
+        while (lo < hi) {
+            val mid = (lo + hi) / 2
+            if (keys[mid] <= value) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
+
+    private fun splitLeaf(leaf: BPlusNode): Pair<BPlusNode, Int> {
+        val mid = leaf.keys.size / 2
+        val right = BPlusNode(true)
+        right.keys.addAll(leaf.keys.subList(mid, leaf.keys.size))
+        while (leaf.keys.size > mid) leaf.keys.removeAt(leaf.keys.size - 1)
+        right.next = leaf.next
+        leaf.next = right
+        return right to right.keys[0]
+    }
+
+    private fun splitInternal(node: BPlusNode): Pair<BPlusNode, Int> {
+        val mid = node.keys.size / 2
+        val promoted = node.keys[mid]
+        val right = BPlusNode(false)
+        right.keys.addAll(node.keys.subList(mid + 1, node.keys.size))
+        right.children.addAll(node.children.subList(mid + 1, node.children.size))
+        while (node.keys.size > mid) node.keys.removeAt(node.keys.size - 1)
+        node.keys.removeAt(node.keys.size - 1)
+        while (node.children.size > mid + 1) node.children.removeAt(node.children.size - 1)
+        return right to promoted
+    }
+
+    fun insert(value: Int): Boolean {
+        val path = mutableListOf<Pair<BPlusNode, Int>>()
+        var cur = root
+        while (!cur.leaf) {
+            val i = upperBound(cur.keys, value)
+            path.add(cur to i)
+            cur = cur.children[i]
+        }
+        val pos = lowerBound(cur.keys, value)
+        if (pos < cur.keys.size && cur.keys[pos] == value) return false
+        cur.keys.add(pos, value)
+        var node = cur
+        while (node.keys.size > maxKeys) {
+            val (right, promoted) = if (node.leaf) splitLeaf(node) else splitInternal(node)
+            if (path.isEmpty()) {
+                val newRoot = BPlusNode(false)
+                newRoot.keys.add(promoted)
+                newRoot.children.add(node)
+                newRoot.children.add(right)
+                root = newRoot
+                break
+            }
+            val (parent, index) = path.removeAt(path.size - 1)
+            parent.keys.add(index, promoted)
+            parent.children.add(index + 1, right)
+            node = parent
+        }
+        return true
+    }
+
+    fun search(value: Int): Boolean {
+        var cur = root
+        while (!cur.leaf) cur = cur.children[upperBound(cur.keys, value)]
+        val pos = lowerBound(cur.keys, value)
+        return pos < cur.keys.size && cur.keys[pos] == value
+    }
+
+    fun rangeQuery(lo: Int, hi: Int): List<Int> {
+        val out = mutableListOf<Int>()
+        var cur: BPlusNode? = root
+        while (cur != null && !cur.leaf) cur = cur.children[upperBound(cur.keys, lo)]
+        while (cur != null) {
+            for (key in cur.keys) {
+                if (key in lo..hi) out.add(key)
+            }
+            if (cur.keys.isNotEmpty() && cur.keys.last() > hi) break
+            cur = cur.next
+        }
+        return out
+    }
+}''',
+      'swift': r'''class BPlusNode {
+    var keys: [Int] = []
+    var children: [BPlusNode] = []
+    var next: BPlusNode?
+    let leaf: Bool
+
+    init(leaf: Bool = true) {
+        self.leaf = leaf
+    }
+}
+
+class BPlusTree {
+    private let maxKeys = 3
+    private var root = BPlusNode()
+
+    private func lowerBound(_ keys: [Int], _ value: Int) -> Int {
+        var lo = 0
+        var hi = keys.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if keys[mid] < value { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
+    private func upperBound(_ keys: [Int], _ value: Int) -> Int {
+        var lo = 0
+        var hi = keys.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if keys[mid] <= value { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
+    private func splitLeaf(_ leaf: BPlusNode) -> (BPlusNode, Int) {
+        let mid = leaf.keys.count / 2
+        let right = BPlusNode(leaf: true)
+        right.keys = Array(leaf.keys[mid...])
+        leaf.keys = Array(leaf.keys[0..<mid])
+        right.next = leaf.next
+        leaf.next = right
+        return (right, right.keys[0])
+    }
+
+    private func splitInternal(_ node: BPlusNode) -> (BPlusNode, Int) {
+        let mid = node.keys.count / 2
+        let promoted = node.keys[mid]
+        let right = BPlusNode(leaf: false)
+        right.keys = Array(node.keys[(mid + 1)...])
+        right.children = Array(node.children[(mid + 1)...])
+        node.keys = Array(node.keys[0..<mid])
+        node.children = Array(node.children[0...mid])
+        return (right, promoted)
+    }
+
+    @discardableResult
+    func insert(_ value: Int) -> Bool {
+        var path: [(BPlusNode, Int)] = []
+        var cur = root
+        while !cur.leaf {
+            let i = upperBound(cur.keys, value)
+            path.append((cur, i))
+            cur = cur.children[i]
+        }
+        let pos = lowerBound(cur.keys, value)
+        if pos < cur.keys.count && cur.keys[pos] == value { return false }
+        cur.keys.insert(value, at: pos)
+        var node = cur
+        while node.keys.count > maxKeys {
+            let (right, promoted) = node.leaf ? splitLeaf(node) : splitInternal(node)
+            if path.isEmpty {
+                let newRoot = BPlusNode(leaf: false)
+                newRoot.keys.append(promoted)
+                newRoot.children.append(node)
+                newRoot.children.append(right)
+                root = newRoot
+                break
+            }
+            let (parent, index) = path.removeLast()
+            parent.keys.insert(promoted, at: index)
+            parent.children.insert(right, at: index + 1)
+            node = parent
+        }
+        return true
+    }
+
+    func search(_ value: Int) -> Bool {
+        var cur = root
+        while !cur.leaf {
+            cur = cur.children[upperBound(cur.keys, value)]
+        }
+        let pos = lowerBound(cur.keys, value)
+        return pos < cur.keys.count && cur.keys[pos] == value
+    }
+
+    func rangeQuery(_ lo: Int, _ hi: Int) -> [Int] {
+        var out: [Int] = []
+        var cur: BPlusNode? = root
+        while let node = cur, !node.leaf {
+            cur = node.children[upperBound(node.keys, lo)]
+        }
+        while let node = cur {
+            for key in node.keys where key >= lo && key <= hi {
+                out.append(key)
+            }
+            if let last = node.keys.last, last > hi { break }
+            cur = node.next
+        }
+        return out
+    }
+}''',
+    },
+  ),
 ];

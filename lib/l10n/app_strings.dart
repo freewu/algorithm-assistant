@@ -649,6 +649,14 @@ const Map<String, String> _enContent = <String, String>{
   'demo.name.trie': 'Trie (Prefix Tree)',
   'demo.tagline.trie': 'Prefix tree with O(L) insert and search',
   'demo.description.trie': 'Build a character-by-character prefix tree that shares common prefixes, supporting insertion, search, prefix queries and word deletion.',
+  'demo.name.b-tree': 'B-Tree',
+  'demo.tagline.b-tree':
+      'Multiway balanced search tree with split-and-promote insertion',
+  'demo.description.b-tree': 'Visualize insertion and search in an order-4 B-tree (2-3-4 tree): each node holds up to 3 keys, full children split to promote the median, and all leaves stay on the same level.',
+  'demo.name.b-plus-tree': 'B+ Tree',
+  'demo.tagline.b-plus-tree':
+      'Internal separator keys with linked leaf range queries',
+  'demo.description.b-plus-tree': 'Visualize insertion, search and range queries in an order-4 B+ tree: all keys live in leaves on one level, internal nodes hold separator keys, and leaves are linked in order.',
   'demo.name.bitmask': 'Bitmask',
   'demo.tagline.bitmask': 'Bit operations, lowbit and popcount',
   'demo.description.bitmask': 'Represent sets or states with bits of an integer: setting, clearing, flipping, lowbit and counting set bits.',
@@ -1181,6 +1189,12 @@ const Map<String, String> _jaContent = <String, String>{
   'demo.tagline.trie': '共通接頭辞の木、挿入と検索はともに O(L)',
   'demo.description.trie':
       '文字ごとに接頭辞の木を構築し、共通の接頭辞を共有します。挿入・検索・接頭辞検索・単語の削除に対応します。',
+  'demo.name.b-tree': 'B 木',
+  'demo.tagline.b-tree': '満杯のノードを分割して中央値を昇格する多分木',
+  'demo.description.b-tree': '次数 4 の B 木（2-3-4 木）の挿入と検索を可視化します。各ノードは最大 3 個のキーを持ち、満杯の子ノードは分割して中央値を親へ昇格し、葉はすべて同じ階層に保たれます。',
+  'demo.name.b-plus-tree': 'B+ 木',
+  'demo.tagline.b-plus-tree': '内部ノードは区切りキーのみ、葉リンクで範囲検索',
+  'demo.description.b-plus-tree': '次数 4 の B+ 木の挿入・検索・範囲検索を可視化します。すべてのキーは同じ階層の葉にあり、内部ノードは案内用の区切りキーのみを保持し、葉は next ポインタで順につながれます。',
   'demo.name.bitmask': 'ビットマスク',
   'demo.tagline.bitmask': 'ビット演算・lowbit・popcount',
   'demo.description.bitmask':
@@ -1730,6 +1744,14 @@ const Map<String, String> _esContent = <String, String>{
   'demo.name.trie': 'Árbol de prefijos (Trie)',
   'demo.tagline.trie': 'Árbol de prefijos con inserción y búsqueda O(L)',
   'demo.description.trie': 'Construye un árbol de prefijos carácter por carácter que comparte prefijos comunes y admite inserción, búsqueda, consultas por prefijo y eliminación de palabras.',
+  'demo.name.b-tree': 'Árbol B',
+  'demo.tagline.b-tree':
+      'Árbol de búsqueda multicamino que divide y promueve la mediana',
+  'demo.description.b-tree': 'Visualiza la inserción y búsqueda en un árbol B de orden 4 (árbol 2-3-4): cada nodo guarda hasta 3 claves, los hijos llenos se dividen para promover la mediana y todas las hojas quedan en el mismo nivel.',
+  'demo.name.b-plus-tree': 'Árbol B+',
+  'demo.tagline.b-plus-tree':
+      'Claves separadoras internas y hojas enlazadas para rangos',
+  'demo.description.b-plus-tree': 'Visualiza inserción, búsqueda y consultas por rango en un árbol B+ de orden 4: todas las claves están en las hojas de un mismo nivel, los nodos internos solo guardan separadores y las hojas se enlazan en orden con punteros next.',
   'demo.name.bitmask': 'Máscara de bits',
   'demo.tagline.bitmask': 'Operaciones bit a bit, lowbit y popcount',
   'demo.description.bitmask': 'Representa conjuntos o estados con bits de un entero: activar, limpiar, invertir, lowbit y contar unos.',
