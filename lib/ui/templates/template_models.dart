@@ -5274,4 +5274,603 @@ class BPlusTree {
 }''',
     },
   ),
+  CodeTemplate(
+    id: 'red-black-tree',
+    title: '红黑树',
+    english: 'Red-Black Tree',
+    summary: '自平衡二叉搜索树，重着色与旋转保持黑高',
+    category: DemoCategory.structure,
+    demoId: 'red-black-tree',
+    codes: const <String, String>{
+      'cpp': r'''#include <cstddef>
+struct Node { int key; bool red; Node *l, *r, *p; Node(int k):key(k),red(true),l(nullptr),r(nullptr),p(nullptr){} };
+class RBTree {
+  Node* root = nullptr;
+  void rotL(Node* x){ Node* y=x->r; x->r=y->l; if(y->l) y->l->p=x; y->p=x->p; if(!x->p) root=y; else if(x==x->p->l) x->p->l=y; else x->p->r=y; y->l=x; x->p=y; }
+  void rotR(Node* x){ Node* y=x->l; x->l=y->r; if(y->r) y->r->p=x; y->p=x->p; if(!x->p) root=y; else if(x==x->p->r) x->p->r=y; else x->p->l=y; y->r=x; x->p=y; }
+  void fix(Node* z){ while(z->p && z->p->red){ Node* p=z->p; Node* g=p->p; if(p==g->l){ Node* u=g->r; if(u && u->red){ p->red=u->red=false; g->red=true; z=g; } else { if(z==p->r){ z=p; rotL(z); } z->p->red=false; z->p->p->red=true; rotR(z->p->p); } } else { Node* u=g->l; if(u && u->red){ p->red=u->red=false; g->red=true; z=g; } else { if(z==p->l){ z=p; rotR(z); } z->p->red=false; z->p->p->red=true; rotL(z->p->p); } } } root->red=false; }
+public:
+  void insert(int k){ Node* z=new Node(k); Node* y=nullptr; Node* x=root; while(x){ y=x; x=k<x->key?x->l:x->r; } z->p=y; if(!y) root=z; else if(k<y->key) y->l=z; else y->r=z; fix(z); }
+  Node* find(int k){ Node* x=root; while(x && x->key!=k) x=k<x->key?x->l:x->r; return x; }
+};''',
+      'python': r'''class Node:
+    def __init__(self, key):
+        self.key = key
+        self.red = True
+        self.left = self.right = self.parent = None
+
+class RBTree:
+    def __init__(self):
+        self.root = None
+
+    def _rot_left(self, x):
+        y = x.right
+        x.right = y.left
+        if y.left: y.left.parent = x
+        y.parent = x.parent
+        if not x.parent: self.root = y
+        elif x == x.parent.left: x.parent.left = y
+        else: x.parent.right = y
+        y.left = x
+        x.parent = y
+
+    def _rot_right(self, x):
+        y = x.left
+        x.left = y.right
+        if y.right: y.right.parent = x
+        y.parent = x.parent
+        if not x.parent: self.root = y
+        elif x == x.parent.right: x.parent.right = y
+        else: x.parent.left = y
+        y.right = x
+        x.parent = y
+
+    def _fix(self, z):
+        while z.parent and z.parent.red:
+            p, g = z.parent, z.parent.parent
+            if p == g.left:
+                u = g.right
+                if u and u.red:
+                    p.red = u.red = False
+                    g.red = True
+                    z = g
+                else:
+                    if z == p.right:
+                        z = p
+                        self._rot_left(z)
+                    z.parent.red = False
+                    z.parent.parent.red = True
+                    self._rot_right(z.parent.parent)
+            else:
+                u = g.left
+                if u and u.red:
+                    p.red = u.red = False
+                    g.red = True
+                    z = g
+                else:
+                    if z == p.left:
+                        z = p
+                        self._rot_right(z)
+                    z.parent.red = False
+                    z.parent.parent.red = True
+                    self._rot_left(z.parent.parent)
+        self.root.red = False
+
+    def insert(self, key):
+        z = Node(key)
+        y = x = self.root
+        while x:
+            y = x
+            x = x.left if key < x.key else x.right
+        z.parent = y
+        if not y: self.root = z
+        elif key < y.key: y.left = z
+        else: y.right = z
+        self._fix(z)
+
+    def find(self, key):
+        x = self.root
+        while x and x.key != key:
+            x = x.left if key < x.key else x.right
+        return x''',
+      'java': r'''class RBTree {
+    static class Node { int key; boolean red = true; Node left, right, parent; Node(int k){ key = k; } }
+    private Node root;
+    private void rotLeft(Node x){ Node y = x.right; x.right = y.left; if (y.left != null) y.left.parent = x; y.parent = x.parent; if (x.parent == null) root = y; else if (x == x.parent.left) x.parent.left = y; else x.parent.right = y; y.left = x; x.parent = y; }
+    private void rotRight(Node x){ Node y = x.left; x.left = y.right; if (y.right != null) y.right.parent = x; y.parent = x.parent; if (x.parent == null) root = y; else if (x == x.parent.right) x.parent.right = y; else x.parent.left = y; y.right = x; x.parent = y; }
+    private void fix(Node z){ while (z.parent != null && z.parent.red){ Node p = z.parent, g = p.parent; if (p == g.left){ Node u = g.right; if (u != null && u.red){ p.red = u.red = false; g.red = true; z = g; } else { if (z == p.right){ z = p; rotLeft(z); } z.parent.red = false; z.parent.parent.red = true; rotRight(z.parent.parent); } } else { Node u = g.left; if (u != null && u.red){ p.red = u.red = false; g.red = true; z = g; } else { if (z == p.left){ z = p; rotRight(z); } z.parent.red = false; z.parent.parent.red = true; rotLeft(z.parent.parent); } } } root.red = false; }
+    public void insert(int key){ Node z = new Node(key), y = null, x = root; while (x != null){ y = x; x = key < x.key ? x.left : x.right; } z.parent = y; if (y == null) root = z; else if (key < y.key) y.left = z; else y.right = z; fix(z); }
+    public Node find(int key){ Node x = root; while (x != null && x.key != key) x = key < x.key ? x.left : x.right; return x; }
+}''',
+      'javascript': r'''class Node {
+  constructor(key) { this.key = key; this.red = true; this.left = this.right = this.parent = null; }
+}
+class RBTree {
+  constructor() { this.root = null; }
+  rotLeft(x) {
+    const y = x.right; x.right = y.left; if (y.left) y.left.parent = x;
+    y.parent = x.parent;
+    if (!x.parent) this.root = y; else if (x === x.parent.left) x.parent.left = y; else x.parent.right = y;
+    y.left = x; x.parent = y;
+  }
+  rotRight(x) {
+    const y = x.left; x.left = y.right; if (y.right) y.right.parent = x;
+    y.parent = x.parent;
+    if (!x.parent) this.root = y; else if (x === x.parent.right) x.parent.right = y; else x.parent.left = y;
+    y.right = x; x.parent = y;
+  }
+  fix(z) {
+    while (z.parent && z.parent.red) {
+      const p = z.parent, g = p.parent;
+      if (p === g.left) {
+        const u = g.right;
+        if (u && u.red) { p.red = u.red = false; g.red = true; z = g; }
+        else { if (z === p.right) { z = p; this.rotLeft(z); } z.parent.red = false; z.parent.parent.red = true; this.rotRight(z.parent.parent); }
+      } else {
+        const u = g.left;
+        if (u && u.red) { p.red = u.red = false; g.red = true; z = g; }
+        else { if (z === p.left) { z = p; this.rotRight(z); } z.parent.red = false; z.parent.parent.red = true; this.rotLeft(z.parent.parent); }
+      }
+    }
+    this.root.red = false;
+  }
+  insert(key) {
+    const z = new Node(key); let y = null, x = this.root;
+    while (x) { y = x; x = key < x.key ? x.left : x.right; }
+    z.parent = y;
+    if (!y) this.root = z; else if (key < y.key) y.left = z; else y.right = z;
+    this.fix(z);
+  }
+  find(key) {
+    let x = this.root;
+    while (x && x.key !== key) x = key < x.key ? x.left : x.right;
+    return x;
+  }
+}''',
+      'go': r'''package main
+
+type Node struct {
+	key                 int
+	red                 bool
+	left, right, parent *Node
+}
+
+type RBTree struct{ root *Node }
+
+func (t *RBTree) rotLeft(x *Node) {
+	y := x.right
+	x.right = y.left
+	if y.left != nil { y.left.parent = x }
+	y.parent = x.parent
+	if x.parent == nil { t.root = y } else if x == x.parent.left { x.parent.left = y } else { x.parent.right = y }
+	y.left = x
+	x.parent = y
+}
+
+func (t *RBTree) rotRight(x *Node) {
+	y := x.left
+	x.left = y.right
+	if y.right != nil { y.right.parent = x }
+	y.parent = x.parent
+	if x.parent == nil { t.root = y } else if x == x.parent.right { x.parent.right = y } else { x.parent.left = y }
+	y.right = x
+	x.parent = y
+}
+
+func (t *RBTree) fix(z *Node) {
+	for z.parent != nil && z.parent.red {
+		p, g := z.parent, z.parent.parent
+		if p == g.left {
+			u := g.right
+			if u != nil && u.red { p.red, u.red, g.red, z = false, false, true, g } else {
+				if z == p.right { z = p; t.rotLeft(z) }
+				z.parent.red, z.parent.parent.red = false, true
+				t.rotRight(z.parent.parent)
+			}
+		} else {
+			u := g.left
+			if u != nil && u.red { p.red, u.red, g.red, z = false, false, true, g } else {
+				if z == p.left { z = p; t.rotRight(z) }
+				z.parent.red, z.parent.parent.red = false, true
+				t.rotLeft(z.parent.parent)
+			}
+		}
+	}
+	t.root.red = false
+}
+
+func (t *RBTree) Insert(key int) {
+	z := &Node{key: key, red: true}
+	var y *Node
+	x := t.root
+	for x != nil { y = x; if key < x.key { x = x.left } else { x = x.right } }
+	z.parent = y
+	if y == nil { t.root = z } else if key < y.key { y.left = z } else { y.right = z }
+	t.fix(z)
+}
+
+func (t *RBTree) Find(key int) *Node {
+	x := t.root
+	for x != nil && x.key != key { if key < x.key { x = x.left } else { x = x.right } }
+	return x
+}''',
+      'php': r'''<?php
+class Node {
+    public $key; public $red = true; public $left = null; public $right = null; public $parent = null;
+    public function __construct($key) { $this->key = $key; }
+}
+class RBTree {
+    private $root = null;
+    private function rotLeft($x) {
+        $y = $x->right; $x->right = $y->left; if ($y->left) $y->left->parent = $x;
+        $y->parent = $x->parent;
+        if (!$x->parent) $this->root = $y; elseif ($x === $x->parent->left) $x->parent->left = $y; else $x->parent->right = $y;
+        $y->left = $x; $x->parent = $y;
+    }
+    private function rotRight($x) {
+        $y = $x->left; $x->left = $y->right; if ($y->right) $y->right->parent = $x;
+        $y->parent = $x->parent;
+        if (!$x->parent) $this->root = $y; elseif ($x === $x->parent->right) $x->parent->right = $y; else $x->parent->left = $y;
+        $y->right = $x; $x->parent = $y;
+    }
+    private function fix($z) {
+        while ($z->parent && $z->parent->red) {
+            $p = $z->parent; $g = $p->parent;
+            if ($p === $g->left) {
+                $u = $g->right;
+                if ($u && $u->red) { $p->red = $u->red = false; $g->red = true; $z = $g; }
+                else { if ($z === $p->right) { $z = $p; $this->rotLeft($z); } $z->parent->red = false; $z->parent->parent->red = true; $this->rotRight($z->parent->parent); }
+            } else {
+                $u = $g->left;
+                if ($u && $u->red) { $p->red = $u->red = false; $g->red = true; $z = $g; }
+                else { if ($z === $p->left) { $z = $p; $this->rotRight($z); } $z->parent->red = false; $z->parent->parent->red = true; $this->rotLeft($z->parent->parent); }
+            }
+        }
+        $this->root->red = false;
+    }
+    public function insert($key) {
+        $z = new Node($key); $y = null; $x = $this->root;
+        while ($x) { $y = $x; $x = $key < $x->key ? $x->left : $x->right; }
+        $z->parent = $y;
+        if (!$y) $this->root = $z; elseif ($key < $y->key) $y->left = $z; else $y->right = $z;
+        $this->fix($z);
+    }
+    public function find($key) {
+        $x = $this->root;
+        while ($x && $x->key !== $key) $x = $key < $x->key ? $x->left : $x->right;
+        return $x;
+    }
+}''',
+      'typescript': r'''class Node {
+  key: number; red: boolean = true; left: Node | null = null; right: Node | null = null; parent: Node | null = null;
+  constructor(key: number) { this.key = key; }
+}
+class RBTree {
+  private root: Node | null = null;
+  private rotLeft(x: Node): void {
+    const y = x.right!; x.right = y.left; if (y.left) y.left.parent = x;
+    y.parent = x.parent;
+    if (!x.parent) this.root = y; else if (x === x.parent.left) x.parent.left = y; else x.parent.right = y;
+    y.left = x; x.parent = y;
+  }
+  private rotRight(x: Node): void {
+    const y = x.left!; x.left = y.right; if (y.right) y.right.parent = x;
+    y.parent = x.parent;
+    if (!x.parent) this.root = y; else if (x === x.parent.right) x.parent.right = y; else x.parent.left = y;
+    y.right = x; x.parent = y;
+  }
+  private fix(z: Node): void {
+    while (z.parent && z.parent.red) {
+      const p = z.parent, g = p.parent!;
+      if (p === g.left) {
+        const u = g.right;
+        if (u && u.red) { p.red = u.red = false; g.red = true; z = g; }
+        else { if (z === p.right) { z = p; this.rotLeft(z); } z.parent!.red = false; z.parent!.parent!.red = true; this.rotRight(z.parent!.parent!); }
+      } else {
+        const u = g.left;
+        if (u && u.red) { p.red = u.red = false; g.red = true; z = g; }
+        else { if (z === p.left) { z = p; this.rotRight(z); } z.parent!.red = false; z.parent!.parent!.red = true; this.rotLeft(z.parent!.parent!); }
+      }
+    }
+    this.root!.red = false;
+  }
+  insert(key: number): void {
+    const z = new Node(key); let y: Node | null = null; let x = this.root;
+    while (x) { y = x; x = key < x.key ? x.left : x.right; }
+    z.parent = y;
+    if (!y) this.root = z; else if (key < y.key) y.left = z; else y.right = z;
+    this.fix(z);
+  }
+  find(key: number): Node | null {
+    let x = this.root;
+    while (x && x.key !== key) x = key < x.key ? x.left : x.right;
+    return x;
+  }
+}''',
+      'ruby': r'''class Node
+  attr_accessor :key, :red, :left, :right, :parent
+  def initialize(key)
+    @key = key
+    @red = true
+    @left = @right = @parent = nil
+  end
+end
+
+class RBTree
+  def initialize
+    @root = nil
+  end
+
+  def rot_left(x)
+    y = x.right
+    x.right = y.left
+    y.left.parent = x if y.left
+    y.parent = x.parent
+    if x.parent.nil? then @root = y
+    elsif x == x.parent.left then x.parent.left = y
+    else x.parent.right = y end
+    y.left = x
+    x.parent = y
+  end
+
+  def rot_right(x)
+    y = x.left
+    x.left = y.right
+    y.right.parent = x if y.right
+    y.parent = x.parent
+    if x.parent.nil? then @root = y
+    elsif x == x.parent.right then x.parent.right = y
+    else x.parent.left = y end
+    y.right = x
+    x.parent = y
+  end
+
+  def fix(z)
+    while z.parent && z.parent.red
+      p, g = z.parent, z.parent.parent
+      if p == g.left
+        u = g.right
+        if u && u.red
+          p.red = u.red = false
+          g.red = true
+          z = g
+        else
+          if z == p.right
+            z = p
+            rot_left(z)
+          end
+          z.parent.red = false
+          z.parent.parent.red = true
+          rot_right(z.parent.parent)
+        end
+      else
+        u = g.left
+        if u && u.red
+          p.red = u.red = false
+          g.red = true
+          z = g
+        else
+          if z == p.left
+            z = p
+            rot_right(z)
+          end
+          z.parent.red = false
+          z.parent.parent.red = true
+          rot_left(z.parent.parent)
+        end
+      end
+    end
+    @root.red = false
+  end
+
+  def insert(key)
+    z = Node.new(key)
+    y = x = @root
+    while x
+      y = x
+      x = key < x.key ? x.left : x.right
+    end
+    z.parent = y
+    if y.nil? then @root = z
+    elsif key < y.key then y.left = z
+    else y.right = z end
+    fix(z)
+  end
+
+  def find(key)
+    x = @root
+    while x && x.key != key
+      x = key < x.key ? x.left : x.right
+    end
+    x
+  end
+end''',
+      'rust': r'''struct Node {
+    key: i32,
+    red: bool,
+    left: Option<Box<Node>>,
+    right: Option<Box<Node>>,
+    parent: *mut Node,
+}
+
+struct RBTree {
+    root: *mut Node,
+}
+
+impl RBTree {
+    fn new() -> Self { RBTree { root: std::ptr::null_mut() } }
+
+    unsafe fn rot_left(&mut self, x: *mut Node) {
+        let y = (*x).right.take().unwrap();
+        let y_ptr = Box::into_raw(y);
+        (*x).right = (*y_ptr).left.take();
+        if let Some(ref mut l) = (*x).right { l.parent = x; }
+        (*y_ptr).parent = (*x).parent;
+        if (*x).parent.is_null() { self.root = y_ptr; }
+        else if x == (*(*x).parent).left.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut()) { (*(*x).parent).left = Some(Box::from_raw(y_ptr)); }
+        else { (*(*x).parent).right = Some(Box::from_raw(y_ptr)); }
+        (*y_ptr).left = Some(Box::from_raw(x));
+        (*x).parent = y_ptr;
+    }
+
+    unsafe fn rot_right(&mut self, x: *mut Node) {
+        let y = (*x).left.take().unwrap();
+        let y_ptr = Box::into_raw(y);
+        (*x).left = (*y_ptr).right.take();
+        if let Some(ref mut r) = (*x).left { r.parent = x; }
+        (*y_ptr).parent = (*x).parent;
+        if (*x).parent.is_null() { self.root = y_ptr; }
+        else if x == (*(*x).parent).right.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut()) { (*(*x).parent).right = Some(Box::from_raw(y_ptr)); }
+        else { (*(*x).parent).left = Some(Box::from_raw(y_ptr)); }
+        (*y_ptr).right = Some(Box::from_raw(x));
+        (*x).parent = y_ptr;
+    }
+
+    unsafe fn fix(&mut self, mut z: *mut Node) {
+        while !(*z).parent.is_null() && (*(*z).parent).red {
+            let p = (*z).parent;
+            let g = (*p).parent;
+            if p == (*g).left.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut()) {
+                let u = (*g).right.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut());
+                if !u.is_null() && (*u).red { (*p).red = false; (*u).red = false; (*g).red = true; z = g; }
+                else {
+                    if z == (*p).right.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut()) { z = p; self.rot_left(z); }
+                    (*(*z).parent).red = false;
+                    (*(*(*z).parent).parent).red = true;
+                    self.rot_right((*(*z).parent).parent);
+                }
+            } else {
+                let u = (*g).left.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut());
+                if !u.is_null() && (*u).red { (*p).red = false; (*u).red = false; (*g).red = true; z = g; }
+                else {
+                    if z == (*p).left.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut()) { z = p; self.rot_right(z); }
+                    (*(*z).parent).red = false;
+                    (*(*(*z).parent).parent).red = true;
+                    self.rot_left((*(*z).parent).parent);
+                }
+            }
+        }
+        (*self.root).red = false;
+    }
+
+    unsafe fn insert(&mut self, key: i32) {
+        let mut z = Box::into_raw(Box::new(Node { key, red: true, left: None, right: None, parent: std::ptr::null_mut() }));
+        let mut y: *mut Node = std::ptr::null_mut();
+        let mut x = self.root;
+        while !x.is_null() {
+            y = x;
+            x = if key < (*x).key { (*x).left.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut()) } else { (*x).right.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut()) };
+        }
+        (*z).parent = y;
+        if y.is_null() { self.root = z; }
+        else if key < (*y).key { (*y).left = Some(Box::from_raw(z)); }
+        else { (*y).right = Some(Box::from_raw(z)); }
+        self.fix(z);
+    }
+
+    unsafe fn find(&self, key: i32) -> *mut Node {
+        let mut x = self.root;
+        while !x.is_null() && (*x).key != key {
+            x = if key < (*x).key { (*x).left.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut()) } else { (*x).right.as_deref_mut().map(|n| n as *mut Node).unwrap_or(std::ptr::null_mut()) };
+        }
+        x
+    }
+}''',
+      'kotlin': r'''class Node(val key: Int) { var red = true; var left: Node? = null; var right: Node? = null; var parent: Node? = null }
+class RBTree {
+    private var root: Node? = null
+    private fun rotLeft(x: Node) {
+        val y = x.right!!; x.right = y.left; y.left?.parent = x
+        y.parent = x.parent
+        when { x.parent == null -> root = y; x === x.parent!!.left -> x.parent!!.left = y; else -> x.parent!!.right = y }
+        y.left = x; x.parent = y
+    }
+    private fun rotRight(x: Node) {
+        val y = x.left!!; x.left = y.right; y.right?.parent = x
+        y.parent = x.parent
+        when { x.parent == null -> root = y; x === x.parent!!.right -> x.parent!!.right = y; else -> x.parent!!.left = y }
+        y.right = x; x.parent = y
+    }
+    private fun fix(z0: Node) {
+        var z = z0
+        while (z.parent?.red == true) {
+            val p = z.parent!!; val g = p.parent!!
+            if (p === g.left) {
+                val u = g.right
+                if (u?.red == true) { p.red = false; u.red = false; g.red = true; z = g }
+                else { if (z === p.right) { z = p; rotLeft(z) }; z.parent!!.red = false; z.parent!!.parent!!.red = true; rotRight(z.parent!!.parent!!) }
+            } else {
+                val u = g.left
+                if (u?.red == true) { p.red = false; u.red = false; g.red = true; z = g }
+                else { if (z === p.left) { z = p; rotRight(z) }; z.parent!!.red = false; z.parent!!.parent!!.red = true; rotLeft(z.parent!!.parent!!) }
+            }
+        }
+        root!!.red = false
+    }
+    fun insert(key: Int) {
+        val z = Node(key); var y: Node? = null; var x = root
+        while (x != null) { y = x; x = if (key < x.key) x.left else x.right }
+        z.parent = y
+        if (y == null) root = z else if (key < y.key) y.left = z else y.right = z
+        fix(z)
+    }
+    fun find(key: Int): Node? {
+        var x = root
+        while (x != null && x.key != key) x = if (key < x.key) x.left else x.right
+        return x
+    }
+}''',
+      'swift': r'''class Node {
+    let key: Int
+    var red = true
+    var left: Node? = nil
+    var right: Node? = nil
+    var parent: Node? = nil
+    init(_ key: Int) { self.key = key }
+}
+class RBTree {
+    private var root: Node? = nil
+    private func rotLeft(_ x: Node) {
+        let y = x.right!; x.right = y.left; y.left?.parent = x
+        y.parent = x.parent
+        if x.parent == nil { root = y } else if x === x.parent!.left { x.parent!.left = y } else { x.parent!.right = y }
+        y.left = x; x.parent = y
+    }
+    private func rotRight(_ x: Node) {
+        let y = x.left!; x.left = y.right; y.right?.parent = x
+        y.parent = x.parent
+        if x.parent == nil { root = y } else if x === x.parent!.right { x.parent!.right = y } else { x.parent!.left = y }
+        y.right = x; x.parent = y
+    }
+    private func fix(_ z0: Node) {
+        var z = z0
+        while let p = z.parent, p.red {
+            let g = p.parent!
+            if p === g.left {
+                let u = g.right
+                if let u = u, u.red { p.red = false; u.red = false; g.red = true; z = g }
+                else { if z === p.right { z = p; rotLeft(z) }; z.parent!.red = false; z.parent!.parent!.red = true; rotRight(z.parent!.parent!) }
+            } else {
+                let u = g.left
+                if let u = u, u.red { p.red = false; u.red = false; g.red = true; z = g }
+                else { if z === p.left { z = p; rotRight(z) }; z.parent!.red = false; z.parent!.parent!.red = true; rotLeft(z.parent!.parent!) }
+            }
+        }
+        root!.red = false
+    }
+    func insert(_ key: Int) {
+        let z = Node(key); var y: Node? = nil; var x = root
+        while let cur = x { y = cur; x = key < cur.key ? cur.left : cur.right }
+        z.parent = y
+        if y == nil { root = z } else if key < y!.key { y!.left = z } else { y!.right = z }
+        fix(z)
+    }
+    func find(_ key: Int) -> Node? {
+        var x = root
+        while let cur = x, cur.key != key { x = key < cur.key ? cur.left : cur.right }
+        return x
+    }
+}''',
+    },
+  ),
 ];

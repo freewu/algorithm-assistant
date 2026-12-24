@@ -28,6 +28,7 @@ import 'structures/fenwick_tree_page.dart';
 import 'structures/hash_table_page.dart';
 import 'structures/segment_tree_page.dart';
 import 'structures/skip_list_page.dart';
+import 'structures/red_black_tree_page.dart';
 import 'structures/trie_page.dart';
 import 'structures/union_find_page.dart';
 import 'graph/bipartite_matching_page.dart';
@@ -364,6 +365,17 @@ final List<AlgorithmInfo> kDemos = <AlgorithmInfo>[
     icon: Icons.hub_rounded,
     accent: DemoAccent.violet,
     builder: (_) => const BPlusTreePage(),
+  ),
+  AlgorithmInfo(
+    id: 'red-black-tree',
+    name: '红黑树',
+    english: 'Red-Black Tree',
+    tagline: '自平衡二叉搜索树，重着色与旋转保持黑高',
+    description: '展示红黑树插入与查找：新节点染红后沿父链向上重着色，必要时左旋 / 右旋，始终满足根黑、红节点无红孩子与黑高相同。',
+    category: DemoCategory.structure,
+    icon: Icons.park_rounded,
+    accent: DemoAccent.error,
+    builder: (_) => const RedBlackTreePage(),
   ),
   // 递归与回溯
   AlgorithmInfo(

@@ -9,6 +9,7 @@ import 'package:algorithm_assistant/ui/demos/demo_catalog.dart';
 import 'package:algorithm_assistant/ui/demos/structures/b_plus_tree_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/b_tree_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/bst_page.dart';
+import 'package:algorithm_assistant/ui/demos/structures/red_black_tree_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/trie_page.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
 import 'package:algorithm_assistant/ui/templates/template_models.dart';
@@ -500,6 +501,16 @@ void main() {
     expect(searchRect.top, closeTo(selectRect.top, 0.01));
     expect(searchRect.bottom, closeTo(selectRect.bottom, 0.01));
     expect(searchRect.height, closeTo(44, 0.01));
+    expect(
+      find.ancestor(
+        of: find.byIcon(Icons.expand_more_rounded),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is SizedBox && widget.width == 18 && widget.height == 44,
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
 
     await tester.drag(find.byType(ListView), const Offset(0, -300));
@@ -813,6 +824,51 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('范围起点不能大于终点'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('红黑树支持插入、重着色、旋转与查找', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    AppColors.apply(kDarkPalette);
+
+    await tester.pumpWidget(const MaterialApp(home: RedBlackTreePage()));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('初始红黑树由键 30, 20, 40, 10, 25, 35, 50'),
+      findsOneWidget,
+    );
+    final field = find.byType(TextField).first;
+    final insert = find.widgetWithText(FilledButton, '插入');
+    final search = find.widgetWithText(OutlinedButton, '查找');
+
+    await tester.enterText(field, '45');
+    await tester.tap(insert);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('插入 45 完成：发生 0 次旋转、3 次重着色'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Stack), matching: find.text('45')),
+      findsOneWidget,
+    );
+
+    await tester.enterText(field, '48');
+    await tester.tap(insert);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('插入 48 完成：发生 2 次旋转、2 次重着色'), findsOneWidget);
+
+    await tester.enterText(field, '48');
+    await tester.tap(search);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('在节点 48 中找到目标 48。'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

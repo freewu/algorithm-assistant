@@ -46,10 +46,17 @@ class CategoryFilterSelect extends StatelessWidget {
       menuMaxHeight: 480,
       borderRadius: BorderRadius.circular(12),
       dropdownColor: AppColors.surfaceHigher,
-      icon: Icon(
-        Icons.expand_more_rounded,
-        size: 18,
-        color: AppColors.textSecondary,
+      // 让后缀图标撑满筛选栏高度，使输入框与下拉框的描边上下边齐平。
+      icon: SizedBox(
+        width: 18,
+        height: 44,
+        child: Center(
+          child: Icon(
+            Icons.expand_more_rounded,
+            size: 18,
+            color: AppColors.textSecondary,
+          ),
+        ),
       ),
       style: _textStyle,
       decoration: const InputDecoration(

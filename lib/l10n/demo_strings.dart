@@ -8463,6 +8463,99 @@ const Map<String, DemoTranslation> kDemoExact = <String, DemoTranslation>{
         es: "Un árbol B+ es una variante del árbol B: todas las claves residen en las hojas, los nodos internos conservan solo claves separadoras para navegar y todas las hojas están en el mismo nivel enlazadas en una lista ordenada mediante punteros next. La búsqueda, la inserción y la consulta puntual son O(log n), mientras que una consulta por rango localiza la hoja inicial y recorre las hojas enlazadas, con un coste O(log n) más un término proporcional al número de resultados k, es decir, O(log n + k).",
         zhHant: "B+ 樹是 B 樹的變體：所有鍵都存放在葉子節點，內部節點只保留分隔鍵用於導航，所有葉子位於同一層並透過 next 指標連成有序鏈結串列。因此查找、插入和單點查詢是 O(log n)，範圍查詢只需定位起始葉子後順著鏈結串列掃描，額外代價與結果數量 k 成正比，即 O(log n + k)。",
       ),
+  "  node = bstInsert(value)        // 新节点染红": DemoTranslation(
+    en: "  node = bstInsert(value)        // color the new node red",
+    ja: "  node = bstInsert(value)        // 新しいノードを赤に染める",
+    es: "  node = bstInsert(value)        // colorear el nuevo nodo de rojo",
+    zhHant: "  node = bstInsert(value)        // 新節點染紅",
+  ),
+  "    uncle = grand 的另一侧子节点": DemoTranslation(
+    en: "    uncle = the other child of grand",
+    ja: "    uncle = grand のもう一方の子ノード",
+    es: "    uncle = el otro hijo de grand",
+    zhHant: "    uncle = grand 的另一側子節點",
+  ),
+  "    if node 是 parent 的右孩子: node = parent; rotateLeft(node)": DemoTranslation(
+    en: "    if node is the right child of parent: node = parent; rotateLeft(node)",
+    ja: "    if node が parent の右の子: node = parent; rotateLeft(node)",
+    es: "    if node es el hijo derecho de parent: node = parent; rotateLeft(node)",
+    zhHant: "    if node 是 parent 的右孩子: node = parent; rotateLeft(node)",
+  ),
+  "    else (对称情况):": DemoTranslation(
+    en: "    else (symmetric case):",
+    ja: "    else（対称の場合）:",
+    es: "    else (caso simétrico):",
+    zhHant: "    else（對稱情況）:",
+  ),
+  "      若 node 是 parent 的左孩子: node = parent; rotateRight(node)":
+      DemoTranslation(
+        en: "      if node is the left child of parent: node = parent; rotateRight(node)",
+        ja: "      if node が parent の左の子: node = parent; rotateRight(node)",
+        es: "      if node es el hijo izquierdo de parent: node = parent; rotateRight(node)",
+        zhHant: "      若 node 是 parent 的左孩子: node = parent; rotateRight(node)",
+      ),
+  "插入（含修复）": DemoTranslation(
+    en: "Insertion (with fix-up)",
+    ja: "挿入（修復を含む）",
+    es: "Inserción (con reparación)",
+    zhHant: "插入（含修復）",
+  ),
+  "删除（含修复）": DemoTranslation(
+    en: "Deletion (with fix-up)",
+    ja: "削除（修復を含む）",
+    es: "Eliminación (con reparación)",
+    zhHant: "刪除（含修復）",
+  ),
+  "红黑树是一棵近似平衡的二叉搜索树：每个节点非红即黑，根节点与空叶子为黑色，红节点不能有红孩子，且从任一节点到其所有空叶子的黑节点数量相同。插入后通过重着色与至多两次旋转在 O(log n) 内恢复性质，树高始终不超过 2 log(n+1)。":
+      DemoTranslation(
+        en: "A red-black tree is an approximately balanced binary search tree: every node is either red or black, the root and null leaves are black, a red node cannot have red children, and every path from any node to its null leaves contains the same number of black nodes. After insertion, recoloring and at most two rotations restore the properties in O(log n), and the tree height never exceeds 2 log(n+1).",
+        ja: "赤黒木はほぼ平衡な二分探索木です。各ノードは赤か黒のいずれかで、根と空の葉は黒、赤ノードは赤い子を持てず、任意のノードからそのすべての空の葉までの黒ノード数は同じです。挿入後は再着色と最大 2 回の回転で O(log n) 以内に性質を回復し、木の高さは常に 2 log(n+1) を超えません。",
+        es: "Un árbol rojo-negro es un árbol binario de búsqueda aproximadamente equilibrado: cada nodo es rojo o negro, la raíz y las hojas nulas son negras, un nodo rojo no puede tener hijos rojos y toda ruta desde cualquier nodo hasta sus hojas nulas contiene el mismo número de nodos negros. Tras la inserción, el recoloreado y como máximo dos rotaciones restauran las propiedades en O(log n), y la altura del árbol nunca supera 2 log(n+1).",
+        zhHant: "紅黑樹是一棵近似平衡的二元搜尋樹：每個節點非紅即黑，根節點與空葉子為黑色，紅節點不能有紅孩子，且從任一節點到其所有空葉子的黑節點數量相同。插入後透過重著色與至多兩次旋轉在 O(log n) 內恢復性質，樹高始終不超過 2 log(n+1)。",
+      ),
+  "红黑树": DemoTranslation(
+    en: "Red-Black Tree",
+    ja: "赤黒木",
+    es: "Árbol rojo-negro",
+    zhHant: "紅黑樹",
+  ),
+  "最多 15 个节点": DemoTranslation(
+    en: "Up to 15 nodes",
+    ja: "最大 15 ノード",
+    es: "Hasta 15 nodos",
+    zhHant: "最多 15 個節點",
+  ),
+  "红节点": DemoTranslation(
+    en: "Red node",
+    ja: "赤ノード",
+    es: "Nodo rojo",
+    zhHant: "紅節點",
+  ),
+  "黑节点": DemoTranslation(
+    en: "Black node",
+    ja: "黒ノード",
+    es: "Nodo negro",
+    zhHant: "黑節點",
+  ),
+  "当前操作节点": DemoTranslation(
+    en: "Current operation node",
+    ja: "現在の操作ノード",
+    es: "Nodo de operación actual",
+    zhHant: "目前操作節點",
+  ),
+  "重着色次数": DemoTranslation(
+    en: "Recoloring count",
+    ja: "再着色回数",
+    es: "Número de recoloreados",
+    zhHant: "重著色次數",
+  ),
+  "红黑树通过节点颜色约束维持近似平衡：根节点为黑色，红节点的两个孩子都是黑色，从任一节点到空叶子的每条路径黑节点数量相同。插入新键时先按二叉搜索树插入并染红，再从下向上通过重着色与左旋 / 右旋修复，保证查找、插入、删除都稳定在 O(log n)。":
+      DemoTranslation(
+        en: "A red-black tree maintains approximate balance through node color constraints: the root is black, both children of a red node are black, and every path from any node to a null leaf has the same number of black nodes. When inserting a new key, first insert it as in a binary search tree and color it red, then fix upward using recoloring and left/right rotations, ensuring search, insertion, and deletion all stay at O(log n).",
+        ja: "赤黒木はノードの色の制約によってほぼ平衡を維持します。根は黒、赤ノードの 2 つの子はどちらも黒で、任意のノードから空の葉までのどの経路でも黒ノード数は同じです。新しいキーを挿入するときは、まず二分探索木として挿入して赤に染め、次に下から上へ再着色と左回転／右回転で修復し、探索・挿入・削除をすべて O(log n) に安定させます。",
+        es: "Un árbol rojo-negro mantiene un equilibrio aproximado mediante restricciones de color en los nodos: la raíz es negra, los dos hijos de un nodo rojo son negros y toda ruta desde cualquier nodo hasta una hoja nula tiene el mismo número de nodos negros. Al insertar una nueva clave, primero se inserta como en un árbol binario de búsqueda y se colorea de rojo; después se repara de abajo hacia arriba mediante recoloreado y rotaciones a izquierda/derecha, garantizando que búsqueda, inserción y eliminación se mantengan en O(log n).",
+        zhHant: "紅黑樹透過節點顏色約束維持近似平衡：根節點為黑色，紅節點的兩個孩子都是黑色，從任一節點到空葉子的每條路徑黑節點數量相同。插入新鍵時先按二元搜尋樹插入並染紅，再從下向上透過重著色與左旋／右旋修復，保證查找、插入、刪除都穩定在 O(log n)。",
+      ),
 };
 
 const Map<String, DemoTranslation> kDemoTemplates = <String, DemoTranslation>{
@@ -11861,5 +11954,101 @@ const Map<String, DemoTranslation> kDemoTemplates = <String, DemoTranslation>{
     ja: "範囲検索 [⟦0⟧, ⟦1⟧] 完了：⟦2⟧ 個のキーが見つかりました：⟦3⟧。",
     es: "Consulta por rango [⟦0⟧, ⟦1⟧] completada: se encontraron ⟦2⟧ claves: ⟦3⟧.",
     zhHant: "範圍查詢 [⟦0⟧, ⟦1⟧] 完成：共找到 ⟦2⟧ 個鍵：⟦3⟧。",
+  ),
+  "初始红黑树由键 ⟦0⟧ 依次插入构造：根节点为黑色，红节点的两个孩子都是黑色，任意路径上的黑节点数量相同。": DemoTranslation(
+    en: "The initial red-black tree is built by inserting keys ⟦0⟧ in order: the root is black, both children of a red node are black, and every path has the same number of black nodes.",
+    ja: "初期の赤黒木はキー ⟦0⟧ を順に挿入して構築します。根は黒、赤ノードの 2 つの子はどちらも黒で、どの経路でも黒ノード数は同じです。",
+    es: "El árbol rojo-negro inicial se construye insertando las claves ⟦0⟧ en orden: la raíz es negra, los dos hijos de un nodo rojo son negros y toda ruta tiene el mismo número de nodos negros.",
+    zhHant: "初始紅黑樹由鍵 ⟦0⟧ 依次插入構造：根節點為黑色，紅節點的兩個孩子都是黑色，任意路徑上的黑節點數量相同。",
+  ),
+  "树为空，把 ⟦0⟧ 作为根节点并染黑。": DemoTranslation(
+    en: "The tree is empty; insert ⟦0⟧ as the root and color it black.",
+    ja: "木は空です。⟦0⟧ を根として挿入し、黒に染めます。",
+    es: "El árbol está vacío; inserta ⟦0⟧ como raíz y coloréalo de negro.",
+    zhHant: "樹為空，把 ⟦0⟧ 作為根節點並染黑。",
+  ),
+  "节点 ⟦0⟧ 已存在键 ⟦1⟧，红黑树不保存重复键。": DemoTranslation(
+    en: "Node ⟦0⟧ already has key ⟦1⟧; a red-black tree does not store duplicate keys.",
+    ja: "ノード ⟦0⟧ にはすでにキー ⟦1⟧ があります。赤黒木は重複キーを保存しません。",
+    es: "El nodo ⟦0⟧ ya tiene la clave ⟦1⟧; un árbol rojo-negro no almacena claves duplicadas.",
+    zhHant: "節點 ⟦0⟧ 已存在鍵 ⟦1⟧，紅黑樹不保存重複鍵。",
+  ),
+  "比较 ⟦0⟧ 与节点 ⟦1⟧：更小，进入左子树。": DemoTranslation(
+    en: "Compare ⟦0⟧ with node ⟦1⟧: smaller, go to the left subtree.",
+    ja: "⟦0⟧ とノード ⟦1⟧ を比較：より小さいので左部分木へ進みます。",
+    es: "Compara ⟦0⟧ con el nodo ⟦1⟧: es menor, ve al subárbol izquierdo.",
+    zhHant: "比較 ⟦0⟧ 與節點 ⟦1⟧：更小，進入左子樹。",
+  ),
+  "比较 ⟦0⟧ 与节点 ⟦1⟧：更大，进入右子树。": DemoTranslation(
+    en: "Compare ⟦0⟧ with node ⟦1⟧: larger, go to the right subtree.",
+    ja: "⟦0⟧ とノード ⟦1⟧ を比較：より大きいので右部分木へ進みます。",
+    es: "Compara ⟦0⟧ con el nodo ⟦1⟧: es mayor, ve al subárbol derecho.",
+    zhHant: "比較 ⟦0⟧ 與節點 ⟦1⟧：更大，進入右子樹。",
+  ),
+  "把 ⟦0⟧ 作为红色新节点插入到 ⟦1⟧ 的左侧，开始检查红黑性质。": DemoTranslation(
+    en: "Insert ⟦0⟧ as a new red node to the left of ⟦1⟧ and start checking the red-black properties.",
+    ja: "⟦0⟧ を新しい赤ノードとして ⟦1⟧ の左側に挿入し、赤黒木の性質の確認を開始します。",
+    es: "Inserta ⟦0⟧ como nuevo nodo rojo a la izquierda de ⟦1⟧ y comienza a comprobar las propiedades rojo-negro.",
+    zhHant: "把 ⟦0⟧ 作為紅色新節點插入到 ⟦1⟧ 的左側，開始檢查紅黑性質。",
+  ),
+  "把 ⟦0⟧ 作为红色新节点插入到 ⟦1⟧ 的右侧，开始检查红黑性质。": DemoTranslation(
+    en: "Insert ⟦0⟧ as a new red node to the right of ⟦1⟧ and start checking the red-black properties.",
+    ja: "⟦0⟧ を新しい赤ノードとして ⟦1⟧ の右側に挿入し、赤黒木の性質の確認を開始します。",
+    es: "Inserta ⟦0⟧ como nuevo nodo rojo a la derecha de ⟦1⟧ y comienza a comprobar las propiedades rojo-negro.",
+    zhHant: "把 ⟦0⟧ 作為紅色新節點插入到 ⟦1⟧ 的右側，開始檢查紅黑性質。",
+  ),
+  "父节点 ⟦0⟧ 与叔节点 ⟦1⟧ 都是红色：将它们染黑、祖父节点 ⟦2⟧ 染红，从祖父节点继续向上检查。": DemoTranslation(
+    en: "Parent ⟦0⟧ and uncle ⟦1⟧ are both red: color them black and grandparent ⟦2⟧ red, then continue checking upward from the grandparent.",
+    ja: "親ノード ⟦0⟧ と叔父ノード ⟦1⟧ はどちらも赤です。それらを黒、祖父ノード ⟦2⟧ を赤に染め、祖父ノードから上へ確認を続けます。",
+    es: "El padre ⟦0⟧ y el tío ⟦1⟧ son ambos rojos: coloréalos de negro y al abuelo ⟦2⟧ de rojo, y continúa comprobando hacia arriba desde el abuelo.",
+    zhHant: "父節點 ⟦0⟧ 與叔節點 ⟦1⟧ 都是紅色：將它們染黑、祖父節點 ⟦2⟧ 染紅，從祖父節點繼續向上檢查。",
+  ),
+  "新节点 ⟦0⟧ 是父节点 ⟦1⟧ 的右孩子：先对 ⟦1⟧ 左旋，转化为 LL 情形。": DemoTranslation(
+    en: "New node ⟦0⟧ is the right child of parent ⟦1⟧: first rotateLeft ⟦1⟧ to convert to the LL case.",
+    ja: "新しいノード ⟦0⟧ は親ノード ⟦1⟧ の右の子です。まず ⟦1⟧ を左回転して LL の場合に変換します。",
+    es: "El nuevo nodo ⟦0⟧ es el hijo derecho del padre ⟦1⟧: primero aplica rotateLeft a ⟦1⟧ para convertirlo en el caso LL.",
+    zhHant: "新節點 ⟦0⟧ 是父節點 ⟦1⟧ 的右孩子：先對 ⟦1⟧ 左旋，轉化為 LL 情形。",
+  ),
+  "父节点 ⟦0⟧ 染黑、祖父节点 ⟦1⟧ 染红，并对 ⟦1⟧ 右旋，局部恢复红黑性质。": DemoTranslation(
+    en: "Color parent ⟦0⟧ black and grandparent ⟦1⟧ red, and rotateRight ⟦1⟧ to restore the red-black properties locally.",
+    ja: "親ノード ⟦0⟧ を黒、祖父ノード ⟦1⟧ を赤に染め、⟦1⟧ を右回転して局所的に赤黒木の性質を回復します。",
+    es: "Colorea el padre ⟦0⟧ de negro y el abuelo ⟦1⟧ de rojo, y aplica rotateRight a ⟦1⟧ para restaurar localmente las propiedades rojo-negro.",
+    zhHant: "父節點 ⟦0⟧ 染黑、祖父節點 ⟦1⟧ 染紅，並對 ⟦1⟧ 右旋，局部恢復紅黑性質。",
+  ),
+  "新节点 ⟦0⟧ 是父节点 ⟦1⟧ 的左孩子：先对 ⟦1⟧ 右旋，转化为 RR 情形。": DemoTranslation(
+    en: "New node ⟦0⟧ is the left child of parent ⟦1⟧: first rotateRight ⟦1⟧ to convert to the RR case.",
+    ja: "新しいノード ⟦0⟧ は親ノード ⟦1⟧ の左の子です。まず ⟦1⟧ を右回転して RR の場合に変換します。",
+    es: "El nuevo nodo ⟦0⟧ es el hijo izquierdo del padre ⟦1⟧: primero aplica rotateRight a ⟦1⟧ para convertirlo en el caso RR.",
+    zhHant: "新節點 ⟦0⟧ 是父節點 ⟦1⟧ 的左孩子：先對 ⟦1⟧ 右旋，轉化為 RR 情形。",
+  ),
+  "父节点 ⟦0⟧ 染黑、祖父节点 ⟦1⟧ 染红，并对 ⟦1⟧ 左旋，局部恢复红黑性质。": DemoTranslation(
+    en: "Color parent ⟦0⟧ black and grandparent ⟦1⟧ red, and rotateLeft ⟦1⟧ to restore the red-black properties locally.",
+    ja: "親ノード ⟦0⟧ を黒、祖父ノード ⟦1⟧ を赤に染め、⟦1⟧ を左回転して局所的に赤黒木の性質を回復します。",
+    es: "Colorea el padre ⟦0⟧ de negro y el abuelo ⟦1⟧ de rojo, y aplica rotateLeft a ⟦1⟧ para restaurar localmente las propiedades rojo-negro.",
+    zhHant: "父節點 ⟦0⟧ 染黑、祖父節點 ⟦1⟧ 染紅，並對 ⟦1⟧ 左旋，局部恢復紅黑性質。",
+  ),
+  "插入 ⟦0⟧ 完成：无需旋转或重着色，红黑性质已满足。": DemoTranslation(
+    en: "Insertion of ⟦0⟧ complete: no rotations or recolorings needed; the red-black properties are already satisfied.",
+    ja: "⟦0⟧ の挿入が完了しました。回転も再着色も不要で、赤黒木の性質はすでに満たされています。",
+    es: "Inserción de ⟦0⟧ completada: no se necesitan rotaciones ni recoloreados; las propiedades rojo-negro ya se cumplen.",
+    zhHant: "插入 ⟦0⟧ 完成：無需旋轉或重著色，紅黑性質已滿足。",
+  ),
+  "插入 ⟦0⟧ 完成：发生 ⟦1⟧ 次旋转、⟦2⟧ 次重着色，根节点保持黑色，红黑性质已恢复。": DemoTranslation(
+    en: "Insertion of ⟦0⟧ complete: ⟦1⟧ rotations and ⟦2⟧ recolorings occurred; the root remains black and the red-black properties are restored.",
+    ja: "⟦0⟧ の挿入が完了しました。⟦1⟧ 回の回転と ⟦2⟧ 回の再着色が行われ、根は黒のままで赤黒木の性質が回復しました。",
+    es: "Inserción de ⟦0⟧ completada: se realizaron ⟦1⟧ rotaciones y ⟦2⟧ recoloreados; la raíz sigue siendo negra y las propiedades rojo-negro se han restaurado.",
+    zhHant: "插入 ⟦0⟧ 完成：發生 ⟦1⟧ 次旋轉、⟦2⟧ 次重著色，根節點保持黑色，紅黑性質已恢復。",
+  ),
+  "树为空，不存在目标 ⟦0⟧。": DemoTranslation(
+    en: "The tree is empty; target ⟦0⟧ does not exist.",
+    ja: "木は空です。対象 ⟦0⟧ は存在しません。",
+    es: "El árbol está vacío; el objetivo ⟦0⟧ no existe.",
+    zhHant: "樹為空，不存在目標 ⟦0⟧。",
+  ),
+  "查找路径结束，树中不存在 ⟦0⟧。": DemoTranslation(
+    en: "Search path ended; ⟦0⟧ does not exist in the tree.",
+    ja: "探索経路が終了しました。木に ⟦0⟧ は存在しません。",
+    es: "La ruta de búsqueda ha terminado; ⟦0⟧ no existe en el árbol.",
+    zhHant: "查找路徑結束，樹中不存在 ⟦0⟧。",
   ),
 };

@@ -657,6 +657,10 @@ const Map<String, String> _enContent = <String, String>{
   'demo.tagline.b-plus-tree':
       'Internal separator keys with linked leaf range queries',
   'demo.description.b-plus-tree': 'Visualize insertion, search and range queries in an order-4 B+ tree: all keys live in leaves on one level, internal nodes hold separator keys, and leaves are linked in order.',
+  'demo.name.red-black-tree': 'Red-Black Tree',
+  'demo.tagline.red-black-tree':
+      'Self-balancing BST kept balanced by recoloring and rotations',
+  'demo.description.red-black-tree': 'Visualize insertion and search in a red-black tree: each new node starts red, then recoloring and left/right rotations restore a black root, no red-red parent-child pair, and equal black height on every path.',
   'demo.name.bitmask': 'Bitmask',
   'demo.tagline.bitmask': 'Bit operations, lowbit and popcount',
   'demo.description.bitmask': 'Represent sets or states with bits of an integer: setting, clearing, flipping, lowbit and counting set bits.',
@@ -1195,6 +1199,9 @@ const Map<String, String> _jaContent = <String, String>{
   'demo.name.b-plus-tree': 'B+ 木',
   'demo.tagline.b-plus-tree': '内部ノードは区切りキーのみ、葉リンクで範囲検索',
   'demo.description.b-plus-tree': '次数 4 の B+ 木の挿入・検索・範囲検索を可視化します。すべてのキーは同じ階層の葉にあり、内部ノードは案内用の区切りキーのみを保持し、葉は next ポインタで順につながれます。',
+  'demo.name.red-black-tree': '赤黒木',
+  'demo.tagline.red-black-tree': '再着色と回転で黒高を保つ自己平衡二分探索木',
+  'demo.description.red-black-tree': '赤黒木の挿入と検索を可視化します。新しいノードは赤で挿入され、親をたどって再着色し、必要に応じて左回転・右回転を行うことで、根が黒・赤ノードの子は黒・すべての経路の黒高が同じという性質を保ちます。',
   'demo.name.bitmask': 'ビットマスク',
   'demo.tagline.bitmask': 'ビット演算・lowbit・popcount',
   'demo.description.bitmask':
@@ -1752,6 +1759,10 @@ const Map<String, String> _esContent = <String, String>{
   'demo.tagline.b-plus-tree':
       'Claves separadoras internas y hojas enlazadas para rangos',
   'demo.description.b-plus-tree': 'Visualiza inserción, búsqueda y consultas por rango en un árbol B+ de orden 4: todas las claves están en las hojas de un mismo nivel, los nodos internos solo guardan separadores y las hojas se enlazan en orden con punteros next.',
+  'demo.name.red-black-tree': 'Árbol rojo-negro',
+  'demo.tagline.red-black-tree':
+      'Árbol binario autoequilibrado con recoloreo y rotaciones',
+  'demo.description.red-black-tree': 'Visualiza la inserción y búsqueda en un árbol rojo-negro: cada nodo nuevo nace rojo y luego el recoloreo y las rotaciones izquierda/derecha restauran la raíz negra, la ausencia de padre-hijo rojos y la misma altura negra en todos los caminos.',
   'demo.name.bitmask': 'Máscara de bits',
   'demo.tagline.bitmask': 'Operaciones bit a bit, lowbit y popcount',
   'demo.description.bitmask': 'Representa conjuntos o estados con bits de un entero: activar, limpiar, invertir, lowbit y contar unos.',
