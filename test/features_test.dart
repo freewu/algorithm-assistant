@@ -18,6 +18,7 @@ import 'package:algorithm_assistant/ui/leetcode/leetcode_type.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
 import 'package:algorithm_assistant/ui/templates/template_models.dart';
 import 'package:algorithm_assistant/ui/templates/templates_page.dart';
+import 'package:algorithm_assistant/ui/widgets/code_comments.dart';
 import 'package:algorithm_assistant/ui/widgets/ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -175,11 +176,16 @@ void main() {
     expect(find.byType(HighlightedCode), findsOneWidget);
     expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
     expect(find.text(S.templatesCopy), findsOneWidget);
+    final goCode = tester
+        .widget<HighlightedCode>(find.byType(HighlightedCode))
+        .code;
+    expect(goCode, startsWith('// 核心思路：'));
+    expect(goCode, contains('相邻比较与交换'));
+    expect(goCode, contains('package main'));
     final lineNumbersFinder = find.byKey(const ValueKey('code-line-numbers'));
     expect(lineNumbersFinder, findsOneWidget);
-    final bubble = kCodeTemplates.firstWhere((t) => t.id == 'bubble-sort');
     final lineNumbersText = tester.widget<Text>(lineNumbersFinder).data!;
-    expect(lineNumbersText.split('\n').length, bubble.lineCountFor('go'));
+    expect(lineNumbersText.split('\n').length, goCode.split('\n').length);
     expect(lineNumbersText, startsWith('1\n2\n3'));
 
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
@@ -438,6 +444,77 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     settings.dispose();
+  });
+
+  testWidgets('模板详情非中文界面使用英文核心点注释', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(
+      AlgorithmAssistantApp(
+        settings: settings,
+        initialLanguage: AppLanguage.ja,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.navTemplates));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('template-card-bubble-sort')));
+    await tester.pumpAndSettle();
+    final code = tester
+        .widget<HighlightedCode>(find.byType(HighlightedCode))
+        .code;
+    expect(code, startsWith('// Core idea:'));
+    expect(code, contains('Compare and swap neighbors'));
+    expect(code, contains('package main'));
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  test('代码注释按语言本地化且适配编程语言注释语法', () {
+    String build(String language, AppLanguage uiLanguage, String code) {
+      return localizedCodeWithComments(
+        code: code,
+        programmingLanguage: language,
+        uiLanguage: uiLanguage,
+        commentZh: '核心思路：测试',
+        commentEn: 'Core idea: test',
+      );
+    }
+
+    expect(
+      build('python', AppLanguage.zhHans, 'def f():\n    pass'),
+      '# 核心思路：测试\ndef f():\n    pass',
+    );
+    expect(
+      build('ruby', AppLanguage.zhHant, 'def f\nend'),
+      '# 核心思路：测试\ndef f\nend',
+    );
+    expect(
+      build('rust', AppLanguage.en, 'fn main() {}'),
+      '// Core idea: test\nfn main() {}',
+    );
+    expect(
+      build('typescript', AppLanguage.ja, 'function f() {}'),
+      '// Core idea: test\nfunction f() {}',
+    );
+    expect(
+      build('swift', AppLanguage.es, 'func f() {}'),
+      '// Core idea: test\nfunc f() {}',
+    );
+    expect(
+      build('php', AppLanguage.en, '<?php\nfunction f() {}'),
+      '<?php\n// Core idea: test\nfunction f() {}',
+    );
+    expect(
+      build('go', AppLanguage.en, 'package main'),
+      '// Core idea: test\npackage main',
+    );
   });
 
   testWidgets('模板代码行号可在设置中开关且默认展示', (WidgetTester tester) async {
@@ -1092,6 +1169,7 @@ void main() {
     final goCode = tester
         .widget<HighlightedCode>(find.byType(HighlightedCode))
         .code;
+    expect(goCode, startsWith('// 核心思路：'));
     expect(goCode, contains('func twoSum'));
 
     await tester.tap(languageSelect);
@@ -1132,6 +1210,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('https://leetcode.com/problems/two-sum/'), findsOneWidget);
     expect(find.textContaining('leetcode.cn'), findsNothing);
+    final enCode = tester
+        .widget<HighlightedCode>(find.byType(HighlightedCode))
+        .code;
+    expect(enCode, startsWith('// Core idea:'));
+    expect(enCode, contains('Use a hash map'));
+    expect(enCode, contains('func twoSum'));
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());

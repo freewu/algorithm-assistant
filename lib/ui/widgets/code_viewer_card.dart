@@ -4,6 +4,7 @@ import '../../l10n/app_strings.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
 import '../templates/code_highlighter.dart';
+import 'code_comments.dart';
 import 'ui_kit.dart';
 
 /// 代码展示卡片：顶部左侧语言下拉、右侧复制按钮，下方高亮代码块。
@@ -12,6 +13,8 @@ class CodeViewerCard extends StatelessWidget {
     super.key,
     required this.code,
     required this.language,
+    required this.commentZh,
+    required this.commentEn,
     required this.showLineNumbers,
     required this.languageSelectKey,
     required this.onLanguageChanged,
@@ -19,12 +22,21 @@ class CodeViewerCard extends StatelessWidget {
 
   final String code;
   final String language;
+  final String commentZh;
+  final String commentEn;
   final bool showLineNumbers;
   final Key languageSelectKey;
   final ValueChanged<String> onLanguageChanged;
 
   @override
   Widget build(BuildContext context) {
+    final displayCode = localizedCodeWithComments(
+      code: code,
+      programmingLanguage: language,
+      uiLanguage: appLanguage,
+      commentZh: commentZh,
+      commentEn: commentEn,
+    );
     return PanelCard(
       padding: const EdgeInsets.all(13),
       child: Column(
@@ -78,7 +90,7 @@ class CodeViewerCard extends StatelessWidget {
               const Spacer(),
               FilledButton.icon(
                 onPressed: () {
-                  copyText(context, code, S.templatesCopied);
+                  copyText(context, displayCode, S.templatesCopied);
                 },
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -114,7 +126,7 @@ class CodeViewerCard extends StatelessWidget {
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: HighlightedCode(
-                code: code,
+                code: displayCode,
                 language: language,
                 showLineNumbers: showLineNumbers,
                 style: TextStyle(

@@ -2541,6 +2541,10 @@ abstract final class S {
   static String content(String key, String fallback) =>
       _t.content(key, fallback);
 
+  /// 固定读取英文内容，供非中文界面展示英文代码注释。
+  static String englishContent(String key, String fallback) =>
+      _enContent[key] ?? fallback;
+
   /// 演示详情页文案翻译（精确 + 模板匹配，回退原文）。
   static String demo(String text) => translateDemoText(text, appLanguage);
 }

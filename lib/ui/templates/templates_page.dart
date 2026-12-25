@@ -27,6 +27,22 @@ String _templateSummary(CodeTemplate template) {
   return S.content('template.summary.${template.id}', fallback);
 }
 
+String _templateChineseComment(CodeTemplate template) =>
+    '核心思路：${template.summary}';
+
+String _templateEnglishComment(CodeTemplate template) {
+  final summary = S.englishContent('template.summary.${template.id}', '');
+  if (summary.isNotEmpty) return summary;
+  final demoId = template.demoId;
+  if (demoId != null) {
+    final description = S.englishContent('demo.description.$demoId', '');
+    if (description.isNotEmpty) return description;
+    final tagline = S.englishContent('demo.tagline.$demoId', '');
+    if (tagline.isNotEmpty) return tagline;
+  }
+  return template.english;
+}
+
 /// 「模板」页：算法代码模板列表；点击卡片进入详情查看代码、切换语言与复制。
 class TemplatesPage extends StatefulWidget {
   const TemplatesPage({
@@ -563,6 +579,8 @@ class _TemplateDetailPageState extends State<_TemplateDetailPage> {
               CodeViewerCard(
                 code: code,
                 language: language,
+                commentZh: _templateChineseComment(template),
+                commentEn: 'Core idea: ${_templateEnglishComment(template)}',
                 showLineNumbers: widget.settings.templateShowLineNumbers,
                 languageSelectKey: ValueKey<String>(
                   'template-language-${template.id}-$language',

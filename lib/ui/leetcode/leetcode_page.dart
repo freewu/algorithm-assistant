@@ -720,6 +720,8 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
               CodeViewerCard(
                 code: code,
                 language: language,
+                commentZh: problem.annotationZh,
+                commentEn: problem.annotationEn,
                 showLineNumbers: widget.settings.templateShowLineNumbers,
                 languageSelectKey: ValueKey<String>(
                   'leetcode-language-select-${problem.id}-$language',
