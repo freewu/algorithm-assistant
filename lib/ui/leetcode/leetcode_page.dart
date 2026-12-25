@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_strings.dart';
 import '../../state/app_appearance.dart';
+import '../../services/url_opener.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
 import '../templates/code_highlighter.dart';
@@ -594,15 +594,7 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
   String get _language => _languageOverride ?? widget.settings.templateLanguage;
 
   Future<void> _openLink(String url, String copiedMessage) async {
-    var opened = false;
-    try {
-      opened = await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      opened = false;
-    }
+    final opened = await openExternalUrl(url);
     if (!opened && mounted) {
       await copyText(context, url, copiedMessage);
     }
