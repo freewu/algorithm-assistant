@@ -25,12 +25,13 @@ jobs:
             os: ubuntu-latest
             recipe: build-linux
             artifact: algorithm-assistant-linux
+          # 使用 Intel runner，避开 macOS arm64 托管 runner 的容量排队导致 15 分钟超时取消
           - name: macos
-            os: macos-latest
+            os: macos-26-intel
             recipe: build-macos
             artifact: algorithm-assistant-macos
           - name: ios
-            os: macos-latest
+            os: macos-26-intel
             recipe: build-ios
             artifact: algorithm-assistant-ios
           - name: android
