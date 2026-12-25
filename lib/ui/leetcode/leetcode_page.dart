@@ -5,7 +5,7 @@ import '../../state/app_appearance.dart';
 import '../../services/url_opener.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
-import '../templates/code_highlighter.dart';
+import '../widgets/code_viewer_card.dart';
 import '../widgets/ui_kit.dart';
 import 'leetcode_data.dart';
 import 'leetcode_model.dart';
@@ -470,28 +470,18 @@ class _LeetCodeCard extends StatelessWidget {
         padding: const EdgeInsets.all(13),
         title: '${problem.number}. ${problem.titleFor(appLanguage)}',
         icon: Icons.code_rounded,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              key: ValueKey<String>('leetcode-pin-${problem.id}'),
-              onPressed: onTogglePin,
-              tooltip: pinned ? S.demoUnpin : S.demoPin,
-              padding: const EdgeInsets.all(4),
-              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-              visualDensity: VisualDensity.compact,
-              iconSize: 17,
-              icon: Icon(
-                pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
-                color: pinned ? problem.type.color : AppColors.textSecondary,
-              ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 17,
-              color: AppColors.textSecondary,
-            ),
-          ],
+        trailing: IconButton(
+          key: ValueKey<String>('leetcode-pin-${problem.id}'),
+          onPressed: onTogglePin,
+          tooltip: pinned ? S.demoUnpin : S.demoPin,
+          padding: const EdgeInsets.all(4),
+          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+          visualDensity: VisualDensity.compact,
+          iconSize: 17,
+          icon: Icon(
+            pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+            color: pinned ? problem.type.color : AppColors.textSecondary,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -719,38 +709,6 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
             ),
           ],
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: Center(
-              child: FilledButton.icon(
-                onPressed: () {
-                  copyText(context, code, S.templatesCopied);
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.onPrimary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  minimumSize: const Size(0, 34),
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  textStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                ),
-                icon: const Icon(Icons.copy_rounded, size: 15),
-                label: Text(S.templatesCopy),
-              ),
-            ),
-          ),
-        ],
       ),
       body: SafeArea(
         top: false,
@@ -759,83 +717,18 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PanelCard(
-                icon: Icons.code_rounded,
-                title: S.leetcodeCode,
-                trailing: SizedBox(
-                  width: 108,
-                  height: 32,
-                  child: DropdownButtonFormField<String>(
-                    key: ValueKey<String>(
-                      'leetcode-language-select-${problem.id}-$language',
-                    ),
-                    initialValue: language,
-                    isDense: true,
-                    isExpanded: true,
-                    menuMaxHeight: 360,
-                    borderRadius: BorderRadius.circular(10),
-                    dropdownColor: AppColors.surfaceHigher,
-                    icon: Icon(
-                      Icons.expand_more_rounded,
-                      size: 16,
-                      color: AppColors.textSecondary,
-                    ),
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    decoration: const InputDecoration(
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 0,
-                      ),
-                    ),
-                    items: [
-                      for (final lang in SettingsController.templateLanguages)
-                        DropdownMenuItem<String>(
-                          value: lang,
-                          child: Text(
-                            SettingsController.labelForTemplateLanguage(lang),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: (next) {
-                      if (next == null) return;
-                      setState(() {
-                        _languageOverride = next;
-                      });
-                    },
-                  ),
+              CodeViewerCard(
+                code: code,
+                language: language,
+                showLineNumbers: widget.settings.templateShowLineNumbers,
+                languageSelectKey: ValueKey<String>(
+                  'leetcode-language-select-${problem.id}-$language',
                 ),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.background.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: AppColors.outline.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: HighlightedCode(
-                      code: code,
-                      language: language,
-                      showLineNumbers: widget.settings.templateShowLineNumbers,
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 12,
-                        height: 1.55,
-                        fontFamily: 'monospace',
-                        fontFamilyFallback: const ['Courier New', 'Menlo'],
-                      ),
-                    ),
-                  ),
-                ),
+                onLanguageChanged: (next) {
+                  setState(() {
+                    _languageOverride = next;
+                  });
+                },
               ),
               const SizedBox(height: 14),
               PanelCard(

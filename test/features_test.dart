@@ -173,7 +173,7 @@ void main() {
     await tester.tap(bubbleCard);
     await tester.pumpAndSettle();
     expect(find.byType(HighlightedCode), findsOneWidget);
-    expect(find.byType(SelectField<String>), findsOneWidget);
+    expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
     expect(find.text(S.templatesCopy), findsOneWidget);
     final lineNumbersFinder = find.byKey(const ValueKey('code-line-numbers'));
     expect(lineNumbersFinder, findsOneWidget);
@@ -400,6 +400,10 @@ void main() {
       find.byKey(const ValueKey('template-language-bubble-sort-go')),
       findsOneWidget,
     );
+    expect(find.text(S.templatesLanguage), findsNothing);
+    expect(find.text(S.templatesCopy), findsOneWidget);
+    expect(find.textContaining(S.templatesLines), findsNothing);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
     final goCode = tester
         .widget<HighlightedCode>(find.byType(HighlightedCode))
         .code;
@@ -1051,9 +1055,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('leetcode-card-lc-1')));
     await tester.pumpAndSettle();
-    expect(find.text(S.leetcodeCode), findsOneWidget);
+    expect(find.text(S.leetcodeCode), findsNothing);
     expect(find.text(S.leetcodeAnnotation), findsOneWidget);
     expect(find.text(S.templatesLanguage), findsNothing);
+    expect(find.text(S.templatesCopy), findsOneWidget);
     expect(
       tester.getTopLeft(find.byType(HighlightedCode)).dy,
       lessThan(tester.getTopLeft(find.text(S.leetcodeAnnotation)).dy),
@@ -1073,6 +1078,17 @@ void main() {
     );
     expect(languageSelect, findsOneWidget);
     expect(tester.getSize(languageSelect).width, lessThanOrEqualTo(120));
+    final copyButton = find.widgetWithText(FilledButton, S.templatesCopy);
+    expect(copyButton, findsOneWidget);
+    expect(
+      tester.getTopLeft(languageSelect).dx,
+      lessThan(tester.getTopLeft(copyButton).dx),
+    );
+    expect(
+      tester.getCenter(languageSelect).dy,
+      closeTo(tester.getCenter(copyButton).dy, 2),
+    );
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
     final goCode = tester
         .widget<HighlightedCode>(find.byType(HighlightedCode))
         .code;
