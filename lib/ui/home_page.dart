@@ -128,11 +128,7 @@ class _HomePageState extends State<HomePage> {
             selectedIcon: Icons.code_rounded,
             label: S.navTemplates,
           ),
-          _NavItem(
-            icon: Icons.terminal_rounded,
-            selectedIcon: Icons.terminal_rounded,
-            label: S.navLeetCode,
-          ),
+          _NavItem(iconAsset: 'assets/leetcode.png', label: S.navLeetCode),
           _NavItem(
             icon: Icons.settings_outlined,
             selectedIcon: Icons.settings_rounded,
@@ -193,8 +189,11 @@ class _HomePageState extends State<HomePage> {
                     destinations: [
                       for (final item in items)
                         NavigationDestination(
-                          icon: Icon(item.icon),
-                          selectedIcon: Icon(item.selectedIcon),
+                          icon: item.buildIcon(selected: false, size: 24),
+                          selectedIcon: item.buildIcon(
+                            selected: true,
+                            size: 24,
+                          ),
                           label: item.label,
                           tooltip: item.label,
                         ),
@@ -209,14 +208,39 @@ class _HomePageState extends State<HomePage> {
 
 class _NavItem {
   const _NavItem({
-    required this.icon,
-    required this.selectedIcon,
+    this.icon,
+    this.selectedIcon,
+    this.iconAsset,
     required this.label,
-  });
+  }) : assert(
+         iconAsset != null || (icon != null && selectedIcon != null),
+         '导航项必须提供 iconAsset 或 icon/selectedIcon',
+       );
 
-  final IconData icon;
-  final IconData selectedIcon;
+  final IconData? icon;
+  final IconData? selectedIcon;
+  final String? iconAsset;
   final String label;
+
+  Widget buildIcon({
+    required bool selected,
+    required double size,
+    Color? color,
+  }) {
+    final asset = iconAsset;
+    if (asset != null) {
+      return Opacity(
+        opacity: selected ? 1 : 0.72,
+        child: Image.asset(
+          asset,
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+        ),
+      );
+    }
+    return Icon(selected ? selectedIcon : icon, size: size, color: color);
+  }
 }
 
 class _DemoNavigatorObserver extends NavigatorObserver {
@@ -339,11 +363,7 @@ class _RailButton extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  selected ? item.selectedIcon : item.icon,
-                  size: 22,
-                  color: color,
-                ),
+                item.buildIcon(selected: selected, size: 22, color: color),
                 const SizedBox(height: 4),
                 Text(
                   item.label,

@@ -19,6 +19,15 @@ void main() {
 
     expect(find.text(S.appTitle), findsOneWidget);
     expect(find.text('冒泡排序'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName == 'assets/leetcode.png',
+      ),
+      findsWidgets,
+    );
 
     await tester.tap(find.text(S.navTemplates));
     await tester.pumpAndSettle();
