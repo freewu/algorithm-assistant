@@ -1062,7 +1062,7 @@ void main() {
     expect(find.text(S.leetcodeProblemLink), findsOneWidget);
     expect(
       find.textContaining('https://github.com/freewu/algorithms'),
-      findsOneWidget,
+      findsNothing,
     );
     expect(
       find.byKey(const ValueKey('leetcode-language-lc-1-go')),

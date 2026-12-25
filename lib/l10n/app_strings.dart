@@ -63,8 +63,6 @@ abstract class AppStrings {
   String get leetcodeAllTypes;
   String leetcodeCount(int count);
   String get leetcodeAnnotation;
-  String get leetcodeSource;
-  String get leetcodeSourceCopied;
   String get leetcodeProblemLink;
   String get leetcodeLinkCopied;
 
@@ -205,7 +203,7 @@ class _ZhHans extends AppStrings {
   @override
   String get leetcodeTitle => '力扣 Top 100';
   @override
-  String get leetcodeSubtitle => 'LeetCode Top 100 · 数据来源 freewu/algorithms';
+  String get leetcodeSubtitle => 'LeetCode Top 100';
   @override
   String get leetcodeSearchHint => '搜索题号、标题或关键字';
   @override
@@ -220,10 +218,6 @@ class _ZhHans extends AppStrings {
   String leetcodeCount(int count) => '$count 道题';
   @override
   String get leetcodeAnnotation => '解题注解';
-  @override
-  String get leetcodeSource => '数据来源';
-  @override
-  String get leetcodeSourceCopied => '来源链接已复制';
 
   @override
   String get settingsTitle => '设置';
@@ -424,7 +418,7 @@ class _ZhHant extends AppStrings {
   @override
   String get leetcodeTitle => '力扣 Top 100';
   @override
-  String get leetcodeSubtitle => 'LeetCode Top 100 · 資料來源 freewu/algorithms';
+  String get leetcodeSubtitle => 'LeetCode Top 100';
   @override
   String get leetcodeSearchHint => '搜尋題號、標題或關鍵字';
   @override
@@ -439,10 +433,6 @@ class _ZhHant extends AppStrings {
   String leetcodeCount(int count) => '$count 道題';
   @override
   String get leetcodeAnnotation => '解題註解';
-  @override
-  String get leetcodeSource => '資料來源';
-  @override
-  String get leetcodeSourceCopied => '來源連結已複製';
 
   @override
   String get settingsTitle => '設定';
@@ -1037,7 +1027,7 @@ class _En extends AppStrings {
   @override
   String get leetcodeTitle => 'LeetCode Top 100';
   @override
-  String get leetcodeSubtitle => 'LeetCode Top 100 · Source: freewu/algorithms';
+  String get leetcodeSubtitle => 'LeetCode Top 100';
   @override
   String get leetcodeSearchHint => 'Search problem number or title';
   @override
@@ -1052,10 +1042,6 @@ class _En extends AppStrings {
   String leetcodeCount(int count) => '$count problems';
   @override
   String get leetcodeAnnotation => 'Solution Notes';
-  @override
-  String get leetcodeSource => 'Source';
-  @override
-  String get leetcodeSourceCopied => 'Source link copied';
 
   @override
   String get settingsTitle => 'Settings';
@@ -1639,7 +1625,7 @@ class _Ja extends AppStrings {
   @override
   String get leetcodeTitle => 'LeetCode Top 100';
   @override
-  String get leetcodeSubtitle => 'LeetCode Top 100 · データソース: freewu/algorithms';
+  String get leetcodeSubtitle => 'LeetCode Top 100';
   @override
   String get leetcodeSearchHint => '問題番号・タイトルを検索';
   @override
@@ -1654,10 +1640,6 @@ class _Ja extends AppStrings {
   String leetcodeCount(int count) => '$count 問';
   @override
   String get leetcodeAnnotation => '解説';
-  @override
-  String get leetcodeSource => 'データソース';
-  @override
-  String get leetcodeSourceCopied => 'ソースリンクをコピーしました';
 
   @override
   String get settingsTitle => '設定';
@@ -2240,7 +2222,7 @@ class _Es extends AppStrings {
   @override
   String get leetcodeTitle => 'LeetCode Top 100';
   @override
-  String get leetcodeSubtitle => 'LeetCode Top 100 · Fuente: freewu/algorithms';
+  String get leetcodeSubtitle => 'LeetCode Top 100';
   @override
   String get leetcodeSearchHint => 'Buscar número o título';
   @override
@@ -2255,10 +2237,6 @@ class _Es extends AppStrings {
   String leetcodeCount(int count) => '$count problemas';
   @override
   String get leetcodeAnnotation => 'Notas de solución';
-  @override
-  String get leetcodeSource => 'Fuente';
-  @override
-  String get leetcodeSourceCopied => 'Enlace de la fuente copiado';
 
   @override
   String get settingsTitle => 'Ajustes';
@@ -2452,8 +2430,6 @@ abstract final class S {
   static String get leetcodeAllTypes => _t.leetcodeAllTypes;
   static String leetcodeCount(int count) => _t.leetcodeCount(count);
   static String get leetcodeAnnotation => _t.leetcodeAnnotation;
-  static String get leetcodeSource => _t.leetcodeSource;
-  static String get leetcodeSourceCopied => _t.leetcodeSourceCopied;
   static String get leetcodeProblemLink => _t.leetcodeProblemLink;
   static String get leetcodeLinkCopied => _t.leetcodeLinkCopied;
 

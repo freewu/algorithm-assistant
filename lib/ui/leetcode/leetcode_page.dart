@@ -714,13 +714,6 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
                       onOpen: () => _openLink(problemUrl, S.leetcodeLinkCopied),
                       copyMessage: S.leetcodeLinkCopied,
                     ),
-                    const SizedBox(height: 10),
-                    _LinkRow(
-                      icon: Icons.link_rounded,
-                      label: S.leetcodeSource,
-                      url: problem.sourceUrl,
-                      copyMessage: S.leetcodeSourceCopied,
-                    ),
                   ],
                 ),
               ),
