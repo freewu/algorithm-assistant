@@ -7,7 +7,7 @@ import '../../theme/app_theme.dart';
 const String kRepositoryUrl = 'https://github.com/freewu/algorithm-assistant';
 
 /// 应用版本号，与 pubspec.yaml 的 version 保持一致。
-const String kAppVersion = '1.1.1';
+const String kAppVersion = '1.2.0';
 
 /// 置顶分组标题条：图钉图标 + 标题 + 右侧计数。
 class PinnedSectionHeader extends StatelessWidget {
