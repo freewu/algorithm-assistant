@@ -14,6 +14,7 @@ import 'package:algorithm_assistant/ui/demos/structures/red_black_tree_page.dart
 import 'package:algorithm_assistant/ui/demos/structures/trie_page.dart';
 import 'package:algorithm_assistant/ui/leetcode/leetcode_data.dart';
 import 'package:algorithm_assistant/ui/leetcode/leetcode_page.dart';
+import 'package:algorithm_assistant/ui/leetcode/leetcode_type.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
 import 'package:algorithm_assistant/ui/templates/template_models.dart';
 import 'package:algorithm_assistant/ui/templates/templates_page.dart';
@@ -963,12 +964,35 @@ void main() {
         expect(problem.lineCountFor(language), greaterThan(0));
       }
     }
+    for (final type in LeetCodeType.values) {
+      expect(
+        kLeetCodeProblems.any((problem) => problem.type == type),
+        isTrue,
+        reason: '没有任何题目使用类型 ${type.name}',
+      );
+    }
     final first = kLeetCodeProblems.first;
     expect(first.number, 1);
     expect(first.title, 'Two Sum');
     expect(first.titleZh, '两数之和');
     expect(first.annotationFor(AppLanguage.zhHans), first.annotationZh);
     expect(first.annotationFor(AppLanguage.en), first.annotationEn);
+    expect(first.slug, 'two-sum');
+    expect(
+      first.leetcodeUrlFor(AppLanguage.zhHans),
+      'https://leetcode.cn/problems/two-sum/',
+    );
+    for (final language in const [
+      AppLanguage.zhHant,
+      AppLanguage.en,
+      AppLanguage.ja,
+      AppLanguage.es,
+    ]) {
+      expect(
+        first.leetcodeUrlFor(language),
+        'https://leetcode.com/problems/two-sum/',
+      );
+    }
   });
 
   testWidgets('力扣页支持搜索、查看注解与切换 11 种语言代码', (WidgetTester tester) async {
@@ -989,6 +1013,32 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('leetcode-card-lc-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('leetcode-type-select')), findsOneWidget);
+    expect(find.text(LeetCodeType.hashTable.localizedLabel), findsWidgets);
+    // 卡片底部只保留算法类型 tag，不再展示“解题注解”“11 种语言”
+    expect(find.text(S.leetcodeAnnotation), findsNothing);
+    expect(find.textContaining('11 种语言'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('leetcode-type-select')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(LeetCodeType.array.localizedLabel).last);
+    await tester.pumpAndSettle();
+    final arrayCount = kLeetCodeProblems
+        .where((problem) => problem.type == LeetCodeType.array)
+        .length;
+    expect(arrayCount, greaterThan(0));
+    expect(find.text(S.leetcodeCount(arrayCount)), findsOneWidget);
+    expect(find.byKey(const ValueKey('leetcode-card-lc-31')), findsOneWidget);
+    expect(find.byKey(const ValueKey('leetcode-card-lc-1')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('leetcode-type-select')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.leetcodeAllTypes).last);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(S.leetcodeCount(kLeetCodeProblems.length)),
+      findsOneWidget,
+    );
 
     await tester.enterText(
       find.byKey(const ValueKey('leetcode-search-field')),
@@ -1002,6 +1052,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('leetcode-card-lc-1')));
     await tester.pumpAndSettle();
     expect(find.text(S.leetcodeAnnotation), findsOneWidget);
+    expect(
+      find.text(
+        '${S.navLeetCode} · ${LeetCodeType.hashTable.localizedLabel} · Go',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('https://leetcode.cn/problems/two-sum/'), findsOneWidget);
+    expect(find.text(S.leetcodeProblemLink), findsOneWidget);
     expect(
       find.textContaining('https://github.com/freewu/algorithms'),
       findsOneWidget,
@@ -1028,6 +1086,31 @@ void main() {
         .code;
     expect(rustCode, contains('impl Solution'));
     expect(rustCode, isNot(goCode));
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  testWidgets('力扣原题地址在英文模式走 leetcode.com', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(
+      AlgorithmAssistantApp(
+        settings: settings,
+        initialLanguage: AppLanguage.en,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.navLeetCode));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('leetcode-card-lc-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('https://leetcode.com/problems/two-sum/'), findsOneWidget);
+    expect(find.textContaining('leetcode.cn'), findsNothing);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());

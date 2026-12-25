@@ -60,11 +60,13 @@ abstract class AppStrings {
   String get leetcodeSubtitle;
   String get leetcodeSearchHint;
   String get leetcodeEmpty;
+  String get leetcodeAllTypes;
   String leetcodeCount(int count);
   String get leetcodeAnnotation;
   String get leetcodeSource;
   String get leetcodeSourceCopied;
-  String leetcodeLanguages(int count);
+  String get leetcodeProblemLink;
+  String get leetcodeLinkCopied;
 
   String get settingsTitle;
   String get settingsSubtitle;
@@ -209,6 +211,12 @@ class _ZhHans extends AppStrings {
   @override
   String get leetcodeEmpty => '没有匹配的题目';
   @override
+  String get leetcodeAllTypes => '全部类型';
+  @override
+  String get leetcodeProblemLink => '原题地址';
+  @override
+  String get leetcodeLinkCopied => '原题链接已复制';
+  @override
   String leetcodeCount(int count) => '$count 道题';
   @override
   String get leetcodeAnnotation => '解题注解';
@@ -216,8 +224,6 @@ class _ZhHans extends AppStrings {
   String get leetcodeSource => '数据来源';
   @override
   String get leetcodeSourceCopied => '来源链接已复制';
-  @override
-  String leetcodeLanguages(int count) => '$count 种语言';
 
   @override
   String get settingsTitle => '设置';
@@ -424,6 +430,12 @@ class _ZhHant extends AppStrings {
   @override
   String get leetcodeEmpty => '沒有符合的題目';
   @override
+  String get leetcodeAllTypes => '全部類型';
+  @override
+  String get leetcodeProblemLink => '原題位址';
+  @override
+  String get leetcodeLinkCopied => '原題連結已複製';
+  @override
   String leetcodeCount(int count) => '$count 道題';
   @override
   String get leetcodeAnnotation => '解題註解';
@@ -431,8 +443,6 @@ class _ZhHant extends AppStrings {
   String get leetcodeSource => '資料來源';
   @override
   String get leetcodeSourceCopied => '來源連結已複製';
-  @override
-  String leetcodeLanguages(int count) => '$count 種語言';
 
   @override
   String get settingsTitle => '設定';
@@ -564,9 +574,56 @@ class _ZhHant extends AppStrings {
   String get trayLanguage => '語言';
   @override
   String get trayQuit => '結束';
+
+  @override
+  String content(String key, String fallback) =>
+      _zhHantContent[key] ?? fallback;
 }
 
+const Map<String, String> _zhHantContent = <String, String>{
+  'leetcodeType.array': '陣列',
+  'leetcodeType.hashTable': '雜湊表',
+  'leetcodeType.twoPointers': '雙指標',
+  'leetcodeType.slidingWindow': '滑動視窗',
+  'leetcodeType.string': '字串',
+  'leetcodeType.linkedList': '連結串列',
+  'leetcodeType.stack': '堆疊',
+  'leetcodeType.queue': '佇列',
+  'leetcodeType.tree': '樹',
+  'leetcodeType.graph': '圖',
+  'leetcodeType.heap': '堆積',
+  'leetcodeType.trie': '前綴樹',
+  'leetcodeType.binarySearch': '二分搜尋',
+  'leetcodeType.backtracking': '回溯',
+  'leetcodeType.dynamicProgramming': '動態規劃',
+  'leetcodeType.greedy': '貪心',
+  'leetcodeType.sorting': '排序',
+  'leetcodeType.bitManipulation': '位元運算',
+  'leetcodeType.matrix': '矩陣',
+  'leetcodeType.design': '設計',
+};
+
 const Map<String, String> _enContent = <String, String>{
+  'leetcodeType.array': 'Array',
+  'leetcodeType.hashTable': 'Hash Table',
+  'leetcodeType.twoPointers': 'Two Pointers',
+  'leetcodeType.slidingWindow': 'Sliding Window',
+  'leetcodeType.string': 'String',
+  'leetcodeType.linkedList': 'Linked List',
+  'leetcodeType.stack': 'Stack',
+  'leetcodeType.queue': 'Queue',
+  'leetcodeType.tree': 'Tree',
+  'leetcodeType.graph': 'Graph',
+  'leetcodeType.heap': 'Heap',
+  'leetcodeType.trie': 'Trie',
+  'leetcodeType.binarySearch': 'Binary Search',
+  'leetcodeType.backtracking': 'Backtracking',
+  'leetcodeType.dynamicProgramming': 'Dynamic Programming',
+  'leetcodeType.greedy': 'Greedy',
+  'leetcodeType.sorting': 'Sorting',
+  'leetcodeType.bitManipulation': 'Bit Manipulation',
+  'leetcodeType.matrix': 'Matrix',
+  'leetcodeType.design': 'Design',
   'category.sort': 'Sorting',
   'category.search': 'Search',
   'category.structure': 'Data Structures',
@@ -986,6 +1043,12 @@ class _En extends AppStrings {
   @override
   String get leetcodeEmpty => 'No matching problems';
   @override
+  String get leetcodeAllTypes => 'All types';
+  @override
+  String get leetcodeProblemLink => 'Problem link';
+  @override
+  String get leetcodeLinkCopied => 'Problem link copied';
+  @override
   String leetcodeCount(int count) => '$count problems';
   @override
   String get leetcodeAnnotation => 'Solution Notes';
@@ -993,8 +1056,6 @@ class _En extends AppStrings {
   String get leetcodeSource => 'Source';
   @override
   String get leetcodeSourceCopied => 'Source link copied';
-  @override
-  String leetcodeLanguages(int count) => '$count languages';
 
   @override
   String get settingsTitle => 'Settings';
@@ -1139,6 +1200,26 @@ class _En extends AppStrings {
 }
 
 const Map<String, String> _jaContent = <String, String>{
+  'leetcodeType.array': '配列',
+  'leetcodeType.hashTable': 'ハッシュテーブル',
+  'leetcodeType.twoPointers': '2ポインタ',
+  'leetcodeType.slidingWindow': 'スライディングウィンドウ',
+  'leetcodeType.string': '文字列',
+  'leetcodeType.linkedList': '連結リスト',
+  'leetcodeType.stack': 'スタック',
+  'leetcodeType.queue': 'キュー',
+  'leetcodeType.tree': '木',
+  'leetcodeType.graph': 'グラフ',
+  'leetcodeType.heap': 'ヒープ',
+  'leetcodeType.trie': 'トライ木',
+  'leetcodeType.binarySearch': '二分探索',
+  'leetcodeType.backtracking': 'バックトラック',
+  'leetcodeType.dynamicProgramming': '動的計画法',
+  'leetcodeType.greedy': '貪欲法',
+  'leetcodeType.sorting': 'ソート',
+  'leetcodeType.bitManipulation': 'ビット操作',
+  'leetcodeType.matrix': '行列',
+  'leetcodeType.design': '設計',
   'category.sort': 'ソート',
   'category.search': '探索',
   'category.structure': 'データ構造',
@@ -1564,6 +1645,12 @@ class _Ja extends AppStrings {
   @override
   String get leetcodeEmpty => '一致する問題がありません';
   @override
+  String get leetcodeAllTypes => 'すべてのタイプ';
+  @override
+  String get leetcodeProblemLink => '問題リンク';
+  @override
+  String get leetcodeLinkCopied => '問題リンクをコピーしました';
+  @override
   String leetcodeCount(int count) => '$count 問';
   @override
   String get leetcodeAnnotation => '解説';
@@ -1571,8 +1658,6 @@ class _Ja extends AppStrings {
   String get leetcodeSource => 'データソース';
   @override
   String get leetcodeSourceCopied => 'ソースリンクをコピーしました';
-  @override
-  String leetcodeLanguages(int count) => '$count 言語';
 
   @override
   String get settingsTitle => '設定';
@@ -1711,6 +1796,26 @@ class _Ja extends AppStrings {
 }
 
 const Map<String, String> _esContent = <String, String>{
+  'leetcodeType.array': 'Arreglo',
+  'leetcodeType.hashTable': 'Tabla hash',
+  'leetcodeType.twoPointers': 'Dos punteros',
+  'leetcodeType.slidingWindow': 'Ventana deslizante',
+  'leetcodeType.string': 'Cadena',
+  'leetcodeType.linkedList': 'Lista enlazada',
+  'leetcodeType.stack': 'Pila',
+  'leetcodeType.queue': 'Cola',
+  'leetcodeType.tree': 'Árbol',
+  'leetcodeType.graph': 'Grafo',
+  'leetcodeType.heap': 'Montículo',
+  'leetcodeType.trie': 'Trie',
+  'leetcodeType.binarySearch': 'Búsqueda binaria',
+  'leetcodeType.backtracking': 'Backtracking',
+  'leetcodeType.dynamicProgramming': 'Programación dinámica',
+  'leetcodeType.greedy': 'Voraz',
+  'leetcodeType.sorting': 'Ordenación',
+  'leetcodeType.bitManipulation': 'Manipulación de bits',
+  'leetcodeType.matrix': 'Matriz',
+  'leetcodeType.design': 'Diseño',
   'category.sort': 'Ordenación',
   'category.search': 'Búsqueda',
   'category.structure': 'Estructuras de datos',
@@ -2141,6 +2246,12 @@ class _Es extends AppStrings {
   @override
   String get leetcodeEmpty => 'No hay problemas que coincidan';
   @override
+  String get leetcodeAllTypes => 'Todos los tipos';
+  @override
+  String get leetcodeProblemLink => 'Enlace del problema';
+  @override
+  String get leetcodeLinkCopied => 'Enlace del problema copiado';
+  @override
   String leetcodeCount(int count) => '$count problemas';
   @override
   String get leetcodeAnnotation => 'Notas de solución';
@@ -2148,8 +2259,6 @@ class _Es extends AppStrings {
   String get leetcodeSource => 'Fuente';
   @override
   String get leetcodeSourceCopied => 'Enlace de la fuente copiado';
-  @override
-  String leetcodeLanguages(int count) => '$count lenguajes';
 
   @override
   String get settingsTitle => 'Ajustes';
@@ -2340,11 +2449,13 @@ abstract final class S {
   static String get leetcodeSubtitle => _t.leetcodeSubtitle;
   static String get leetcodeSearchHint => _t.leetcodeSearchHint;
   static String get leetcodeEmpty => _t.leetcodeEmpty;
+  static String get leetcodeAllTypes => _t.leetcodeAllTypes;
   static String leetcodeCount(int count) => _t.leetcodeCount(count);
   static String get leetcodeAnnotation => _t.leetcodeAnnotation;
   static String get leetcodeSource => _t.leetcodeSource;
   static String get leetcodeSourceCopied => _t.leetcodeSourceCopied;
-  static String leetcodeLanguages(int count) => _t.leetcodeLanguages(count);
+  static String get leetcodeProblemLink => _t.leetcodeProblemLink;
+  static String get leetcodeLinkCopied => _t.leetcodeLinkCopied;
 
   static String get settingsTitle => _t.settingsTitle;
   static String get settingsSubtitle => _t.settingsSubtitle;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_strings.dart';
 import '../../state/app_appearance.dart';
@@ -8,6 +9,7 @@ import '../templates/code_highlighter.dart';
 import '../widgets/ui_kit.dart';
 import 'leetcode_data.dart';
 import 'leetcode_model.dart';
+import 'leetcode_type.dart';
 
 /// 「力扣」页：LeetCode Top 100 题解列表；点击卡片查看解题注解与 11 种语言实现。
 class LeetCodePage extends StatefulWidget {
@@ -27,6 +29,7 @@ class _LeetCodePageState extends State<LeetCodePage> {
   String? _openProblemId;
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  LeetCodeType? _typeFilter;
 
   @override
   void dispose() {
@@ -78,7 +81,11 @@ class _LeetCodePageState extends State<LeetCodePage> {
 
         final query = _query.trim().toLowerCase();
         final visible = kLeetCodeProblems
-            .where((problem) => _matches(problem, query))
+            .where(
+              (problem) =>
+                  _matches(problem, query) &&
+                  (_typeFilter == null || problem.type == _typeFilter),
+            )
             .toList(growable: false);
 
         return Scaffold(
@@ -130,63 +137,92 @@ class _LeetCodePageState extends State<LeetCodePage> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
-                      child: SizedBox(
-                        height: 44,
-                        child: TextField(
-                          key: const ValueKey('leetcode-search-field'),
-                          controller: _searchController,
-                          onChanged: (value) => setState(() => _query = value),
-                          textAlignVertical: TextAlignVertical.center,
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 13,
-                            height: 1.2,
-                          ),
-                          decoration: InputDecoration(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 0,
-                            ),
-                            hintText: S.leetcodeSearchHint,
-                            hintMaxLines: 1,
-                            hintStyle: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12.5,
-                            ),
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              size: 18,
-                              color: AppColors.textSecondary,
-                            ),
-                            prefixIconConstraints: const BoxConstraints(
-                              minWidth: 36,
-                              minHeight: 44,
-                            ),
-                            suffixIcon: _query.isEmpty
-                                ? null
-                                : IconButton(
-                                    tooltip: S.clear,
-                                    padding: EdgeInsets.zero,
-                                    constraints: const BoxConstraints(
-                                      minWidth: 36,
-                                      minHeight: 44,
+                      child: LayoutBuilder(
+                        builder: (context, barConstraints) {
+                          final selectWidth = barConstraints.maxWidth < 420
+                              ? 126.0
+                              : 160.0;
+                          return SizedBox(
+                            height: 44,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    key: const ValueKey(
+                                      'leetcode-search-field',
                                     ),
-                                    icon: Icon(
-                                      Icons.close_rounded,
-                                      size: 17,
-                                      color: AppColors.textSecondary,
+                                    controller: _searchController,
+                                    onChanged: (value) =>
+                                        setState(() => _query = value),
+                                    textAlignVertical: TextAlignVertical.center,
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontSize: 13,
+                                      height: 1.2,
                                     ),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() => _query = '');
-                                    },
+                                    decoration: InputDecoration(
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                            vertical: 0,
+                                          ),
+                                      hintText: S.leetcodeSearchHint,
+                                      hintMaxLines: 1,
+                                      hintStyle: TextStyle(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 12.5,
+                                      ),
+                                      prefixIcon: Icon(
+                                        Icons.search_rounded,
+                                        size: 18,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      prefixIconConstraints:
+                                          const BoxConstraints(
+                                            minWidth: 36,
+                                            minHeight: 44,
+                                          ),
+                                      suffixIcon: _query.isEmpty
+                                          ? null
+                                          : IconButton(
+                                              tooltip: S.clear,
+                                              padding: EdgeInsets.zero,
+                                              constraints: const BoxConstraints(
+                                                minWidth: 36,
+                                                minHeight: 44,
+                                              ),
+                                              icon: Icon(
+                                                Icons.close_rounded,
+                                                size: 17,
+                                                color: AppColors.textSecondary,
+                                              ),
+                                              onPressed: () {
+                                                _searchController.clear();
+                                                setState(() => _query = '');
+                                              },
+                                            ),
+                                      suffixIconConstraints:
+                                          const BoxConstraints(
+                                            minWidth: 36,
+                                            minHeight: 44,
+                                          ),
+                                    ),
                                   ),
-                            suffixIconConstraints: const BoxConstraints(
-                              minWidth: 36,
-                              minHeight: 44,
+                                ),
+                                const SizedBox(width: 8),
+                                SizedBox(
+                                  width: selectWidth,
+                                  child: _TypeFilterSelect(
+                                    selected: _typeFilter,
+                                    onSelect: (type) =>
+                                        setState(() => _typeFilter = type),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ),
                     Padding(
@@ -271,6 +307,96 @@ class _LeetCodePageState extends State<LeetCodePage> {
   }
 }
 
+class _TypeFilterSelect extends StatelessWidget {
+  const _TypeFilterSelect({required this.selected, required this.onSelect});
+
+  final LeetCodeType? selected;
+  final ValueChanged<LeetCodeType?> onSelect;
+
+  TextStyle get _textStyle => TextStyle(
+    color: AppColors.textPrimary,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w600,
+  );
+
+  Widget _selectedLabel(String label) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: _textStyle,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const allValue = -1;
+    final types = LeetCodeType.values;
+    return DropdownButtonFormField<int>(
+      key: const ValueKey('leetcode-type-select'),
+      initialValue: selected == null ? allValue : selected!.index,
+      isDense: true,
+      isExpanded: true,
+      menuMaxHeight: 480,
+      borderRadius: BorderRadius.circular(12),
+      dropdownColor: AppColors.surfaceHigher,
+      icon: SizedBox(
+        width: 18,
+        height: 44,
+        child: Center(
+          child: Icon(
+            Icons.expand_more_rounded,
+            size: 18,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ),
+      style: _textStyle,
+      decoration: const InputDecoration(
+        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+      ),
+      items: [
+        DropdownMenuItem<int>(
+          value: allValue,
+          child: Text(
+            S.leetcodeAllTypes,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        for (final type in types)
+          DropdownMenuItem<int>(
+            value: type.index,
+            child: Row(
+              children: [
+                Icon(type.icon, size: 14, color: type.color),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    type.localizedLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+      selectedItemBuilder: (context) => [
+        _selectedLabel(S.leetcodeAllTypes),
+        for (final type in types) _selectedLabel(type.localizedLabel),
+      ],
+      onChanged: (value) {
+        if (value == null) return;
+        onSelect(value == allValue ? null : types[value]);
+      },
+    );
+  }
+}
+
 class _LeetCodeCard extends StatelessWidget {
   const _LeetCodeCard({required this.problem, required this.onTap});
 
@@ -307,88 +433,141 @@ class _LeetCodeCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceHigh,
-                    borderRadius: BorderRadius.circular(7),
-                    border: Border.all(
-                      color: AppColors.outline.withValues(alpha: 0.8),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.lightbulb_outline_rounded,
-                        size: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          S.leetcodeAnnotation,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: problem.type.color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(
+                    color: problem.type.color.withValues(alpha: 0.35),
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(7),
-                    border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.32),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      problem.type.icon,
+                      size: 12,
+                      color: problem.type.color,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.translate_rounded,
-                        size: 12,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          S.leetcodeLanguages(problem.codes.length),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                          ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        problem.type.localizedLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: problem.type.color,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.icon,
+    required this.label,
+    required this.url,
+    required this.copyMessage,
+    this.onOpen,
+    this.accent,
+  });
+
+  final IconData icon;
+  final String label;
+  final String url;
+  final String copyMessage;
+  final VoidCallback? onOpen;
+  final Color? accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = accent ?? AppColors.textSecondary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            Expanded(
+              child: onOpen == null
+                  ? SelectableText(
+                      url,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10.5,
+                        height: 1.35,
+                      ),
+                    )
+                  : InkWell(
+                      onTap: onOpen,
+                      child: Text(
+                        url,
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 10.5,
+                          height: 1.35,
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppColors.primary.withValues(
+                            alpha: 0.5,
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+            if (onOpen != null)
+              IconButton(
+                tooltip: label,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                icon: Icon(
+                  Icons.open_in_new_rounded,
+                  size: 15,
+                  color: AppColors.primary,
+                ),
+                onPressed: onOpen,
+              ),
+            IconButton(
+              tooltip: S.templatesCopy,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              icon: Icon(
+                Icons.copy_rounded,
+                size: 15,
+                color: AppColors.textSecondary,
+              ),
+              onPressed: () => copyText(context, url, copyMessage),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -414,6 +593,21 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
 
   String get _language => _languageOverride ?? widget.settings.templateLanguage;
 
+  Future<void> _openLink(String url, String copiedMessage) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened && mounted) {
+      await copyText(context, url, copiedMessage);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final problem = widget.problem;
@@ -421,6 +615,7 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
     final languageLabel = SettingsController.labelForTemplateLanguage(language);
     final code = problem.codeFor(language);
     final title = '${problem.number}. ${problem.titleFor(appLanguage)}';
+    final problemUrl = problem.leetcodeUrlFor(appLanguage);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -448,7 +643,7 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
             ),
             const SizedBox(height: 2),
             Text(
-              '${S.navLeetCode} · $languageLabel',
+              '${S.navLeetCode} · ${problem.type.localizedLabel} · $languageLabel',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -519,43 +714,20 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
                       color: AppColors.outline.withValues(alpha: 0.6),
                     ),
                     const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.link_rounded,
-                          size: 15,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: SelectableText(
-                            problem.sourceUrl,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 10.5,
-                              height: 1.35,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: S.leetcodeSource,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 32,
-                            minHeight: 32,
-                          ),
-                          icon: Icon(
-                            Icons.copy_rounded,
-                            size: 15,
-                            color: AppColors.textSecondary,
-                          ),
-                          onPressed: () => copyText(
-                            context,
-                            problem.sourceUrl,
-                            S.leetcodeSourceCopied,
-                          ),
-                        ),
-                      ],
+                    _LinkRow(
+                      icon: Icons.open_in_new_rounded,
+                      label: S.leetcodeProblemLink,
+                      url: problemUrl,
+                      accent: AppColors.primary,
+                      onOpen: () => _openLink(problemUrl, S.leetcodeLinkCopied),
+                      copyMessage: S.leetcodeLinkCopied,
+                    ),
+                    const SizedBox(height: 10),
+                    _LinkRow(
+                      icon: Icons.link_rounded,
+                      label: S.leetcodeSource,
+                      url: problem.sourceUrl,
+                      copyMessage: S.leetcodeSourceCopied,
                     ),
                   ],
                 ),
