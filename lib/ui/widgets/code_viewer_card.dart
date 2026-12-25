@@ -18,6 +18,7 @@ class CodeViewerCard extends StatelessWidget {
     required this.showLineNumbers,
     required this.languageSelectKey,
     required this.onLanguageChanged,
+    this.splitSummary = false,
   });
 
   final String code;
@@ -27,6 +28,7 @@ class CodeViewerCard extends StatelessWidget {
   final bool showLineNumbers;
   final Key languageSelectKey;
   final ValueChanged<String> onLanguageChanged;
+  final bool splitSummary;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,7 @@ class CodeViewerCard extends StatelessWidget {
       uiLanguage: appLanguage,
       commentZh: commentZh,
       commentEn: commentEn,
+      splitSummary: splitSummary,
     );
     return PanelCard(
       padding: const EdgeInsets.all(13),

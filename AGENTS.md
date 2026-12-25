@@ -73,7 +73,7 @@
 - 代码模板与演示伪代码使用 `lib/ui/templates/code_highlighter.dart` 做轻量语法高亮，颜色全部来自 `AppColors` 并随深浅主题刷新。
 - 桌面三端（Windows / Linux / macOS）由 `lib/services/tray_service.dart` 提供托盘：菜单随语言与主题设置重建，顶部固定展示应用名与版本号（`assets/tray/app_icon.png` 应用图标，不可点击），托盘图标同样统一使用应用图标；Web 与移动端自动跳过。Android/iOS 使用独立入口 `lib/main_mobile.dart`（不引入 `tray_manager`/`window_manager`/`cnativeapi` 的 FFI 绑定，避免 Android Release AOT 快照崩溃）：`just apk`、`just build-android`、`just build-ios` 均通过 `--target lib/main_mobile.dart` 指定；桌面与 Web 仍使用 `lib/main.dart`。Android Gradle 的 `flutter.target` 也指向该入口作为兜底。
 - 「力扣」Tab 导航图标使用 `assets/leetcode.png`。
-- 「力扣」Tab 内置 LeetCode Top 100 题解（`lib/ui/leetcode/leetcode_data.dart`，数据来源 `https://github.com/freewu/algorithms`）：每题包含中英文解题注解、中文标题、算法类型与 11 种语言实现；页面支持按标题/题号/注解搜索及按算法类型筛选，卡片底部仅展示算法类型 tag；详情页代码在前、解题注解在后，并展示可打开/复制的 LeetCode 原题地址（简体语言走 `leetcode.cn`，其他语言走 `leetcode.com`）。模板与力扣详情页的代码展示统一复用 `lib/ui/widgets/code_viewer_card.dart`：卡片顶部左侧为紧凑语言下拉、右侧为复制代码按钮，下方为 `CodeHighlighter` 高亮代码块；代码顶部通过 `lib/ui/widgets/code_comments.dart` 注入算法核心点注释，简体 / 繁体界面使用中文注释，其他界面语言统一使用英文注释。
+- 「力扣」Tab 内置 LeetCode Top 100 题解（`lib/ui/leetcode/leetcode_data.dart`，数据来源 `https://github.com/freewu/algorithms`）：每题包含中英文解题注解、中文标题、算法类型与 11 种语言实现；页面支持按标题/题号/注解搜索及按算法类型筛选，卡片底部仅展示算法类型 tag；详情页代码在前、解题注解在后，并展示可打开/复制的 LeetCode 原题地址（简体语言走 `leetcode.cn`，其他语言走 `leetcode.com`）。模板与力扣详情页的代码展示统一复用 `lib/ui/widgets/code_viewer_card.dart`：卡片顶部左侧为紧凑语言下拉、右侧为复制代码按钮，下方为 `CodeHighlighter` 高亮代码块；通过 `lib/ui/widgets/code_comments.dart` 在代码对应语句上方内联注入算法核心点注释，简体 / 繁体界面使用中文注释，其他界面语言统一使用英文注释。
 - 模板 / 力扣列表卡片右上角仅保留置顶图钉，不显示右侧箭头。
 - 演示、模板与力扣卡片均支持图钉置顶（各自独立列表与数量上限 `pinned_limit`），置顶项分别在对应页面最前面分组展示；设置页显示三类置顶数量。
 - 修改代码后保持 `flutter analyze` 无告警；新增演示/模板同步更新 `lib/ui/demos/demo_catalog.dart`、`lib/ui/templates/template_models.dart` 与测试。

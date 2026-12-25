@@ -179,8 +179,8 @@ void main() {
     final goCode = tester
         .widget<HighlightedCode>(find.byType(HighlightedCode))
         .code;
-    expect(goCode, startsWith('// 核心思路：'));
-    expect(goCode, contains('相邻比较与交换'));
+    expect(goCode, contains('    // 相邻比较与交换'));
+    expect(goCode, contains('        // 带提前结束优化'));
     expect(goCode, contains('package main'));
     final lineNumbersFinder = find.byKey(const ValueKey('code-line-numbers'));
     expect(lineNumbersFinder, findsOneWidget);
@@ -467,8 +467,8 @@ void main() {
     final code = tester
         .widget<HighlightedCode>(find.byType(HighlightedCode))
         .code;
-    expect(code, startsWith('// Core idea:'));
-    expect(code, contains('Compare and swap neighbors'));
+    expect(code, contains('// Compare and swap neighbors'));
+    expect(code, contains('func bubbleSort'));
     expect(code, contains('package main'));
     expect(tester.takeException(), isNull);
 
@@ -488,33 +488,159 @@ void main() {
     }
 
     expect(
-      build('python', AppLanguage.zhHans, 'def f():\n    pass'),
-      '# 核心思路：测试\ndef f():\n    pass',
+      build('python', AppLanguage.zhHans, 'def f():\n    x = 1\n    return x'),
+      'def f():\n    # 测试\n    x = 1\n    return x',
     );
     expect(
-      build('ruby', AppLanguage.zhHant, 'def f\nend'),
-      '# 核心思路：测试\ndef f\nend',
+      build('ruby', AppLanguage.zhHant, 'def f\n  x = 1\nend'),
+      'def f\n  # 测试\n  x = 1\nend',
     );
     expect(
-      build('rust', AppLanguage.en, 'fn main() {}'),
-      '// Core idea: test\nfn main() {}',
+      build('rust', AppLanguage.en, 'fn main() {\n    let x = 1;\n}'),
+      'fn main() {\n    // test\n    let x = 1;\n}',
     );
     expect(
-      build('typescript', AppLanguage.ja, 'function f() {}'),
-      '// Core idea: test\nfunction f() {}',
+      build('typescript', AppLanguage.ja, 'function f() {\n    return 1;\n}'),
+      'function f() {\n    // test\n    return 1;\n}',
     );
     expect(
-      build('swift', AppLanguage.es, 'func f() {}'),
-      '// Core idea: test\nfunc f() {}',
+      build('swift', AppLanguage.es, 'func f() {\n    return 1\n}'),
+      'func f() {\n    // test\n    return 1\n}',
     );
     expect(
-      build('php', AppLanguage.en, '<?php\nfunction f() {}'),
-      '<?php\n// Core idea: test\nfunction f() {}',
+      build('php', AppLanguage.en, '<?php\nfunction f() {\n    return 1;\n}'),
+      '<?php\nfunction f() {\n    // test\n    return 1;\n}',
     );
     expect(
-      build('go', AppLanguage.en, 'package main'),
-      '// Core idea: test\npackage main',
+      build(
+        'go',
+        AppLanguage.en,
+        'package main\n\nfunc main() {\n    x := 1\n}',
+      ),
+      'package main\n\nfunc main() {\n    // test\n    x := 1\n}',
     );
+  });
+
+  test('代码注释内联插入到对应语句上方且按界面语言切换', () {
+    const code =
+        'def twoSum(nums, target):\n'
+        '    seen = {}\n'
+        '    for i, num in enumerate(nums):\n'
+        '        diff = target - num\n'
+        '        if diff in seen:\n'
+        '            return [seen[diff], i]\n'
+        '        seen[num] = i\n'
+        '    return []';
+    const annotationZh =
+        '核心思路：使用哈希表记录已遍历元素的值与下标。\n'
+        '关键步骤：\n'
+        '1. 初始化空哈希表 map。\n'
+        '2. 遍历数组，计算差值 diff。\n'
+        '3. 在哈希表中查找 diff，若存在则返回。\n'
+        '4. 最后返回空列表。\n'
+        '时间复杂度：O(n)。';
+    const annotationEn =
+        'Core idea: Use a hash map to store seen values and indices.\n'
+        'Key steps:\n'
+        '1. Initialize an empty hash map.\n'
+        '2. Iterate over the array and compute diff.\n'
+        '3. Check if diff exists in the map and return it.\n'
+        '4. Finally return an empty list.\n'
+        'Time complexity: O(n).';
+
+    final zh = localizedCodeWithComments(
+      code: code,
+      programmingLanguage: 'python',
+      uiLanguage: AppLanguage.zhHans,
+      commentZh: annotationZh,
+      commentEn: annotationEn,
+    );
+    expect(
+      zh,
+      contains(
+        '    # 使用哈希表记录已遍历元素的值与下标\n'
+        '    # 初始化空哈希表 map\n'
+        '    seen = {}',
+      ),
+    );
+    expect(
+      zh,
+      contains(
+        '    # 遍历数组，计算差值 diff\n'
+        '    for i, num in enumerate(nums):',
+      ),
+    );
+    expect(
+      zh,
+      contains(
+        '        # 在哈希表中查找 diff，若存在则返回\n'
+        '        if diff in seen:',
+      ),
+    );
+    expect(zh, contains('    # 最后返回空列表\n    return []'));
+    expect(zh, isNot(contains('时间复杂度')));
+    expect(zh, isNot(contains('Core idea')));
+
+    final ja = localizedCodeWithComments(
+      code: code,
+      programmingLanguage: 'python',
+      uiLanguage: AppLanguage.ja,
+      commentZh: annotationZh,
+      commentEn: annotationEn,
+    );
+    expect(
+      ja,
+      contains('    # Use a hash map to store seen values and indices'),
+    );
+    expect(ja, contains('    # Initialize an empty hash map\n    seen = {}'));
+    expect(
+      ja,
+      contains(
+        '        # Check if diff exists in the map and return it\n'
+        '        if diff in seen:',
+      ),
+    );
+    expect(ja, isNot(contains('核心思路')));
+    expect(ja, isNot(contains('Time complexity')));
+  });
+
+  test('模板摘要注释按分句内联插入并过滤复杂度说明', () {
+    const code =
+        'def bubble_sort(a):\n'
+        '    n = len(a)\n'
+        '    for i in range(n - 1):\n'
+        '        swapped = False\n'
+        '        if not swapped:\n'
+        '            break\n'
+        '    return a';
+    final zh = localizedCodeWithComments(
+      code: code,
+      programmingLanguage: 'python',
+      uiLanguage: AppLanguage.zhHans,
+      commentZh: '核心思路：相邻比较与交换；带提前结束优化；时间复杂度 O(n²)。',
+      commentEn: 'Core idea: Compare and swap neighbors with an early-exit optimization.',
+      splitSummary: true,
+    );
+    expect(zh, contains('    # 相邻比较与交换\n    n = len(a)'));
+    expect(zh, contains('        # 带提前结束优化\n        swapped = False'));
+    expect(zh, isNot(contains('时间复杂度')));
+
+    final en = localizedCodeWithComments(
+      code: code,
+      programmingLanguage: 'python',
+      uiLanguage: AppLanguage.en,
+      commentZh: '核心思路：相邻比较与交换；带提前结束优化。',
+      commentEn: 'Core idea: Compare and swap neighbors with an early-exit optimization.',
+      splitSummary: true,
+    );
+    expect(
+      en,
+      contains(
+        '    # Compare and swap neighbors with an early-exit optimization',
+      ),
+    );
+    expect(en, isNot(contains('Core idea')));
+    expect(en, isNot(contains('核心思路')));
   });
 
   testWidgets('模板代码行号可在设置中开关且默认展示', (WidgetTester tester) async {
@@ -1169,7 +1295,7 @@ void main() {
     final goCode = tester
         .widget<HighlightedCode>(find.byType(HighlightedCode))
         .code;
-    expect(goCode, startsWith('// 核心思路：'));
+    expect(goCode, contains('    // 使用哈希表记录已遍历元素的值与下标'));
     expect(goCode, contains('func twoSum'));
 
     await tester.tap(languageSelect);
@@ -1213,8 +1339,11 @@ void main() {
     final enCode = tester
         .widget<HighlightedCode>(find.byType(HighlightedCode))
         .code;
-    expect(enCode, startsWith('// Core idea:'));
-    expect(enCode, contains('Use a hash map'));
+    expect(
+      enCode,
+      contains('    // Use a hash map to store previously seen values'),
+    );
+    expect(enCode, contains('    // Initialize an empty hash map'));
     expect(enCode, contains('func twoSum'));
     expect(tester.takeException(), isNull);
 

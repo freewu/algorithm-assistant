@@ -581,6 +581,7 @@ class _TemplateDetailPageState extends State<_TemplateDetailPage> {
                 language: language,
                 commentZh: _templateChineseComment(template),
                 commentEn: 'Core idea: ${_templateEnglishComment(template)}',
+                splitSummary: true,
                 showLineNumbers: widget.settings.templateShowLineNumbers,
                 languageSelectKey: ValueKey<String>(
                   'template-language-${template.id}-$language',
