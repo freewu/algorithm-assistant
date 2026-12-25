@@ -35,14 +35,19 @@ class SettingsController extends ChangeNotifier {
   SettingsController({
     SettingsStore? store,
     this.themeMode = AppThemeMode.system,
-    this.pinnedDemos = const <String>[],
+    List<String> pinnedDemos = const <String>[],
+    List<String> pinnedTemplates = const <String>[],
+    List<String> pinnedLeetCode = const <String>[],
     this.pinnedLimit = defaultPinnedLimit,
     this.demoSpeed = 1.0,
     this.demoSize = 20,
     this.templateLanguage = 'go',
     this.templateShowLineNumbers = true,
     this.language = AppLanguage.zhHans,
-  }) : _store = store ?? defaultStore ?? const SettingsStore();
+  }) : pinnedDemos = List<String>.of(pinnedDemos),
+       pinnedTemplates = List<String>.of(pinnedTemplates),
+       pinnedLeetCode = List<String>.of(pinnedLeetCode),
+       _store = store ?? defaultStore ?? const SettingsStore();
 
   /// 测试用：不显式传 `store` 时改用这个存储。
   @visibleForTesting
@@ -50,6 +55,8 @@ class SettingsController extends ChangeNotifier {
 
   static const String _themeKey = 'theme_mode';
   static const String _pinnedKey = 'pinned_demos';
+  static const String _pinnedTemplatesKey = 'pinned_templates';
+  static const String _pinnedLeetCodeKey = 'pinned_leetcode';
   static const String _pinnedLimitKey = 'pinned_limit';
   static const String _speedKey = 'demo_speed';
   static const String _sizeKey = 'demo_size';
@@ -121,6 +128,12 @@ class SettingsController extends ChangeNotifier {
   /// 置顶的演示 id（按添加顺序保存，展示时仍按演示表顺序）。
   final List<String> pinnedDemos;
 
+  /// 置顶的模板 id。
+  final List<String> pinnedTemplates;
+
+  /// 置顶的力扣题目 id。
+  final List<String> pinnedLeetCode;
+
   int pinnedLimit;
 
   /// 演示默认速度（倍速）。
@@ -152,17 +165,21 @@ class SettingsController extends ChangeNotifier {
     }
 
     final storedPinned = values[_pinnedKey];
-    if (storedPinned != null) {
-      final list = <String>[
-        for (final id in storedPinned.split(','))
-          if (id.trim().isNotEmpty) id.trim(),
-      ];
-      if (!listEquals(list, pinnedDemos)) {
-        pinnedDemos
-          ..clear()
-          ..addAll(list);
-        changed = true;
-      }
+    if (storedPinned != null &&
+        _replaceList(pinnedDemos, _parseList(storedPinned))) {
+      changed = true;
+    }
+
+    final storedPinnedTemplates = values[_pinnedTemplatesKey];
+    if (storedPinnedTemplates != null &&
+        _replaceList(pinnedTemplates, _parseList(storedPinnedTemplates))) {
+      changed = true;
+    }
+
+    final storedPinnedLeetCode = values[_pinnedLeetCodeKey];
+    if (storedPinnedLeetCode != null &&
+        _replaceList(pinnedLeetCode, _parseList(storedPinnedLeetCode))) {
+      changed = true;
     }
 
     final storedLimit = int.tryParse(values[_pinnedLimitKey] ?? '');
@@ -229,17 +246,45 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 切换置顶状态；达到上限时返回 false 且不修改。
-  Future<bool> togglePinned(String id) async {
-    if (pinnedDemos.contains(id)) {
-      pinnedDemos.remove(id);
-      _write(_pinnedKey, pinnedDemos.join(','));
+  static List<String> _parseList(String value) => <String>[
+    for (final id in value.split(','))
+      if (id.trim().isNotEmpty) id.trim(),
+  ];
+
+  static bool _replaceList(List<String> target, List<String> next) {
+    if (listEquals(target, next)) return false;
+    target
+      ..clear()
+      ..addAll(next);
+    return true;
+  }
+
+  /// 切换演示置顶状态；达到上限时返回 false 且不修改。
+  Future<bool> togglePinned(String id) async =>
+      _togglePinnedItem(pinnedDemos, _pinnedKey, id);
+
+  /// 切换模板置顶状态；达到上限时返回 false 且不修改。
+  Future<bool> toggleTemplatePinned(String id) async =>
+      _togglePinnedItem(pinnedTemplates, _pinnedTemplatesKey, id);
+
+  /// 切换力扣题目置顶状态；达到上限时返回 false 且不修改。
+  Future<bool> toggleLeetCodePinned(String id) async =>
+      _togglePinnedItem(pinnedLeetCode, _pinnedLeetCodeKey, id);
+
+  Future<bool> _togglePinnedItem(
+    List<String> list,
+    String key,
+    String id,
+  ) async {
+    if (list.contains(id)) {
+      list.remove(id);
+      _write(key, list.join(','));
       notifyListeners();
       return true;
     }
-    if (pinnedDemos.length >= pinnedLimit) return false;
-    pinnedDemos.add(id);
-    _write(_pinnedKey, pinnedDemos.join(','));
+    if (list.length >= pinnedLimit) return false;
+    list.add(id);
+    _write(key, list.join(','));
     notifyListeners();
     return true;
   }
@@ -249,11 +294,19 @@ class SettingsController extends ChangeNotifier {
     if (clamped == pinnedLimit) return;
     pinnedLimit = clamped;
     // 调小上限时从末尾丢掉多出来的置顶项。
-    while (pinnedDemos.length > pinnedLimit) {
-      pinnedDemos.removeLast();
+    for (final list in <List<String>>[
+      pinnedDemos,
+      pinnedTemplates,
+      pinnedLeetCode,
+    ]) {
+      while (list.length > pinnedLimit) {
+        list.removeLast();
+      }
     }
     _write(_pinnedLimitKey, '$pinnedLimit');
     _write(_pinnedKey, pinnedDemos.join(','));
+    _write(_pinnedTemplatesKey, pinnedTemplates.join(','));
+    _write(_pinnedLeetCodeKey, pinnedLeetCode.join(','));
     notifyListeners();
   }
 
@@ -298,6 +351,8 @@ class SettingsController extends ChangeNotifier {
     themeMode = AppThemeMode.system;
     language = AppLanguage.zhHans;
     pinnedDemos.clear();
+    pinnedTemplates.clear();
+    pinnedLeetCode.clear();
     pinnedLimit = defaultPinnedLimit;
     demoSpeed = 1.0;
     demoSize = defaultDemoSize;
@@ -306,6 +361,8 @@ class SettingsController extends ChangeNotifier {
     for (final entry in <String, String>{
       _themeKey: themeMode.code,
       _pinnedKey: '',
+      _pinnedTemplatesKey: '',
+      _pinnedLeetCodeKey: '',
       _pinnedLimitKey: '$pinnedLimit',
       _speedKey: '$demoSpeed',
       _sizeKey: '$demoSize',
@@ -327,6 +384,8 @@ class SettingsController extends ChangeNotifier {
       final values = <String, String>{
         _themeKey: themeMode.code,
         _pinnedKey: pinnedDemos.join(','),
+        _pinnedTemplatesKey: pinnedTemplates.join(','),
+        _pinnedLeetCodeKey: pinnedLeetCode.join(','),
         _pinnedLimitKey: '$pinnedLimit',
         _speedKey: '$demoSpeed',
         _sizeKey: '$demoSize',

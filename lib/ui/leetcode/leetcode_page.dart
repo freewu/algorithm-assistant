@@ -63,6 +63,21 @@ class _LeetCodePageState extends State<LeetCodePage> {
         problem.annotationEn.toLowerCase().contains(query);
   }
 
+  Future<void> _togglePin(LeetCodeProblem problem) async {
+    final ok = await widget.settings.toggleLeetCodePinned(problem.id);
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(S.demoPinLimit(widget.settings.pinnedLimit)),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -86,6 +101,12 @@ class _LeetCodePageState extends State<LeetCodePage> {
                   _matches(problem, query) &&
                   (_typeFilter == null || problem.type == _typeFilter),
             )
+            .toList(growable: false);
+        final pinned = visible
+            .where((problem) => settings.pinnedLeetCode.contains(problem.id))
+            .toList(growable: false);
+        final others = visible
+            .where((problem) => !settings.pinnedLeetCode.contains(problem.id))
             .toList(growable: false);
 
         return Scaffold(
@@ -132,6 +153,26 @@ class _LeetCodePageState extends State<LeetCodePage> {
                     : ((constraints.maxWidth - 28 - spacing * (columns - 1)) /
                               columns)
                           .floorToDouble();
+                Widget buildCard(
+                  LeetCodeProblem problem, {
+                  required bool pinned,
+                }) {
+                  return SizedBox(
+                    key: ValueKey<String>('leetcode-card-${problem.id}'),
+                    width: itemWidth,
+                    child: _LeetCodeCard(
+                      problem: problem,
+                      pinned: pinned,
+                      onTogglePin: () => _togglePin(problem),
+                      onTap: () {
+                        setState(() {
+                          _openProblemId = problem.id;
+                        });
+                      },
+                    ),
+                  );
+                }
+
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -270,28 +311,36 @@ class _LeetCodePageState extends State<LeetCodePage> {
                                   ],
                                 ),
                               )
-                            else
-                              Wrap(
-                                spacing: spacing,
-                                runSpacing: spacing,
-                                children: [
-                                  for (final problem in visible)
-                                    SizedBox(
-                                      key: ValueKey<String>(
-                                        'leetcode-card-${problem.id}',
-                                      ),
-                                      width: itemWidth,
-                                      child: _LeetCodeCard(
-                                        problem: problem,
-                                        onTap: () {
-                                          setState(() {
-                                            _openProblemId = problem.id;
-                                          });
-                                        },
-                                      ),
-                                    ),
-                                ],
-                              ),
+                            else ...[
+                              if (pinned.isNotEmpty) ...[
+                                PinnedSectionHeader(
+                                  title: S.leetcodePinned,
+                                  trailing: S.pinnedCount(
+                                    pinned.length,
+                                    settings.pinnedLimit,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: spacing,
+                                  runSpacing: spacing,
+                                  children: [
+                                    for (final problem in pinned)
+                                      buildCard(problem, pinned: true),
+                                  ],
+                                ),
+                                const SizedBox(height: 18),
+                              ],
+                              if (others.isNotEmpty)
+                                Wrap(
+                                  spacing: spacing,
+                                  runSpacing: spacing,
+                                  children: [
+                                    for (final problem in others)
+                                      buildCard(problem, pinned: false),
+                                  ],
+                                ),
+                            ],
                           ],
                         ),
                       ),
@@ -398,9 +447,16 @@ class _TypeFilterSelect extends StatelessWidget {
 }
 
 class _LeetCodeCard extends StatelessWidget {
-  const _LeetCodeCard({required this.problem, required this.onTap});
+  const _LeetCodeCard({
+    required this.problem,
+    required this.pinned,
+    required this.onTogglePin,
+    required this.onTap,
+  });
 
   final LeetCodeProblem problem;
+  final bool pinned;
+  final VoidCallback onTogglePin;
   final VoidCallback onTap;
 
   @override
@@ -414,10 +470,28 @@ class _LeetCodeCard extends StatelessWidget {
         padding: const EdgeInsets.all(13),
         title: '${problem.number}. ${problem.titleFor(appLanguage)}',
         icon: Icons.code_rounded,
-        trailing: Icon(
-          Icons.chevron_right_rounded,
-          size: 17,
-          color: AppColors.textSecondary,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              key: ValueKey<String>('leetcode-pin-${problem.id}'),
+              onPressed: onTogglePin,
+              tooltip: pinned ? S.demoUnpin : S.demoPin,
+              padding: const EdgeInsets.all(4),
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+              visualDensity: VisualDensity.compact,
+              iconSize: 17,
+              icon: Icon(
+                pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                color: pinned ? problem.type.color : AppColors.textSecondary,
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 17,
+              color: AppColors.textSecondary,
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -604,7 +678,6 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
   Widget build(BuildContext context) {
     final problem = widget.problem;
     final language = _language;
-    final languageLabel = SettingsController.labelForTemplateLanguage(language);
     final code = problem.codeFor(language);
     final title = '${problem.number}. ${problem.titleFor(appLanguage)}';
     final problemUrl = problem.leetcodeUrlFor(appLanguage);
@@ -635,7 +708,7 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
             ),
             const SizedBox(height: 2),
             Text(
-              '${S.navLeetCode} · ${problem.type.localizedLabel} · $languageLabel',
+              '${S.navLeetCode} · ${problem.type.localizedLabel}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -687,6 +760,85 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PanelCard(
+                icon: Icons.code_rounded,
+                title: S.leetcodeCode,
+                trailing: SizedBox(
+                  width: 108,
+                  height: 32,
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey<String>(
+                      'leetcode-language-select-${problem.id}-$language',
+                    ),
+                    initialValue: language,
+                    isDense: true,
+                    isExpanded: true,
+                    menuMaxHeight: 360,
+                    borderRadius: BorderRadius.circular(10),
+                    dropdownColor: AppColors.surfaceHigher,
+                    icon: Icon(
+                      Icons.expand_more_rounded,
+                      size: 16,
+                      color: AppColors.textSecondary,
+                    ),
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    decoration: const InputDecoration(
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 0,
+                      ),
+                    ),
+                    items: [
+                      for (final lang in SettingsController.templateLanguages)
+                        DropdownMenuItem<String>(
+                          value: lang,
+                          child: Text(
+                            SettingsController.labelForTemplateLanguage(lang),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (next) {
+                      if (next == null) return;
+                      setState(() {
+                        _languageOverride = next;
+                      });
+                    },
+                  ),
+                ),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.background.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: AppColors.outline.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: HighlightedCode(
+                      code: code,
+                      language: language,
+                      showLineNumbers: widget.settings.templateShowLineNumbers,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 12,
+                        height: 1.55,
+                        fontFamily: 'monospace',
+                        fontFamilyFallback: const ['Courier New', 'Menlo'],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              PanelCard(
                 icon: Icons.lightbulb_outline_rounded,
                 title: S.leetcodeAnnotation,
                 child: Column(
@@ -713,59 +865,6 @@ class _LeetCodeDetailPageState extends State<_LeetCodeDetailPage> {
                       accent: AppColors.primary,
                       onOpen: () => _openLink(problemUrl, S.leetcodeLinkCopied),
                       copyMessage: S.leetcodeLinkCopied,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              PanelCard(
-                icon: Icons.code_rounded,
-                title:
-                    '$languageLabel · ${problem.lineCountFor(language)} ${S.templatesLines}',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SelectField<String>(
-                      key: ValueKey<String>(
-                        'leetcode-language-${problem.id}-$language',
-                      ),
-                      label: S.templatesLanguage,
-                      value: language,
-                      items: SettingsController.templateLanguages,
-                      labelOf: SettingsController.labelForTemplateLanguage,
-                      onChanged: (next) {
-                        setState(() {
-                          _languageOverride = next;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.background.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: AppColors.outline.withValues(alpha: 0.7),
-                        ),
-                      ),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: HighlightedCode(
-                          code: code,
-                          language: language,
-                          showLineNumbers:
-                              widget.settings.templateShowLineNumbers,
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 12,
-                            height: 1.55,
-                            fontFamily: 'monospace',
-                            fontFamilyFallback: const ['Courier New', 'Menlo'],
-                          ),
-                        ),
-                      ),
                     ),
                   ],
                 ),

@@ -10,6 +10,7 @@ import 'leetcode/leetcode_page.dart';
 import 'settings/settings_page.dart';
 import 'templates/templates_page.dart';
 import 'widgets/search_category_bar.dart';
+import 'widgets/ui_kit.dart';
 
 /// 应用首页：演示 / 模板 / 力扣 / 设置四个入口。
 ///
@@ -603,8 +604,7 @@ class _DemosListPageState extends State<DemosListPage> {
                         )
                       else ...[
                         if (pinned.isNotEmpty) ...[
-                          _SectionHeader(
-                            icon: Icons.push_pin_rounded,
+                          PinnedSectionHeader(
                             title: S.demosPinned,
                             trailing: S.pinnedCount(
                               pinned.length,
@@ -636,47 +636,6 @@ class _DemosListPageState extends State<DemosListPage> {
           ),
         );
       },
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.icon,
-    required this.title,
-    this.trailing,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 15, color: AppColors.textSecondary),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        if (trailing != null)
-          Text(
-            trailing!,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 10.5,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-      ],
     );
   }
 }

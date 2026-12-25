@@ -215,17 +215,29 @@ class _SettingsPageState extends State<SettingsPage> {
                         onChanged: settings.setPinnedLimit,
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        S.pinnedCount(
-                          settings.pinnedDemos.length,
-                          settings.pinnedLimit,
-                        ),
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final entry in <(String, int)>[
+                            (S.navDemos, settings.pinnedDemos.length),
+                            (S.navTemplates, settings.pinnedTemplates.length),
+                            (S.navLeetCode, settings.pinnedLeetCode.length),
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 2),
+                              child: Text(
+                                '${entry.$1} · ${S.pinnedCount(entry.$2, settings.pinnedLimit)}',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       Text(S.settingsPinnedHint, style: hintStyle),

@@ -34,6 +34,8 @@ abstract class AppStrings {
   String get demosTitle;
   String get demosOffline;
   String get demosPinned;
+  String get templatesPinned;
+  String get leetcodePinned;
   String get demosAll;
   String get demosEmpty;
   String get demosSearchHint;
@@ -63,6 +65,7 @@ abstract class AppStrings {
   String get leetcodeAllTypes;
   String leetcodeCount(int count);
   String get leetcodeAnnotation;
+  String get leetcodeCode;
   String get leetcodeProblemLink;
   String get leetcodeLinkCopied;
 
@@ -157,6 +160,10 @@ class _ZhHans extends AppStrings {
   @override
   String get demosPinned => '置顶演示';
   @override
+  String get templatesPinned => '置顶模板';
+  @override
+  String get leetcodePinned => '置顶力扣';
+  @override
   String get demosAll => '全部';
   @override
   String get demosEmpty => '没有符合条件的演示';
@@ -218,6 +225,8 @@ class _ZhHans extends AppStrings {
   String leetcodeCount(int count) => '$count 道题';
   @override
   String get leetcodeAnnotation => '解题注解';
+  @override
+  String get leetcodeCode => '代码实现';
 
   @override
   String get settingsTitle => '设置';
@@ -242,13 +251,13 @@ class _ZhHans extends AppStrings {
   @override
   String get settingsDemoPrefsHint => '新建排序 / 查找演示时使用，演示页内仍可随时调整。';
   @override
-  String get settingsPinned => '置顶演示';
+  String get settingsPinned => '置顶内容';
   @override
   String get settingsPinnedLimit => '置顶数量上限';
   @override
   String pinnedLimitOption(int limit) => '$limit 个';
   @override
-  String get settingsPinnedHint => '演示卡片右上角的图钉可以置顶常用算法，置顶项排在演示页最前面。';
+  String get settingsPinnedHint => '演示、模板与力扣卡片右上角的图钉可以置顶常用内容，各类置顶项分别排在对应页面最前面。';
   @override
   String get settingsTemplate => '模板默认语言';
   @override
@@ -372,6 +381,10 @@ class _ZhHant extends AppStrings {
   @override
   String get demosPinned => '置頂演示';
   @override
+  String get templatesPinned => '置頂範本';
+  @override
+  String get leetcodePinned => '置頂力扣';
+  @override
   String get demosAll => '全部';
   @override
   String get demosEmpty => '沒有符合條件的演示';
@@ -433,6 +446,8 @@ class _ZhHant extends AppStrings {
   String leetcodeCount(int count) => '$count 道題';
   @override
   String get leetcodeAnnotation => '解題註解';
+  @override
+  String get leetcodeCode => '程式碼實作';
 
   @override
   String get settingsTitle => '設定';
@@ -457,13 +472,13 @@ class _ZhHant extends AppStrings {
   @override
   String get settingsDemoPrefsHint => '新建排序 / 搜尋演示時使用，演示頁內仍可隨時調整。';
   @override
-  String get settingsPinned => '置頂演示';
+  String get settingsPinned => '置頂內容';
   @override
   String get settingsPinnedLimit => '置頂數量上限';
   @override
   String pinnedLimitOption(int limit) => '$limit 個';
   @override
-  String get settingsPinnedHint => '演示卡片右上角的圖釘可以置頂常用演算法，置頂項排在演示頁最前面。';
+  String get settingsPinnedHint => '演示、範本與力扣卡片右上角的圖釘可以置頂常用內容，各類置頂項分別排在對應頁面最前面。';
   @override
   String get settingsTemplate => '範本預設語言';
   @override
@@ -979,6 +994,10 @@ class _En extends AppStrings {
   @override
   String get demosPinned => 'Pinned Demos';
   @override
+  String get templatesPinned => 'Pinned Templates';
+  @override
+  String get leetcodePinned => 'Pinned LeetCode';
+  @override
   String get demosAll => 'All';
   @override
   String get demosEmpty => 'No matching demos';
@@ -1042,6 +1061,8 @@ class _En extends AppStrings {
   String leetcodeCount(int count) => '$count problems';
   @override
   String get leetcodeAnnotation => 'Solution Notes';
+  @override
+  String get leetcodeCode => 'Code';
 
   @override
   String get settingsTitle => 'Settings';
@@ -1069,14 +1090,14 @@ class _En extends AppStrings {
   String get settingsDemoPrefsHint =>
       'Used when opening sorting / search demos; adjustable inside each demo.';
   @override
-  String get settingsPinned => 'Pinned demos';
+  String get settingsPinned => 'Pinned items';
   @override
   String get settingsPinnedLimit => 'Pin limit';
   @override
   String pinnedLimitOption(int limit) => '$limit';
   @override
   String get settingsPinnedHint =>
-      'Use the pin icon on a demo card to keep favorite algorithms at the top of the list.';
+      'Use the pin icon on demo, template and LeetCode cards to keep favorites at the top of each list.';
   @override
   String get settingsTemplate => 'Default template language';
   @override
@@ -1579,6 +1600,10 @@ class _Ja extends AppStrings {
   @override
   String get demosPinned => 'ピン留めデモ';
   @override
+  String get templatesPinned => 'ピン留めテンプレート';
+  @override
+  String get leetcodePinned => 'ピン留め LeetCode';
+  @override
   String get demosAll => 'すべて';
   @override
   String get demosEmpty => '条件に合うデモがありません';
@@ -1640,6 +1665,8 @@ class _Ja extends AppStrings {
   String leetcodeCount(int count) => '$count 問';
   @override
   String get leetcodeAnnotation => '解説';
+  @override
+  String get leetcodeCode => 'コード';
 
   @override
   String get settingsTitle => '設定';
@@ -1664,13 +1691,14 @@ class _Ja extends AppStrings {
   @override
   String get settingsDemoPrefsHint => 'ソート / 探索デモを開くときに使用します。デモ内でも変更できます。';
   @override
-  String get settingsPinned => 'ピン留めデモ';
+  String get settingsPinned => 'ピン留め項目';
   @override
   String get settingsPinnedLimit => 'ピン留め上限';
   @override
   String pinnedLimitOption(int limit) => '$limit 件';
   @override
-  String get settingsPinnedHint => 'デモカードのピンアイコンでよく使うアルゴリズムを先頭に固定できます。';
+  String get settingsPinnedHint =>
+      'デモ・テンプレート・LeetCode カードのピンアイコンでよく使う項目をそれぞれの一覧の先頭に固定できます。';
   @override
   String get settingsTemplate => 'テンプレートの既定言語';
   @override
@@ -2173,6 +2201,10 @@ class _Es extends AppStrings {
   @override
   String get demosPinned => 'Demos fijadas';
   @override
+  String get templatesPinned => 'Plantillas fijadas';
+  @override
+  String get leetcodePinned => 'LeetCode fijadas';
+  @override
   String get demosAll => 'Todas';
   @override
   String get demosEmpty => 'No hay demos que coincidan';
@@ -2237,6 +2269,8 @@ class _Es extends AppStrings {
   String leetcodeCount(int count) => '$count problemas';
   @override
   String get leetcodeAnnotation => 'Notas de solución';
+  @override
+  String get leetcodeCode => 'Código';
 
   @override
   String get settingsTitle => 'Ajustes';
@@ -2265,14 +2299,14 @@ class _Es extends AppStrings {
   String get settingsDemoPrefsHint =>
       'Se usa al abrir demos de ordenación / búsqueda; se puede ajustar dentro.';
   @override
-  String get settingsPinned => 'Demos fijadas';
+  String get settingsPinned => 'Elementos fijados';
   @override
   String get settingsPinnedLimit => 'Límite de fijadas';
   @override
   String pinnedLimitOption(int limit) => '$limit';
   @override
   String get settingsPinnedHint =>
-      'Usa el icono de chincheta en una tarjeta para mantener tus algoritmos favoritos arriba.';
+      'Usa el icono de chincheta en tarjetas de demos, plantillas y LeetCode para mantener tus favoritos arriba en cada lista.';
   @override
   String get settingsTemplate => 'Lenguaje de plantilla predeterminado';
   @override
@@ -2399,6 +2433,8 @@ abstract final class S {
   static String get demosTitle => _t.demosTitle;
   static String get demosOffline => _t.demosOffline;
   static String get demosPinned => _t.demosPinned;
+  static String get templatesPinned => _t.templatesPinned;
+  static String get leetcodePinned => _t.leetcodePinned;
   static String get demosAll => _t.demosAll;
   static String get demosEmpty => _t.demosEmpty;
   static String get demosSearchHint => _t.demosSearchHint;
@@ -2430,6 +2466,7 @@ abstract final class S {
   static String get leetcodeAllTypes => _t.leetcodeAllTypes;
   static String leetcodeCount(int count) => _t.leetcodeCount(count);
   static String get leetcodeAnnotation => _t.leetcodeAnnotation;
+  static String get leetcodeCode => _t.leetcodeCode;
   static String get leetcodeProblemLink => _t.leetcodeProblemLink;
   static String get leetcodeLinkCopied => _t.leetcodeLinkCopied;
 

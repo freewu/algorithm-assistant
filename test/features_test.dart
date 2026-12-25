@@ -1051,11 +1051,15 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('leetcode-card-lc-1')));
     await tester.pumpAndSettle();
+    expect(find.text(S.leetcodeCode), findsOneWidget);
     expect(find.text(S.leetcodeAnnotation), findsOneWidget);
+    expect(find.text(S.templatesLanguage), findsNothing);
     expect(
-      find.text(
-        '${S.navLeetCode} · ${LeetCodeType.hashTable.localizedLabel} · Go',
-      ),
+      tester.getTopLeft(find.byType(HighlightedCode)).dy,
+      lessThan(tester.getTopLeft(find.text(S.leetcodeAnnotation)).dy),
+    );
+    expect(
+      find.text('${S.navLeetCode} · ${LeetCodeType.hashTable.localizedLabel}'),
       findsOneWidget,
     );
     expect(find.text('https://leetcode.cn/problems/two-sum/'), findsOneWidget);
@@ -1064,21 +1068,22 @@ void main() {
       find.textContaining('https://github.com/freewu/algorithms'),
       findsNothing,
     );
-    expect(
-      find.byKey(const ValueKey('leetcode-language-lc-1-go')),
-      findsOneWidget,
+    final languageSelect = find.byKey(
+      const ValueKey('leetcode-language-select-lc-1-go'),
     );
+    expect(languageSelect, findsOneWidget);
+    expect(tester.getSize(languageSelect).width, lessThanOrEqualTo(120));
     final goCode = tester
         .widget<HighlightedCode>(find.byType(HighlightedCode))
         .code;
     expect(goCode, contains('func twoSum'));
 
-    await tester.tap(find.byKey(const ValueKey('leetcode-language-lc-1-go')));
+    await tester.tap(languageSelect);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rust').last);
     await tester.pumpAndSettle();
     expect(
-      find.byKey(const ValueKey('leetcode-language-lc-1-rust')),
+      find.byKey(const ValueKey('leetcode-language-select-lc-1-rust')),
       findsOneWidget,
     );
     final rustCode = tester
@@ -1111,6 +1116,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('https://leetcode.com/problems/two-sum/'), findsOneWidget);
     expect(find.textContaining('leetcode.cn'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  test('模板与力扣置顶按上限持久化并可分别取消', () async {
+    final store = _MemorySettingsStore();
+    final settings = SettingsController(store: store);
+    expect(await settings.toggleTemplatePinned('bubble-sort'), isTrue);
+    expect(await settings.toggleTemplatePinned('selection-sort'), isTrue);
+    expect(await settings.toggleTemplatePinned('insertion-sort'), isTrue);
+    expect(await settings.toggleTemplatePinned('merge-sort'), isFalse);
+    expect(await settings.toggleLeetCodePinned('lc-1'), isTrue);
+    expect(settings.pinnedTemplates, [
+      'bubble-sort',
+      'selection-sort',
+      'insertion-sort',
+    ]);
+    expect(settings.pinnedLeetCode, ['lc-1']);
+    expect(settings.pinnedDemos, isEmpty);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(
+      store.values['pinned_templates'],
+      'bubble-sort,selection-sort,insertion-sort',
+    );
+    expect(store.values['pinned_leetcode'], 'lc-1');
+
+    settings.setPinnedLimit(2);
+    expect(settings.pinnedTemplates, ['bubble-sort', 'selection-sort']);
+    expect(settings.pinnedLeetCode, ['lc-1']);
+
+    expect(await settings.toggleTemplatePinned('bubble-sort'), isTrue);
+    expect(settings.pinnedTemplates, ['selection-sort']);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+
+    final restored = SettingsController(store: store);
+    await restored.load();
+    expect(restored.pinnedTemplates, ['selection-sort']);
+    expect(restored.pinnedLeetCode, ['lc-1']);
+    expect(restored.pinnedDemos, isEmpty);
+    expect(restored.pinnedLimit, 2);
+    restored.dispose();
+    settings.dispose();
+  });
+
+  testWidgets('模板与力扣卡片可置顶并显示置顶分组', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = _MemorySettingsStore();
+    final settings = SettingsController(store: store);
+    await tester.pumpWidget(AlgorithmAssistantApp(settings: settings));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.navTemplates));
+    await tester.pumpAndSettle();
+    expect(find.text(S.templatesPinned), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('template-pin-bubble-sort')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.templatesPinned), findsOneWidget);
+    expect(store.values['pinned_templates'], 'bubble-sort');
+
+    await tester.tap(find.text(S.navLeetCode));
+    await tester.pumpAndSettle();
+    expect(find.text(S.leetcodePinned), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('leetcode-pin-lc-1')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.leetcodePinned), findsOneWidget);
+    expect(store.values['pinned_leetcode'], 'lc-1');
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());

@@ -9,6 +9,43 @@ const String kRepositoryUrl = 'https://github.com/freewu/algorithm-assistant';
 /// 应用版本号，与 pubspec.yaml 的 version 保持一致。
 const String kAppVersion = '1.1.1';
 
+/// 置顶分组标题条：图钉图标 + 标题 + 右侧计数。
+class PinnedSectionHeader extends StatelessWidget {
+  const PinnedSectionHeader({super.key, required this.title, this.trailing});
+
+  final String title;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(Icons.push_pin_rounded, size: 15, color: AppColors.textSecondary),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        if (trailing != null)
+          Text(
+            trailing!,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10.5,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// 设置页分组卡片：图标 + 标题 + 内容。
 class SettingsCard extends StatelessWidget {
   const SettingsCard({

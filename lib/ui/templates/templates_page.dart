@@ -63,6 +63,21 @@ class _TemplatesPageState extends State<TemplatesPage> {
     if (demo != null) widget.onOpenDemo(demo);
   }
 
+  Future<void> _togglePin(CodeTemplate template) async {
+    final ok = await widget.settings.toggleTemplatePinned(template.id);
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(S.demoPinLimit(widget.settings.pinnedLimit)),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+    }
+  }
+
   CodeTemplate? _templateById(String? id) {
     if (id == null) return null;
     for (final template in kCodeTemplates) {
@@ -110,6 +125,14 @@ class _TemplatesPageState extends State<TemplatesPage> {
                   template.id.toLowerCase().contains(query);
             })
             .toList(growable: false);
+        final pinned = visible
+            .where((template) => settings.pinnedTemplates.contains(template.id))
+            .toList(growable: false);
+        final others = visible
+            .where(
+              (template) => !settings.pinnedTemplates.contains(template.id),
+            )
+            .toList(growable: false);
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -155,6 +178,29 @@ class _TemplatesPageState extends State<TemplatesPage> {
                     : ((constraints.maxWidth - 28 - spacing * (columns - 1)) /
                               columns)
                           .floorToDouble();
+                Widget buildCard(
+                  CodeTemplate template, {
+                  required bool pinned,
+                }) {
+                  return SizedBox(
+                    key: ValueKey<String>('template-card-${template.id}'),
+                    width: itemWidth,
+                    child: _TemplateCard(
+                      template: template,
+                      pinned: pinned,
+                      onTogglePin: () => _togglePin(template),
+                      onTap: () {
+                        setState(() {
+                          _openTemplateId = template.id;
+                        });
+                      },
+                      onOpenDemo: template.demoId == null
+                          ? null
+                          : () => _openDemo(template.demoId!),
+                    ),
+                  );
+                }
+
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -223,31 +269,36 @@ class _TemplatesPageState extends State<TemplatesPage> {
                                   ],
                                 ),
                               )
-                            else
-                              Wrap(
-                                spacing: spacing,
-                                runSpacing: spacing,
-                                children: [
-                                  for (final template in visible)
-                                    SizedBox(
-                                      key: ValueKey<String>(
-                                        'template-card-${template.id}',
-                                      ),
-                                      width: itemWidth,
-                                      child: _TemplateCard(
-                                        template: template,
-                                        onTap: () {
-                                          setState(() {
-                                            _openTemplateId = template.id;
-                                          });
-                                        },
-                                        onOpenDemo: template.demoId == null
-                                            ? null
-                                            : () => _openDemo(template.demoId!),
-                                      ),
-                                    ),
-                                ],
-                              ),
+                            else ...[
+                              if (pinned.isNotEmpty) ...[
+                                PinnedSectionHeader(
+                                  title: S.templatesPinned,
+                                  trailing: S.pinnedCount(
+                                    pinned.length,
+                                    settings.pinnedLimit,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: spacing,
+                                  runSpacing: spacing,
+                                  children: [
+                                    for (final template in pinned)
+                                      buildCard(template, pinned: true),
+                                  ],
+                                ),
+                                const SizedBox(height: 18),
+                              ],
+                              if (others.isNotEmpty)
+                                Wrap(
+                                  spacing: spacing,
+                                  runSpacing: spacing,
+                                  children: [
+                                    for (final template in others)
+                                      buildCard(template, pinned: false),
+                                  ],
+                                ),
+                            ],
                           ],
                         ),
                       ),
@@ -266,12 +317,16 @@ class _TemplatesPageState extends State<TemplatesPage> {
 class _TemplateCard extends StatelessWidget {
   const _TemplateCard({
     required this.template,
+    required this.pinned,
     required this.onTap,
+    required this.onTogglePin,
     required this.onOpenDemo,
   });
 
   final CodeTemplate template;
+  final bool pinned;
   final VoidCallback onTap;
+  final VoidCallback onTogglePin;
   final VoidCallback? onOpenDemo;
 
   ButtonStyle _outlinedStyle() {
@@ -296,10 +351,28 @@ class _TemplateCard extends StatelessWidget {
         padding: const EdgeInsets.all(13),
         title: '${_templateTitle(template)} · ${template.english}',
         icon: template.category.icon,
-        trailing: Icon(
-          Icons.chevron_right_rounded,
-          size: 17,
-          color: AppColors.textSecondary,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              key: ValueKey<String>('template-pin-${template.id}'),
+              onPressed: onTogglePin,
+              tooltip: pinned ? S.demoUnpin : S.demoPin,
+              padding: const EdgeInsets.all(4),
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+              visualDensity: VisualDensity.compact,
+              iconSize: 17,
+              icon: Icon(
+                pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                color: pinned ? AppColors.primary : AppColors.textSecondary,
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 17,
+              color: AppColors.textSecondary,
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
