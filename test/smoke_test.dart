@@ -1,6 +1,7 @@
 import 'package:algorithm_assistant/app.dart';
 import 'package:algorithm_assistant/l10n/app_strings.dart';
 import 'package:algorithm_assistant/state/settings_controller.dart';
+import 'package:algorithm_assistant/theme/app_theme.dart';
 import 'package:algorithm_assistant/ui/demos/demo_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,15 @@ void main() {
       ),
       findsWidgets,
     );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is ColorFiltered &&
+            widget.colorFilter ==
+                ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+      ),
+      findsWidgets,
+    );
 
     await tester.tap(find.text(S.navTemplates));
     await tester.pumpAndSettle();
@@ -40,6 +50,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(S.leetcodeTitle), findsOneWidget);
     expect(find.text(S.leetcodeSearchHint), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is ColorFiltered &&
+            widget.colorFilter ==
+                ColorFilter.mode(AppColors.primary, BlendMode.srcIn),
+      ),
+      findsWidgets,
+    );
 
     await tester.tap(find.text(S.navSettings));
     await tester.pumpAndSettle();

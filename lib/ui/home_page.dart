@@ -189,10 +189,15 @@ class _HomePageState extends State<HomePage> {
                     destinations: [
                       for (final item in items)
                         NavigationDestination(
-                          icon: item.buildIcon(selected: false, size: 24),
+                          icon: item.buildIcon(
+                            selected: false,
+                            size: 24,
+                            color: AppColors.textSecondary,
+                          ),
                           selectedIcon: item.buildIcon(
                             selected: true,
                             size: 24,
+                            color: AppColors.primary,
                           ),
                           label: item.label,
                           tooltip: item.label,
@@ -229,8 +234,10 @@ class _NavItem {
   }) {
     final asset = iconAsset;
     if (asset != null) {
-      return Opacity(
-        opacity: selected ? 1 : 0.72,
+      final tint =
+          color ?? (selected ? AppColors.primary : AppColors.textSecondary);
+      return ColorFiltered(
+        colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
         child: Image.asset(
           asset,
           width: size,
