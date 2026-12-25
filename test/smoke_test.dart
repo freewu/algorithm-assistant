@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('窄屏切换三个 tab', (WidgetTester tester) async {
+  testWidgets('窄屏切换四个 tab', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -26,6 +26,11 @@ void main() {
     expect(find.text(S.templatesSubtitle), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text(S.templatesSearchHint), findsOneWidget);
+
+    await tester.tap(find.text(S.navLeetCode));
+    await tester.pumpAndSettle();
+    expect(find.text(S.leetcodeTitle), findsOneWidget);
+    expect(find.text(S.leetcodeSearchHint), findsOneWidget);
 
     await tester.tap(find.text(S.navSettings));
     await tester.pumpAndSettle();
@@ -54,6 +59,7 @@ void main() {
     expect(find.text(S.appTitle), findsOneWidget);
     expect(find.text(S.navDemos), findsOneWidget);
     expect(find.text(S.navTemplates), findsOneWidget);
+    expect(find.text(S.navLeetCode), findsOneWidget);
     expect(find.text(S.navSettings), findsOneWidget);
     expect(find.text('冒泡排序'), findsOneWidget);
   });

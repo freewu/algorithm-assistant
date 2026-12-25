@@ -6,11 +6,12 @@ import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
 import 'demos/algorithm_info.dart';
 import 'demos/demo_catalog.dart';
+import 'leetcode/leetcode_page.dart';
 import 'settings/settings_page.dart';
 import 'templates/templates_page.dart';
 import 'widgets/search_category_bar.dart';
 
-/// 应用首页：演示 / 模板 / 设置三个入口。
+/// 应用首页：演示 / 模板 / 力扣 / 设置四个入口。
 ///
 /// 宽屏使用左侧导航栏，窄屏使用底部导航栏；「演示」tab 内嵌独立 Navigator，
 /// 这样从列表进入演示详情页时外层导航栏仍然保留。
@@ -24,7 +25,7 @@ class HomePage extends StatefulWidget {
 
   final SettingsController settings;
 
-  /// 初始页面：0 演示，1 模板，2 设置。
+  /// 初始页面：0 演示，1 模板，2 力扣，3 设置。
   final int initialTab;
 
   /// 深链参数 `?demo=bubble-sort`。
@@ -48,7 +49,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _tab = widget.initialTab.clamp(0, 2);
+    _tab = widget.initialTab.clamp(0, 3);
     _routeObserver = _DemoNavigatorObserver(_syncCanPop);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -128,6 +129,11 @@ class _HomePageState extends State<HomePage> {
             label: S.navTemplates,
           ),
           _NavItem(
+            icon: Icons.terminal_rounded,
+            selectedIcon: Icons.terminal_rounded,
+            label: S.navLeetCode,
+          ),
+          _NavItem(
             icon: Icons.settings_outlined,
             selectedIcon: Icons.settings_rounded,
             label: S.navSettings,
@@ -142,6 +148,7 @@ class _HomePageState extends State<HomePage> {
               settings: widget.settings,
               onOpenDemo: (demo) => _openDemo(demo, switchTab: true),
             ),
+            LeetCodePage(settings: widget.settings),
             SettingsPage(settings: widget.settings),
           ],
         );

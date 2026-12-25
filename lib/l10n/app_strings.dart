@@ -28,6 +28,7 @@ abstract class AppStrings {
   String get appSubtitle;
   String get navDemos;
   String get navTemplates;
+  String get navLeetCode;
   String get navSettings;
 
   String get demosTitle;
@@ -54,6 +55,16 @@ abstract class AppStrings {
   String get templatesHideCode;
   String get templatesLines;
   String templatesCount(int count);
+
+  String get leetcodeTitle;
+  String get leetcodeSubtitle;
+  String get leetcodeSearchHint;
+  String get leetcodeEmpty;
+  String leetcodeCount(int count);
+  String get leetcodeAnnotation;
+  String get leetcodeSource;
+  String get leetcodeSourceCopied;
+  String leetcodeLanguages(int count);
 
   String get settingsTitle;
   String get settingsSubtitle;
@@ -186,6 +197,27 @@ class _ZhHans extends AppStrings {
   String get templatesLines => '行';
   @override
   String templatesCount(int count) => '$count 个模板';
+
+  @override
+  String get navLeetCode => '力扣';
+  @override
+  String get leetcodeTitle => '力扣 Top 100';
+  @override
+  String get leetcodeSubtitle => 'LeetCode Top 100 · 数据来源 freewu/algorithms';
+  @override
+  String get leetcodeSearchHint => '搜索题号、标题或关键字';
+  @override
+  String get leetcodeEmpty => '没有匹配的题目';
+  @override
+  String leetcodeCount(int count) => '$count 道题';
+  @override
+  String get leetcodeAnnotation => '解题注解';
+  @override
+  String get leetcodeSource => '数据来源';
+  @override
+  String get leetcodeSourceCopied => '来源链接已复制';
+  @override
+  String leetcodeLanguages(int count) => '$count 种语言';
 
   @override
   String get settingsTitle => '设置';
@@ -380,6 +412,27 @@ class _ZhHant extends AppStrings {
   String get templatesLines => '行';
   @override
   String templatesCount(int count) => '$count 個範本';
+
+  @override
+  String get navLeetCode => '力扣';
+  @override
+  String get leetcodeTitle => '力扣 Top 100';
+  @override
+  String get leetcodeSubtitle => 'LeetCode Top 100 · 資料來源 freewu/algorithms';
+  @override
+  String get leetcodeSearchHint => '搜尋題號、標題或關鍵字';
+  @override
+  String get leetcodeEmpty => '沒有符合的題目';
+  @override
+  String leetcodeCount(int count) => '$count 道題';
+  @override
+  String get leetcodeAnnotation => '解題註解';
+  @override
+  String get leetcodeSource => '資料來源';
+  @override
+  String get leetcodeSourceCopied => '來源連結已複製';
+  @override
+  String leetcodeLanguages(int count) => '$count 種語言';
 
   @override
   String get settingsTitle => '設定';
@@ -921,6 +974,27 @@ class _En extends AppStrings {
   String get templatesLines => 'lines';
   @override
   String templatesCount(int count) => '$count templates';
+
+  @override
+  String get navLeetCode => 'LeetCode';
+  @override
+  String get leetcodeTitle => 'LeetCode Top 100';
+  @override
+  String get leetcodeSubtitle => 'LeetCode Top 100 · Source: freewu/algorithms';
+  @override
+  String get leetcodeSearchHint => 'Search problem number or title';
+  @override
+  String get leetcodeEmpty => 'No matching problems';
+  @override
+  String leetcodeCount(int count) => '$count problems';
+  @override
+  String get leetcodeAnnotation => 'Solution Notes';
+  @override
+  String get leetcodeSource => 'Source';
+  @override
+  String get leetcodeSourceCopied => 'Source link copied';
+  @override
+  String leetcodeLanguages(int count) => '$count languages';
 
   @override
   String get settingsTitle => 'Settings';
@@ -1480,6 +1554,27 @@ class _Ja extends AppStrings {
   String templatesCount(int count) => '$count 件のテンプレート';
 
   @override
+  String get navLeetCode => 'LeetCode';
+  @override
+  String get leetcodeTitle => 'LeetCode Top 100';
+  @override
+  String get leetcodeSubtitle => 'LeetCode Top 100 · データソース: freewu/algorithms';
+  @override
+  String get leetcodeSearchHint => '問題番号・タイトルを検索';
+  @override
+  String get leetcodeEmpty => '一致する問題がありません';
+  @override
+  String leetcodeCount(int count) => '$count 問';
+  @override
+  String get leetcodeAnnotation => '解説';
+  @override
+  String get leetcodeSource => 'データソース';
+  @override
+  String get leetcodeSourceCopied => 'ソースリンクをコピーしました';
+  @override
+  String leetcodeLanguages(int count) => '$count 言語';
+
+  @override
   String get settingsTitle => '設定';
   @override
   String get settingsSubtitle => 'テーマ、言語、デモ設定と情報';
@@ -2036,6 +2131,27 @@ class _Es extends AppStrings {
   String templatesCount(int count) => '$count plantillas';
 
   @override
+  String get navLeetCode => 'LeetCode';
+  @override
+  String get leetcodeTitle => 'LeetCode Top 100';
+  @override
+  String get leetcodeSubtitle => 'LeetCode Top 100 · Fuente: freewu/algorithms';
+  @override
+  String get leetcodeSearchHint => 'Buscar número o título';
+  @override
+  String get leetcodeEmpty => 'No hay problemas que coincidan';
+  @override
+  String leetcodeCount(int count) => '$count problemas';
+  @override
+  String get leetcodeAnnotation => 'Notas de solución';
+  @override
+  String get leetcodeSource => 'Fuente';
+  @override
+  String get leetcodeSourceCopied => 'Enlace de la fuente copiado';
+  @override
+  String leetcodeLanguages(int count) => '$count lenguajes';
+
+  @override
   String get settingsTitle => 'Ajustes';
   @override
   String get settingsSubtitle =>
@@ -2218,6 +2334,17 @@ abstract final class S {
   static String get templatesHideCode => _t.templatesHideCode;
   static String get templatesLines => _t.templatesLines;
   static String templatesCount(int count) => _t.templatesCount(count);
+
+  static String get navLeetCode => _t.navLeetCode;
+  static String get leetcodeTitle => _t.leetcodeTitle;
+  static String get leetcodeSubtitle => _t.leetcodeSubtitle;
+  static String get leetcodeSearchHint => _t.leetcodeSearchHint;
+  static String get leetcodeEmpty => _t.leetcodeEmpty;
+  static String leetcodeCount(int count) => _t.leetcodeCount(count);
+  static String get leetcodeAnnotation => _t.leetcodeAnnotation;
+  static String get leetcodeSource => _t.leetcodeSource;
+  static String get leetcodeSourceCopied => _t.leetcodeSourceCopied;
+  static String leetcodeLanguages(int count) => _t.leetcodeLanguages(count);
 
   static String get settingsTitle => _t.settingsTitle;
   static String get settingsSubtitle => _t.settingsSubtitle;

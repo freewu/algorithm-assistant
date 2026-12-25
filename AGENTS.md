@@ -61,9 +61,9 @@
 
 ## 现有功能约定（改动时保持一致）
 
-- 导航三大块：演示 / 模板 / 设置。
+- 导航四大块：演示 / 模板 / 力扣 / 设置。
 - 「演示」Tab 使用内嵌 `Navigator`，列表进入演示详情页时必须保留外层导航（窄屏底部栏、宽屏 `>= 900px` 左侧栏）。
-- 演示覆盖 geek.cab 20 款、visualgo 24 款与 algorithm-visualizer 44 款算法（共 88 个演示）；演示 id 使用 kebab-case，例如 `bubble-sort`、`n-queens`、`suffix-array`；深链支持 `?demo=<id>`、`?page=templates|settings`、`?theme=dark|light|system`。
+- 演示覆盖 geek.cab 20 款、visualgo 24 款与 algorithm-visualizer 44 款算法（共 88 个演示）；演示 id 使用 kebab-case，例如 `bubble-sort`、`n-queens`、`suffix-array`；深链支持 `?demo=<id>`、`?page=templates|leetcode|settings`、`?theme=dark|light|system`。
 - 新增 visualgo 类演示统一复用 `lib/ui/demos/widgets/lab_widgets.dart`（`LabDataStrip`、`LabChoiceBar`、`LabGraphView`、`LabTreeView`）与现有 `demo_kit.dart` 组件，动画帧采用不可变快照 + `StepPlayer`。
 - 颜色统一通过 `AppColors` / `AppTheme` 获取，禁止硬编码主题色；品牌主题色固定为 `#ff7500`（`kDarkPalette.primary` 与 `kLightPalette.primary` 保持一致）。
 - 应用图标源文件为根目录 `logo.jpg`，通过 `just icons` 生成 Android / iOS / macOS / Windows / Linux / Web / 托盘图标；更新 logo 后必须重新执行并提交产物。
@@ -72,4 +72,5 @@
 - 界面语言支持中文简体 / 中文繁体 / English / 日本語 / Español，深链支持 `?lang=<code>`；文案入口为 `S.*`，新增文案需同步各语言实现。
 - 代码模板与演示伪代码使用 `lib/ui/templates/code_highlighter.dart` 做轻量语法高亮，颜色全部来自 `AppColors` 并随深浅主题刷新。
 - 桌面三端（Windows / Linux / macOS）由 `lib/services/tray_service.dart` 提供托盘：菜单随语言与主题设置重建，顶部固定展示应用名与版本号（`assets/tray/app_icon.png` 应用图标，不可点击），托盘图标同样统一使用应用图标；Web 与移动端自动跳过。Android/iOS 使用独立入口 `lib/main_mobile.dart`（不引入 `tray_manager`/`window_manager`/`cnativeapi` 的 FFI 绑定，避免 Android Release AOT 快照崩溃）：`just apk`、`just build-android`、`just build-ios` 均通过 `--target lib/main_mobile.dart` 指定；桌面与 Web 仍使用 `lib/main.dart`。Android Gradle 的 `flutter.target` 也指向该入口作为兜底。
+- 「力扣」Tab 内置 LeetCode Top 100 题解（`lib/ui/leetcode/leetcode_data.dart`，数据来源 `https://github.com/freewu/algorithms`）：每题包含中英文解题注解、中文标题与 11 种语言实现，详情页复用 `CodeHighlighter` 并支持切换语言与复制代码。
 - 修改代码后保持 `flutter analyze` 无告警；新增演示/模板同步更新 `lib/ui/demos/demo_catalog.dart`、`lib/ui/templates/template_models.dart` 与测试。

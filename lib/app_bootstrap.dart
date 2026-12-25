@@ -18,7 +18,8 @@ void runAlgorithmAssistant({TrayHostFactory? trayHostFactory}) {
     AlgorithmAssistantApp(
       initialTab: switch (page) {
         'templates' => 1,
-        'settings' => 2,
+        'leetcode' => 2,
+        'settings' => 3,
         _ => 0,
       },
       initialDemo: query['demo'],

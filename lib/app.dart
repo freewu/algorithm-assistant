@@ -22,7 +22,7 @@ class AlgorithmAssistantApp extends StatefulWidget {
 
   final SettingsController? settings;
 
-  /// 初始页面：0 演示，1 模板，2 设置。
+  /// 初始页面：0 演示，1 模板，2 力扣，3 设置。
   final int initialTab;
 
   /// Web 深链参数 `?demo=bubble-sort`，启动时直接打开对应演示。

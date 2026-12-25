@@ -13,6 +13,7 @@ void main() {
     expect(find.text(S.appTitle), findsOneWidget);
     expect(find.text(S.navDemos), findsOneWidget);
     expect(find.text(S.navTemplates), findsOneWidget);
+    expect(find.text(S.navLeetCode), findsOneWidget);
     expect(find.text(S.navSettings), findsOneWidget);
     expect(find.text('冒泡排序'), findsOneWidget);
   });

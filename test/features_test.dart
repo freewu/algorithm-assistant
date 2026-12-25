@@ -12,6 +12,8 @@ import 'package:algorithm_assistant/ui/demos/structures/b_tree_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/bst_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/red_black_tree_page.dart';
 import 'package:algorithm_assistant/ui/demos/structures/trie_page.dart';
+import 'package:algorithm_assistant/ui/leetcode/leetcode_data.dart';
+import 'package:algorithm_assistant/ui/leetcode/leetcode_page.dart';
 import 'package:algorithm_assistant/ui/templates/code_highlighter.dart';
 import 'package:algorithm_assistant/ui/templates/template_models.dart';
 import 'package:algorithm_assistant/ui/templates/templates_page.dart';
@@ -927,6 +929,122 @@ void main() {
             width: 0,
             height: 844,
             child: TemplatesPage(settings: settings, onOpenDemo: (_) {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    settings.dispose();
+  });
+
+  test('力扣题解数据完整：106 题、11 种语言、注解与数据来源', () {
+    expect(kLeetCodeProblems.length, 106);
+    final ids = kLeetCodeProblems.map((p) => p.id).toSet();
+    expect(ids.length, kLeetCodeProblems.length);
+    final languages = SettingsController.templateLanguages;
+    expect(languages.length, 11);
+    for (final problem in kLeetCodeProblems) {
+      expect(problem.title.trim(), isNotEmpty);
+      expect(problem.titleZh.trim(), isNotEmpty);
+      expect(problem.annotationZh.trim(), isNotEmpty);
+      expect(problem.annotationEn.trim(), isNotEmpty);
+      expect(
+        problem.sourceUrl,
+        startsWith('https://github.com/freewu/algorithms/blob/main/'),
+      );
+      expect(problem.codes.length, 11);
+      for (final language in languages) {
+        expect(
+          problem.codes[language]?.trim(),
+          isNotEmpty,
+          reason: '${problem.id} 缺少 $language 实现',
+        );
+        expect(problem.lineCountFor(language), greaterThan(0));
+      }
+    }
+    final first = kLeetCodeProblems.first;
+    expect(first.number, 1);
+    expect(first.title, 'Two Sum');
+    expect(first.titleZh, '两数之和');
+    expect(first.annotationFor(AppLanguage.zhHans), first.annotationZh);
+    expect(first.annotationFor(AppLanguage.en), first.annotationEn);
+  });
+
+  testWidgets('力扣页支持搜索、查看注解与切换 11 种语言代码', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(AlgorithmAssistantApp(settings: settings));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.navLeetCode));
+    await tester.pumpAndSettle();
+    expect(find.text(S.leetcodeTitle), findsOneWidget);
+    expect(find.text(S.leetcodeSubtitle), findsOneWidget);
+    expect(
+      find.text(S.leetcodeCount(kLeetCodeProblems.length)),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('leetcode-card-lc-1')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('leetcode-search-field')),
+      'Two Sum',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('leetcode-card-lc-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('leetcode-card-lc-2')), findsNothing);
+    expect(find.text(S.leetcodeCount(1)), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('leetcode-card-lc-1')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.leetcodeAnnotation), findsOneWidget);
+    expect(
+      find.textContaining('https://github.com/freewu/algorithms'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('leetcode-language-lc-1-go')),
+      findsOneWidget,
+    );
+    final goCode = tester
+        .widget<HighlightedCode>(find.byType(HighlightedCode))
+        .code;
+    expect(goCode, contains('func twoSum'));
+
+    await tester.tap(find.byKey(const ValueKey('leetcode-language-lc-1-go')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rust').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('leetcode-language-lc-1-rust')),
+      findsOneWidget,
+    );
+    final rustCode = tester
+        .widget<HighlightedCode>(find.byType(HighlightedCode))
+        .code;
+    expect(rustCode, contains('impl Solution'));
+    expect(rustCode, isNot(goCode));
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settings.dispose();
+  });
+
+  testWidgets('力扣页在 0 宽度首帧不抛出负宽度异常', (WidgetTester tester) async {
+    AppColors.apply(kDarkPalette);
+    final settings = SettingsController(store: _MemorySettingsStore());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 0,
+            height: 844,
+            child: LeetCodePage(settings: settings),
           ),
         ),
       ),
